@@ -223,7 +223,8 @@ const COUNTRY_FLAGS = {
 function countryMarkup(item) {
   const code=COUNTRY_FLAGS[item.country];
   const image=code?`<img class="country-flag" src="assets/flags/${code}.svg" width="20" height="15" alt="" aria-hidden="true">`:'';
-  return image+escapeHtml(label(item.country)||t('countryUnknown'));
+  const countryName = item.country === "국내" ? uiText("한국", "Korea") : label(item.country);
+  return image + escapeHtml(countryName || t("countryUnknown"));
 }
 
 const state = {
