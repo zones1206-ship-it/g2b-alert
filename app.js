@@ -213,13 +213,18 @@ const NOTICE_TYPE_LABELS = {
 const MATERIAL_REQUEST = "자료 제출 요청";
 const TYPE_FILTERS = ["전체", "사전규격", MATERIAL_REQUEST, "정식입찰", "프로젝트 정보", "공급사 모집", "수출상담회", "구매상담회", "낙찰·수주결과", "취소·철회"];
 
-// 국가명 -> 국기 이모지 (없는 국가는 이모지 없이 이름만 표시)
+// Local SVG flags render consistently on Windows as well as mobile devices.
 const COUNTRY_FLAGS = {
-  "국내": "🇰🇷", "중국": "🇨🇳", "베트남": "🇻🇳", "인도": "🇮🇳", "미국": "🇺🇸",
-  "일본": "🇯🇵", "독일": "🇩🇪", "대만": "🇹🇼", "태국": "🇹🇭", "인도네시아": "🇮🇩",
-  "말레이시아": "🇲🇾", "멕시코": "🇲🇽", "브라질": "🇧🇷", "러시아": "🇷🇺",
-  "싱가포르": "🇸🇬", "필리핀": "🇵🇭",
+  "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us",
+  "일본": "jp", "독일": "de", "대만": "tw", "태국": "th", "인도네시아": "id",
+  "말레이시아": "my", "멕시코": "mx", "브라질": "br", "러시아": "ru",
+  "싱가포르": "sg", "필리핀": "ph", "오스트리아": "at",
 };
+function countryMarkup(item) {
+  const code=COUNTRY_FLAGS[item.country];
+  const image=code?`<img class="country-flag" src="assets/flags/${code}.svg" width="20" height="15" alt="" aria-hidden="true">`:'';
+  return image+escapeHtml(label(item.country)||t('countryUnknown'));
+}
 
 const state = {
   locale: loadLocale(),
@@ -516,9 +521,7 @@ function noticeDeadlineBadge(item) {
 }
 
 function topTags(item) {
-  const flag = COUNTRY_FLAGS[item.country] || "";
-  const countryLabel = flag ? `${flag} ${label(item.country)}` : (label(item.country) || t("countryUnknown"));
-  const tags = [`<span class="country-badge">${escapeHtml(countryLabel)}</span>`];
+  const tags = [`<span class="country-badge">${countryMarkup(item)}</span>`];
   if (item.sourceType === "China Site") {
     tags.push(`<span class="china-site-badge">${uiText("중국 사이트", "Chinese source")}</span>`);
   }
@@ -964,7 +967,6 @@ function computeSpotlightItems(validItems, limit = 5) {
 }
 
 function renderSpotlightCard(item) {
-  const flag = COUNTRY_FLAGS[item.country] || "";
   const kw = (item.keywords && item.keywords[0]) || "";
   // 예전에는 이 카드가 외부 원문 사이트로 바로 이동했다. 사용자가 우리
   // 레이더의 상세 정보를 보지 못하고 나가버려서, 공고 탭의 같은 상세보기로
@@ -977,7 +979,7 @@ function renderSpotlightCard(item) {
         ${noticeDeadlineBadge(item)}
       </span>
       <span class="spotlight-title">${escapeHtml(displayTitle(item))}</span>
-      <span class="spotlight-meta">${escapeHtml(flag ? `${flag} ${label(item.country)}` : (label(item.country) || t("countryUnknown")))} · ${escapeHtml(label(kw) || uiText("분야 미상", "Unknown category"))}</span>
+      <span class="spotlight-meta">${countryMarkup(item)} · ${escapeHtml(label(kw) || uiText("분야 미상", "Unknown category"))}</span>
     </button>`;
 }
 
