@@ -139,8 +139,10 @@ button, input { font-family: inherit; }
   border-radius: 10px; background: white; color: var(--ink); text-decoration: none;
 }
 .funding-list a:hover strong, .funding-list a:focus-visible strong { text-decoration: underline; }
+.funding-item-heading { display: flex; align-items: baseline; gap: 8px; }
+.funding-item-heading .country-badge { flex: 0 0 auto; }
 .funding-list strong { font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
-.funding-list span { color: var(--ink-2); font-size: 14px; }
+.funding-item-meta { color: var(--ink-2); font-size: 14px; }
 .funding-more { margin-top: 30px; font-size: 18px; }
 .funding-links { display: grid; gap: 14px; margin-top: 12px; }
 .funding-links .dash-card { padding: 20px; }

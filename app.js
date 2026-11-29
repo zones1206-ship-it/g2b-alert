@@ -1332,12 +1332,25 @@ function renderFunding() {
     link.href = item.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
+    const heading = document.createElement("div");
+    heading.className = "funding-item-heading";
+    const country = document.createElement("span");
+    country.className = "country-badge";
+    country.innerHTML = countryMarkup({country: "국내"});
     const title = document.createElement("strong");
     title.lang = "ko";
     title.textContent = item.title;
+    heading.append(country, title);
     const metadata = document.createElement("span");
-    metadata.textContent = `${uiText("등록일", "Published")} ${item.postedDate} · ${uiText("공고 원문 ↗", "Original notice ↗")}`;
-    link.append(title, metadata);
+    metadata.className = "funding-item-meta";
+    const source = item.id.startsWith("bizinfo-")
+      ? uiText("기업마당", "Bizinfo")
+      : uiText("중소벤처기업부", "Ministry of SMEs and Startups");
+    const details = [source, `${uiText("등록일", "Published")} ${item.postedDate}`];
+    if (item.dueDate) details.push(`${uiText("신청 마감", "Apply by")} ${item.dueDate}`);
+    details.push(uiText("공고 원문 ↗", "Original notice ↗"));
+    metadata.textContent = details.join(" · ");
+    link.append(heading, metadata);
     row.append(link);
     return row;
   }));
