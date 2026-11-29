@@ -527,6 +527,48 @@ button, input { font-family: inherit; }
 
 .stats-grid { display: grid; gap: 12px; }
 .stats-grid .dash-card { margin-bottom: 0; }
+@font-face {
+  font-family: "Stats Pretendard";
+  src: url("membership/vendor/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+#screen-stats { font-family: "Stats Pretendard", "Malgun Gothic", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#screen-stats .section-title { margin-bottom: 20px; font-size: clamp(26px, 4vw, 34px); font-weight: 750; letter-spacing: -.035em; }
+.stats-grid { gap: 16px; }
+.stats-grid .dash-card { padding: clamp(16px, 3vw, 24px); min-width: 0; }
+.stats-grid .dash-card-title { margin: 0 0 14px; font-size: 18px; font-weight: 720; }
+.stats-trend-card, .stats-type-card { grid-column: 1 / -1; }
+.stats-trend-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.stats-trend-header .dash-card-title { font-size: 22px; margin-bottom: 4px; }
+.stats-trend-subtitle { color: var(--ink-soft); margin: 0; font-size: 15px; line-height: 1.6; }
+.stats-period { display: flex; gap: 4px; padding: 3px; background: #edf3f1; border-radius: 8px; }
+.stats-period button { border: 0; border-radius: 6px; background: transparent; padding: 8px 13px; color: var(--ink); font-size: 14px; font-weight: 650; cursor: pointer; }
+.stats-period button[aria-pressed="true"] { background: var(--ink); color: white; }
+.stats-period button:focus-visible, .stats-trend-table summary:focus-visible { outline: 2px solid var(--si); outline-offset: 3px; }
+.stats-plot { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; height: clamp(150px, 26vw, 205px); margin: 26px 0 35px; }
+.stats-axis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; color: var(--ink-soft); font-size: 13px; transform: translateY(-7px); }
+.stats-columns { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25%); border-bottom: 1px solid var(--line-strong); }
+.stats-column { display: flex; height: 100%; align-items: end; justify-content: center; position: relative; min-width: 0; }
+.stats-height { width: min(58%, 54px); position: relative; border-radius: 4px 4px 0 0; background: var(--si); color: var(--ink); }
+.stats-height > span { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 14px; font-weight: 700; }
+.stats-date { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 8px; color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+.stats-plot-dense .stats-height { width: 65%; border-radius: 2px 2px 0 0; }
+.stats-plot-dense .stats-column:last-child .stats-date { left: auto; right: 0; transform: none; }
+.stats-trend-table { margin-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.stats-trend-table summary { cursor: pointer; color: var(--ink-2); padding: 12px 0 0; font-weight: 650; }
+.stats-trend-table table { width: 100%; margin-top: 10px; border-collapse: collapse; }
+.stats-trend-table th, .stats-trend-table td { padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--line); }
+.stats-trend-table td, .stats-trend-table thead th:last-child { text-align: right; }
+#screen-stats .bar-list-row { grid-template-columns: minmax(115px, 1fr) minmax(35px, 2.1fr) 42px; padding: 4px 0; margin: 0; }
+#screen-stats .bar-list-label, #screen-stats .region-bar-legend { color: var(--ink-2); font-size: 15px; }
+#screen-stats .bar-list-value, #screen-stats .region-bar-legend b { font: inherit; font-weight: 720; color: var(--ink); }
+#screen-stats .bar-list-value { text-align: right; }
+@media (max-width: 480px) {
+  .stats-plot { grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .stats-date, .stats-axis { font-size: 11px; }
+  #screen-stats .region-bar-legend { font-size: 13px; }
+}
 
 /* ---------- 일정 ---------- */
 

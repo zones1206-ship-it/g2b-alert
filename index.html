@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=flags1">
+<link rel="stylesheet" href="style.css?v=stats1">
 </head>
 <body>
 <div class="app">
@@ -108,32 +108,40 @@
 
   <!-- Screen: 통계 -->
   <main class="screen" id="screen-stats" hidden>
-    <h2 class="section-title" data-ko="통계" data-en="Analytics">통계</h2>
+    <h2 class="section-title" data-ko="공고 통계" data-en="Tender statistics">공고 통계</h2>
 
     <div class="stats-grid">
-      <section class="dash-card">
-        <h3 class="dash-card-title" data-ko="최근 7일 동안 새로 잡힌 공고" data-en="New notices in the last 7 days">최근 7일 동안 새로 잡힌 공고</h3>
-        <div class="chart-wrap" id="statsTrend7"></div>
+      <section class="dash-card stats-trend-card">
+        <div class="stats-trend-header">
+          <div>
+            <h3 class="dash-card-title" data-ko="새 공고 추이" data-en="New notices over time">새 공고 추이</h3>
+            <p class="stats-trend-subtitle" id="statsTrendSummary"></p>
+          </div>
+          <div class="stats-period" id="statsPeriod">
+            <button type="button" data-days="7" aria-pressed="true" data-ko="7일" data-en="7 days">7일</button>
+            <button type="button" data-days="30" aria-pressed="false" data-ko="30일" data-en="30 days">30일</button>
+          </div>
+        </div>
+        <div id="statsTrendChart"></div>
+        <details class="stats-trend-table">
+          <summary data-ko="일자별 건수 보기" data-en="View daily counts">일자별 건수 보기</summary>
+          <table>
+            <thead><tr><th scope="col" data-ko="날짜" data-en="Date">날짜</th><th scope="col" data-ko="새 공고" data-en="New notices">새 공고</th></tr></thead>
+            <tbody id="statsTrendRows"></tbody>
+          </table>
+        </details>
       </section>
       <section class="dash-card">
-        <h3 class="dash-card-title" data-ko="최근 30일 동안 새로 잡힌 공고" data-en="New notices in the last 30 days">최근 30일 동안 새로 잡힌 공고</h3>
-        <div class="chart-wrap" id="statsTrend30"></div>
-      </section>
-      <section class="dash-card">
-        <h3 class="dash-card-title" data-ko="분야별 비중" data-en="Share by category">분야별 비중</h3>
-        <div class="donut-row" id="statsCategoryDonut"></div>
+        <h3 class="dash-card-title" data-ko="분야별 공고" data-en="Notices by category">분야별 공고</h3>
+        <div class="bar-list" id="statsCategoryBars"></div>
       </section>
       <section class="dash-card">
         <h3 class="dash-card-title" data-ko="국내 · 해외" data-en="Korea and international">국내 · 해외</h3>
         <div id="statsRegionBar"></div>
       </section>
-      <section class="dash-card">
+      <section class="dash-card stats-type-card">
         <h3 class="dash-card-title" data-ko="공고 종류별 건수" data-en="Notices by type">공고 종류별 건수</h3>
         <div class="bar-list" id="statsNoticeType"></div>
-      </section>
-      <section class="dash-card">
-        <h3 class="dash-card-title" data-ko="가져온 곳별 건수" data-en="Notices by source">가져온 곳별 건수</h3>
-        <div class="bar-list" id="statsBySource"></div>
       </section>
     </div>
   </main>
@@ -236,7 +244,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=flags2"></script>
+<script src="app.js?v=stats1"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
 </html>

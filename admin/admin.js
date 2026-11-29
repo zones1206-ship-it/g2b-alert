@@ -3,6 +3,7 @@
  const $=id=>document.getElementById(id);
  const client=supabase.createClient(MEMBERSHIP_CONFIG.url,MEMBERSHIP_CONFIG.publishableKey,{auth:{detectSessionInUrl:false}});
  let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
+ let collectionSources=null, collectionState='idle', collectionGeneration=0, haveNoticeData=false;
  const t=(ko,english)=>en?english:ko;
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
@@ -17,6 +18,61 @@
   rows.forEach((r,i)=>{const x=44+slot*(i+.5);[['visits','#315b87',-width],['views','#168778',1]].forEach(([key,color,offset])=>{const h=Number(r[key])/max*168;const rect=element('rect',{x:x+offset,y:210-h,width,height:h,fill:color,rx:1});const title=document.createElementNS(ns,'title');title.textContent=r.date+' '+(key==='visits'?t('방문','Visits'):t('공고 조회','Notice views'))+': '+r[key];rect.append(title);});if(i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/8))===0)element('text',{x,y:233,'text-anchor':'middle',fill:'#596d82','font-size':12},data.bucket==='month'?r.date.slice(0,7):r.date.slice(5));const tr=document.createElement('tr');[r.date,Number(r.visits).toLocaleString(),Number(r.views).toLocaleString()].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});$('series').append(tr);});
   const legend=document.createElement('p');legend.className='legend';for(const [label,cls] of [[t('방문','Visits'),'visits'],[t('공고 조회','Notice views'),'views']]){const s=document.createElement('span');s.className=cls;s.textContent=label;legend.append(s);}$('chart').append(legend,svg);
  }
+ function renderCollection(){
+  $('collectionHeading').textContent=t('수집처 보기','Collection sites');
+  $('collectionSourceLabel').textContent=t('수집 기관·사이트','Source');
+  $('collectionRegionLabel').textContent=t('국가·지역','Country or region');
+  $('collectionCountLabel').textContent=t('게시 데이터','Published records');
+  $('collectionTable').hidden=collectionState!=='ready';
+  $('collectionRows').replaceChildren();
+  if(collectionState==='loading'){
+   $('collectionStatus').textContent=t('수집처를 불러오는 중…','Loading collection sites…');
+  } else if(collectionState==='error'){
+   $('collectionStatus').textContent=t('수집처를 불러오지 못했습니다. 목록을 닫고 다시 열어 주세요.','Could not load sites. Close and reopen this section to retry.');
+  } else if(collectionState==='ready'){
+   $('collectionStatus').textContent=t(`자동 수집에 등록된 ${collectionSources.length}곳입니다.`,`${collectionSources.length} sites configured for automatic collection.`);
+   const counts=new Map();
+   for(const notice of titles.values()){
+    counts.set(notice.sourceCode,(counts.get(notice.sourceCode)||0)+1);
+   }
+   for(const source of collectionSources){
+    const row=document.createElement('tr');
+    const name=document.createElement('td');
+    const link=document.createElement('a');
+    link.href=source.url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent=t(source.name_ko,source.name_en);
+    name.append(link);
+    const region=document.createElement('td');
+    region.textContent=t(source.region_ko,source.region_en);
+    const count=document.createElement('td');
+    count.textContent=haveNoticeData?(counts.get(source.code)||0).toLocaleString():'—';
+    row.append(name,region,count);
+    $('collectionRows').append(row);
+   }
+  } else {
+   $('collectionStatus').textContent='';
+  }
+ }
+
+ async function loadCollection(){
+  if(!$('collectionSources').open || state!=='ready' || collectionState==='loading' || collectionState==='ready')return;
+  const generation=++collectionGeneration;
+  collectionState='loading';
+  renderCollection();
+  try{
+   const result=await client.rpc('get_collection_sources');
+   if(generation!==collectionGeneration)return;
+   if(result.error||!Array.isArray(result.data))throw result.error;
+   collectionSources=result.data;
+   collectionState='ready';
+  }catch{
+   if(generation===collectionGeneration)collectionState='error';
+  }
+  if(generation===collectionGeneration)renderCollection();
+ }
+
  function render(){
   document.documentElement.lang=en?'en':'ko';
   $('brand').textContent=t('장비 입찰 정보','Equipment tender information');document.title=t('관리자 대시보드 · 장비 입찰 정보','Admin dashboard · Equipment tender information');
@@ -28,6 +84,7 @@
   $('login').textContent=t('로그인 화면으로','Go to login');$('login').hidden=state!=='denied';
   $('status').textContent=state==='loading'?t('관리자 권한 확인 중…','Checking administrator access…'):state==='denied'?t('관리자 계정으로 로그인해야 통계를 볼 수 있습니다.','Sign in with an administrator account to view statistics.'):state==='error'?t('통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.','Could not load statistics. Please reload this page.'):t('관리자 전용 · 한국 시간 기준','Administrators only · Korea Standard Time');
   $('stats').hidden=state!=='ready';if(state!=='ready'||!data)return;
+  renderCollection();
   $('metrics').replaceChildren();
   [[t('오늘 방문','Visits today'),data.visitsToday],[t('누적 방문','Total visits'),data.visitsTotal],[t('오늘 공고 조회','Notice views today'),data.viewsToday],[t('누적 공고 조회','Total notice views'),data.viewsTotal]].forEach(([label,value])=>{
    const div=document.createElement('div');div.className='metric';const span=document.createElement('span'),strong=document.createElement('strong');span.textContent=label;strong.textContent=Number(value).toLocaleString(en?'en':'ko');div.append(span,strong);$('metrics').append(div);
@@ -54,7 +111,18 @@
   }catch{if(turn===generation)state='error';}finally{if(turn===generation){busy=false;$('refresh').disabled=false;render();}}
  }
  $('language').onclick=()=>{en=!en;render();};$('filters').onsubmit=e=>{e.preventDefault();load();};$('bucket').onchange=()=>{preset({day:30,week:90,month:365}[$('bucket').value]);load();};
- client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++generation;data=null;state='denied';render();}});
- fetch('../data/announcements.json').then(r=>r.json()).then(d=>{titles=new Map(d.items.map(i=>[i.id,i]));render();}).catch(()=>{});
+ $('collectionSources').addEventListener('toggle',loadCollection);
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){
+  ++generation;
+  ++collectionGeneration;
+  data=null;
+  collectionSources=null;
+  collectionState='idle';
+  $('collectionSources').open=false;
+  renderCollection();
+  state='denied';
+  render();
+ }});
+ fetch('../data/announcements.json').then(r=>r.json()).then(d=>{titles=new Map(d.items.map(i=>[i.id,i]));haveNoticeData=true;render();}).catch(()=>{});
  load();
 })();

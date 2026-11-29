@@ -902,39 +902,6 @@ function renderBarChart(buckets, opts = {}) {
   return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${uiText("기간별 신규 공고 추이 차트", "New notice trends")}">${bars}</svg>`;
 }
 
-// 라이브러리 없이 순수 인라인 SVG로 그리는 작은 도넛 차트.
-function renderDonutChart(segments, opts = {}) {
-  const size = opts.size || 108;
-  const stroke = opts.stroke || 15;
-  const r = (size - stroke) / 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const circumference = 2 * Math.PI * r;
-  const total = segments.reduce((sum, s) => sum + s.value, 0);
-  if (total === 0) {
-    return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"></circle></svg>`;
-  }
-  let offset = 0;
-  const circles = segments.filter((s) => s.value > 0).map((seg) => {
-    const dash = (seg.value / total) * circumference;
-    const circle = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(1)} ${(circumference - dash).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
-    offset += dash;
-    return circle;
-  }).join("");
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${uiText("분야별 비중 도넛 차트", "Share by category")}">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"></circle>
-    ${circles}
-  </svg>`;
-}
-
-function renderDonutLegend(segments) {
-  const total = segments.reduce((sum, s) => sum + s.value, 0);
-  return `<ul class="chart-legend">${segments.map((s) => {
-    const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
-    return `<li><span class="legend-dot" style="background:${s.color}"></span>${escapeHtml(s.label)} <b>${t("count", s.value)}</b> <span class="legend-pct">${pct}%</span></li>`;
-  }).join("")}</ul>`;
-}
-
 // 국내/해외처럼 2개 값 비교는 도넛보다 가로 비율 바가 더 즉각적으로 읽힌다.
 function renderRegionBar(domestic, overseas) {
   const total = domestic + overseas;
@@ -1275,25 +1242,53 @@ function renderCalendar() {
     </div>`;
 }
 
+let statsDays = 7;
+
+function renderStatsTrend() {
+  const days = computeNewTrend(statsDays);
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  const peak = Math.max(0, ...days.map(day => day.count));
+  const step = Math.max(1, Math.ceil(peak / 4));
+  const scale = step * 4;
+  const ticks = [scale, step * 3, step * 2, step, 0];
+  const dense = statsDays === 30;
+  const dates = days.map((day, i) =>
+    !dense || i % 7 === 0 || i === days.length - 1 ? escapeHtml(day.label) : ""
+  );
+  document.getElementById("statsTrendSummary").textContent = uiText(
+    `최근 ${statsDays}일 동안 새 공고 ${total}건`,
+    `${total} new notices over ${statsDays} days`
+  );
+  document.getElementById("statsTrendChart").innerHTML = `
+    <div class="stats-plot${dense ? " stats-plot-dense" : ""}" aria-hidden="true" style="--days:${statsDays}">
+      <div class="stats-axis">${ticks.map(tick => `<span>${tick}</span>`).join("")}</div>
+      <div class="stats-columns">${days.map((day, i) => `
+        <div class="stats-column" title="${escapeHtml(day.label)} · ${t("count", day.count)}">
+          <div class="stats-height" style="height:${day.count / scale * 100}%">
+            ${day.count && !dense ? `<span>${day.count}</span>` : ""}
+          </div>
+          <span class="stats-date">${dates[i]}</span>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  document.getElementById("statsTrendRows").innerHTML = `
+    ${days.map(day => `<tr><th scope="row">${escapeHtml(day.label)}</th><td>${day.count}</td></tr>`).join("")}`;
+}
+
 function renderStats() {
   const all = uniqueItems(state.data.items).filter(isValidOpen);
+  renderStatsTrend();
 
-  document.getElementById("statsTrend7").innerHTML = renderBarChart(computeNewTrend(7));
-  document.getElementById("statsTrend30").innerHTML = renderBarChart(computeNewTrend(30), { height: 90 });
-
-  const catColors = { "반도체 장비": "var(--ink)", "디스플레이 장비": "var(--si-bright)", "TGV 장비": "var(--amber)" };
-  const byCategory = KEYWORDS.map((kw) => ({
-    label: label(kw),
-    value: all.filter((item) => (item.keywords || []).includes(kw)).length,
-    color: catColors[kw],
-  }));
-  document.getElementById("statsCategoryDonut").innerHTML = `
-    ${renderDonutChart(byCategory)}
-    ${renderDonutLegend(byCategory)}
-  `;
+  const byCategory = Object.fromEntries(KEYWORDS.map(kw => [
+    label(kw),
+    all.filter(item => (item.keywords || []).includes(kw)).length,
+  ]));
+  document.getElementById("statsCategoryBars").innerHTML = renderBarList(byCategory);
 
   const domestic = all.filter((item) => item.country === "국내").length;
-  document.getElementById("statsRegionBar").innerHTML = renderRegionBar(domestic, all.length - domestic);
+  document.getElementById("statsRegionBar").innerHTML = all.length
+    ? renderRegionBar(domestic, all.length - domestic)
+    : `<p class="stats-trend-subtitle">${uiText("진행 중인 공고가 없습니다.", "No open notices.")}</p>`;
 
   const noticeTypeCounts = {};
   all.forEach((item) => {
@@ -1301,17 +1296,11 @@ function renderStats() {
     noticeTypeCounts[type] = (noticeTypeCounts[type] || 0) + 1;
   });
   document.getElementById("statsNoticeType").innerHTML = renderBarList(noticeTypeCounts);
-
-  const sourceCounts = {};
-  all.forEach((item) => {
-    const s = sourceBadgeLabel(item);
-    sourceCounts[s] = (sourceCounts[s] || 0) + 1;
-  });
-  document.getElementById("statsBySource").innerHTML = renderBarList(sourceCounts);
 }
 
 function renderBarList(countsByLabel) {
   const entries = Object.entries(countsByLabel).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return `<p class="stats-trend-subtitle">${uiText("표시할 공고가 없습니다.", "No notices to display.")}</p>`;
   const max = Math.max(1, ...entries.map(([, v]) => v));
   return entries.map(([label, value]) => `
     <div class="bar-list-row">
@@ -1432,6 +1421,16 @@ async function loadData() {
 }
 
 function init() {
+  const statsPeriod = document.getElementById("statsPeriod");
+  statsPeriod?.addEventListener("click", event => {
+    const choice = event.target.closest("button[data-days]");
+    if (!choice) return;
+    statsDays = Number(choice.dataset.days);
+    statsPeriod.querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-pressed", String(button === choice));
+    });
+    renderStatsTrend();
+  });
   applyLocale();
   renderKeywordGrid();
   loadData();
