@@ -500,7 +500,7 @@ button, input { font-family: inherit; }
   border-radius: 5px; padding: 1px 7px; white-space: nowrap;
   border: 1px solid transparent;
 }
-.country-badge { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.country-badge { display: inline-flex; align-items: center; color: var(--ink); background: var(--paper); border-color: var(--line); }
 .source-badge { color: var(--ink-soft); background: transparent; border-color: var(--line); }
 .china-site-badge { color: var(--hot); background: var(--hot-bg); }
 .notice-type-prespec { background: var(--amber-bg); color: var(--amber-ink); }
