@@ -71,7 +71,7 @@ const EN_LABELS = {
   "이탈리아": "Italy", "네덜란드": "Netherlands", "폴란드": "Poland", "포르투갈": "Portugal",
   "스웨덴": "Sweden", "유럽": "Europe",
   "반도체 장비": "Semiconductor equipment", "디스플레이 장비": "Display equipment", "TGV 장비": "TGV equipment",
-  "기타 / 미분류": "Other / unclassified", "국내": "Korea", "중국": "China", "일본": "Japan", "대만": "Taiwan",
+  "기타 / 미분류": "Other / unclassified", "국내": "Korea", "중국": "China", "일본": "Japan", "대만": "Taiwan", "영국": "United Kingdom",
   "정식입찰": "Formal tender", "사전규격": "Pre-specification", "프로젝트 정보": "Project lead",
   "자료 제출 요청": "Request for materials",
   "공급사 모집": "Supplier recruitment", "수출상담회": "Export consultation", "구매상담회": "Buyer consultation",
@@ -216,7 +216,7 @@ const TYPE_FILTERS = ["전체", "사전규격", MATERIAL_REQUEST, "정식입찰"
 // Local SVG flags render consistently on Windows as well as mobile devices.
 const COUNTRY_FLAGS = {
   "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us",
-  "일본": "jp", "독일": "de", "대만": "tw", "태국": "th", "인도네시아": "id",
+  "일본": "jp", "영국": "gb", "독일": "de", "대만": "tw", "태국": "th", "인도네시아": "id",
   "말레이시아": "my", "멕시코": "mx", "브라질": "br", "러시아": "ru",
   "싱가포르": "sg", "필리핀": "ph", "오스트리아": "at",
 };
@@ -1314,18 +1314,28 @@ function renderBarList(countsByLabel) {
 
 function renderFundingCard(item, open) {
   const international = item.region === "international";
-  const source = international ? uiText("유레카 Xecs", "Eureka Xecs") : item.id.startsWith("bizinfo-")
+  const xecs = international && item.id.startsWith("xecs-annual-");
+  const source = international ? uiText(item.source || "유레카 Xecs", item.sourceEn || "Eureka Xecs") : item.id.startsWith("bizinfo-")
     ? uiText("기업마당", "Bizinfo")
     : uiText("중소벤처기업부", "Ministry of SMEs and Startups");
   const english = state.locale === "en" && Boolean(item.titleEn);
   const title = english ? item.titleEn : item.title;
   const summary = english ? item.summaryEn : item.summary;
-  const country = international ? uiText("국제공동", "International") : countryMarkup({country: "국내"});
-  const partnerRule = uiText(
+  const countryName = international ? item.country : "국내";
+  const country = countryName ? countryMarkup({country: countryName}) : uiText("국제공동", "International");
+  const scope = item.scope === "local-only"
+    ? uiText(`${countryName} 등록 기업 대상`, `${label(countryName)}-registered businesses only`)
+    : international ? uiText("한국 기업 참여 가능", "Korean companies can participate") : "";
+  const partnerRule = xecs ? uiText(
     "한국은 참여국입니다. 서로 다른 유레카 참여국의 독립 법인 2곳 이상이 공동으로 신청해야 하며, 국내 지원 자격은 한국산업기술진흥원(KIAT) 기준을 확인하세요.",
     "South Korea participates. At least two independent legal entities from two different Eureka countries must apply together. Check KIAT’s rules for Korean funding eligibility."
-  );
-  const dueLabel = international ? uiText("1차 제안서 마감", "Project outline deadline") : uiText("신청 마감", "Apply by");
+  ) : uiText(item.eligibility, item.eligibilityEn || item.eligibility);
+  const dueLabel = xecs || item.deadlineStage === "outline"
+    ? uiText("1차 제안서 마감", "Project outline deadline") : uiText("신청 마감", "Apply by");
+  const rulesUrl = item.rulesUrl || (xecs ? "https://eureka-xecs.com/funding/" : "");
+  const opensAt = Date.parse(item.opensAt);
+  const opens = Number.isFinite(opensAt) ? item.opensAt.slice(0, 10) : "";
+  const upcoming = opens && Date.now() < opensAt;
   let deadline = item.dueDate;
   let deadlineDetail = item.applicationPeriod || item.dueDate || t("noDeadline");
   if (international) {
@@ -1333,19 +1343,21 @@ function renderFundingCard(item, open) {
       timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     }).format(new Date(item.deadlineAt)) + " KST";
-    const centralEurope = item.deadlineAt.slice(0, 16).replace("T", " ")
-      + (item.deadlineAt.endsWith("+02:00") ? " CEST" : " CET");
-    deadline = uiText(kst, centralEurope);
-    deadlineDetail = uiText(`${kst} (${centralEurope})`, `${centralEurope} (${kst})`);
+    const zone = item.deadlineZone || (item.deadlineAt.endsWith("+02:00") ? "CEST" : "CET");
+    const local = `${item.deadlineAt.slice(0, 16).replace("T", " ")} ${zone}`;
+    deadline = item.deadlineNote ? uiText(item.deadlineNote, item.deadlineNoteEn) : uiText(kst, local);
+    deadlineDetail = item.deadlineNote || local === kst
+      ? deadline : uiText(`${kst} (${local})`, `${local} (${kst})`);
   }
   const fields = [
     [uiText("출처", "Source"), source],
     [uiText("담당기관", "Responsible authority"), item.agency],
     [uiText("수행기관", "Implementing organization"), item.operator],
     [uiText("지원 분야", "Funding category"), item.category],
-    [uiText("지원 대상", "Eligible applicants"), international ? partnerRule : item.eligibility],
+    [uiText("지원 대상", "Eligible applicants"), partnerRule],
     [uiText("공고번호", "Notice number"), item.noticeNumber],
     [uiText("등록일", "Published"), item.postedDate],
+    [uiText("접수 시작", "Applications open"), opens],
     [international ? dueLabel : uiText("신청 기간", "Application period"), deadlineDetail],
   ];
   return `<li><details class="notice-card funding-card" data-funding-id="${escapeHtml(item.id)}"${open ? " open" : ""}>
@@ -1359,9 +1371,11 @@ function renderFundingCard(item, open) {
           <strong class="notice-title" lang="${english ? "en" : "ko"}">${escapeHtml(title)}</strong>
         </span>
         <span class="notice-meta">
+          ${scope ? `<span class="funding-scope">${escapeHtml(scope)}</span>` : ""}
           <span>${source}</span>
           ${item.postedDate ? `<span>${uiText("등록일", "Published")} ${escapeHtml(item.postedDate)}</span>` : ""}
-          ${deadline ? `<span>${dueLabel} ${escapeHtml(deadline)}</span>` : ""}
+          ${upcoming ? `<span>${uiText("접수 예정", "Opens")} ${opens}</span>` : ""}
+          ${deadline && !upcoming ? `<span>${item.deadlineNote ? "" : dueLabel + " "}${escapeHtml(deadline)}</span>` : ""}
         </span>
       </span>
       <span class="chevron" aria-hidden="true">›</span>
@@ -1375,7 +1389,7 @@ function renderFundingCard(item, open) {
         <p class="notice-detail-desc" lang="${english ? "en" : "ko"}">${escapeHtml(summary)}</p>
       </div>` : ""}
       <a class="notice-detail-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${t("sourceLink")}</a>
-      ${international ? `<a class="notice-detail-link" href="https://eureka-xecs.com/funding/" target="_blank" rel="noopener noreferrer">${uiText("국가별 지원 조건", "National funding rules")}</a>` : ""}
+      ${rulesUrl ? `<a class="notice-detail-link" href="${escapeHtml(rulesUrl)}" target="_blank" rel="noopener noreferrer">${uiText("국가별 지원 조건", "National funding rules")}</a>` : ""}
     </div>
   </details></li>`;
 }

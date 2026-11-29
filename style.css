@@ -138,6 +138,7 @@ button, input { font-family: inherit; }
 .funding-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
 .funding-item-heading { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
 .funding-item-heading .country-badge { flex: 0 0 auto; }
+.funding-scope { font-weight: 700; color: var(--ink); }
 .funding-card .notice-title { margin: 0; }
 .funding-card .notice-summary:focus-visible { outline: 2px solid var(--si); outline-offset: -3px; }
 .funding-document-icon {
