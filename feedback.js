@@ -1,4 +1,3 @@
-// Email-only interim intake: no backend, storage, analytics, or automatic send.
 document.addEventListener('DOMContentLoaded', () => {
   const dialog = document.getElementById('feedbackDialog');
   const form = document.getElementById('feedbackForm');
@@ -7,21 +6,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const category = document.getElementById('feedbackCategory');
   const context = document.getElementById('feedbackNotice');
   const status = document.getElementById('feedbackStatus');
+  const send = document.getElementById('feedbackSend');
+  const close = document.getElementById('feedbackClose');
   const text = (ko, en) => document.documentElement.lang === 'en' ? en : ko;
   let notice = null;
   let opener = null;
+  let submitting = false;
   // Preserve a separate in-memory draft for each notice. Never persist contact data.
   const drafts = new Map();
+  const attempts = new Map();
   const key = () => notice?.id || '';
   const save = () => drafts.set(key(), {message: message.value, reply: reply.value, category: category.value});
 
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-feedback-open]');
-    if (!button) return;
+    if (!button || submitting) return;
     opener = button;
     notice = button.dataset.feedbackId ? {id: button.dataset.feedbackId, title: button.dataset.feedbackTitle || ''} : null;
     const draft = drafts.get(key());
     message.value = draft?.message || '';
+    message.setCustomValidity('');
     reply.value = draft?.reply || '';
     category.value = draft?.category || 'issue';
     context.hidden = !notice;
@@ -30,42 +34,49 @@ document.addEventListener('DOMContentLoaded', () => {
     dialog.showModal();
     message.focus();
   });
-  document.getElementById('feedbackClose').addEventListener('click', () => dialog.close());
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => { if (submitting) event.preventDefault(); });
   dialog.addEventListener('close', () => { save(); opener?.focus(); });
   message.addEventListener('input', () => message.setCustomValidity(''));
   function validate() {
     message.setCustomValidity(message.value.trim() ? '' : text('내용을 입력해주세요.', 'Please enter your feedback.'));
     return form.reportValidity();
   }
-  function compose() {
-    const site = new URL('./', window.location.href);
-    site.search = ''; site.hash = '';
-    const lines = [category.selectedOptions[0].textContent, '', message.value.trim()];
-    if (reply.value.trim()) lines.push('', text('답변 이메일: ', 'Reply email: ') + reply.value.trim());
-    if (notice) {
-      const link = new URL(site); link.hash = 'n=' + encodeURIComponent(notice.id);
-      lines.push('', text('관련 공고: ', 'Related notice: ') + notice.title, link.href);
-    }
-    lines.push('', site.href);
-    return lines.join('\n');
-  }
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!validate()) return;
+    if (submitting || !validate()) return;
+    const draftKey = key();
     save();
-    const subject = text('[고객 의견] ', '[Feedback] ') + category.selectedOptions[0].textContent;
-    window.location.href = 'mailto:zones1206@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(compose());
-    status.textContent = text('아직 전송 완료가 아닙니다. 이메일 앱에서 전송을 눌러주세요. 앱이 열리지 않으면 내용을 복사해 위 주소로 보내주세요.', 'This is not a delivery confirmation. Press Send in your email app. If it does not open, copy the message and email it to the address above.');
-  });
-  document.getElementById('feedbackCopy').addEventListener('click', async () => {
-    if (!validate()) return;
-    save();
+    const payload = {
+      category: category.value,
+      message: message.value.trim(),
+      reply_email: reply.value.trim(),
+      notice_id: draftKey,
+    };
+    const signature = JSON.stringify(payload);
+    const controls = [send, close, message, reply, category];
+    submitting = true;
+    controls.forEach(control => { control.disabled = true; });
+    status.textContent = text('접수 중…', 'Submitting…');
     try {
-      await navigator.clipboard.writeText(compose());
-      status.textContent = text('내용을 복사했습니다. 이메일에 붙여넣고 위 주소로 보내주세요.', 'Message copied. Paste it into an email and send it to the address above.');
-    } catch {
-      message.focus(); message.select();
-      status.textContent = text('자동 복사가 차단됐습니다. 선택된 내용을 직접 복사해주세요. 관련 공고 정보는 별도로 함께 적어주세요.', 'Clipboard access was blocked. Copy the selected text manually and include the notice details separately.');
+      let attempt = attempts.get(draftKey);
+      if (attempt?.signature !== signature) {
+        attempt = {signature, id: window.crypto.randomUUID()};
+        attempts.set(draftKey, attempt);
+      }
+      const {error} = await window.g2bMemberClient.rpc('submit_feedback', {...payload, request_id: attempt.id});
+      if (error) throw error;
+      attempts.delete(draftKey);
+      drafts.delete(draftKey);
+      form.reset();
+      status.textContent = text('의견을 접수했습니다. 보내주셔서 감사합니다.', 'Your feedback has been received. Thank you.');
+    } catch (error) {
+      status.textContent = error?.code === 'PT429'
+        ? text('지금은 접수량이 많습니다. 잠시 후 다시 보내주세요.', 'Too many submissions right now. Please try again later.')
+        : text('의견을 접수하지 못했습니다. 입력 내용은 남아 있으니 다시 시도해 주세요.', 'Could not submit your feedback. Your message is still here. Please try again.');
+    } finally {
+      submitting = false;
+      controls.forEach(control => { control.disabled = false; });
     }
   });
 });

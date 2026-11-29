@@ -29,7 +29,7 @@
         </span>
         <div class="brand-text">
           <h1 data-ko="장비 입찰 정보" data-en="Equipment tenders">장비 입찰 정보</h1>
-          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰을 매일 아침 모아 드립니다" data-en="Daily semiconductor, display and TGV equipment tenders">반도체 · 디스플레이 · TGV 장비 입찰을 매일 아침 모아 드립니다</p>
+          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated daily">반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트</p>
         </div>
       </div>
       <!-- Cloudflare Worker 접속 게이트를 배포하면 이 링크가 실제 로그아웃으로 동작한다.
@@ -229,16 +229,14 @@
     <textarea id="feedbackMessage" rows="6" required maxlength="1000"></textarea>
     <label for="feedbackReply" data-ko="답변받을 이메일 (선택)" data-en="Reply email (optional)">답변받을 이메일 (선택)</label>
     <input id="feedbackReply" type="email" maxlength="254" autocomplete="email">
-    <p class="feedback-help" data-ko="현재는 이메일로 접수합니다. 아래 버튼을 누른 뒤 이메일 앱에서 전송을 눌러야 접수됩니다. 보낸 내용과 발신 이메일은 운영자에게 전달되며 사이트에는 공개되지 않습니다." data-en="Feedback is currently received by email. After opening your email app below, press Send there to submit. Your message and sender email go to the operator and are not posted on this site.">현재는 이메일로 접수합니다. 아래 버튼을 누른 뒤 이메일 앱에서 전송을 눌러야 접수됩니다. 보낸 내용과 발신 이메일은 운영자에게 전달되며 사이트에는 공개되지 않습니다.</p>
-    <p class="feedback-help"><span data-ko="받는 주소: " data-en="Recipient: ">받는 주소: </span><a href="mailto:zones1206@gmail.com">zones1206@gmail.com</a></p>
+    <p class="feedback-help" data-ko="보낸 내용과 입력한 답변 이메일은 운영자에게만 전달됩니다." data-en="Your message and any reply email you enter go only to the operator.">보낸 내용과 입력한 답변 이메일은 운영자에게만 전달됩니다.</p>
     <div class="feedback-actions">
-      <button type="submit" class="primary-btn" data-ko="이메일 앱에서 보내기" data-en="Open email app">이메일 앱에서 보내기</button>
-      <button type="button" id="feedbackCopy" class="ghost-btn" data-ko="내용 복사" data-en="Copy message">내용 복사</button>
+      <button type="submit" id="feedbackSend" class="primary-btn" data-ko="보내기" data-en="Send">보내기</button>
     </div>
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
 <script src="app.js?v=flags2"></script>
-<script src="feedback.js"></script>
+<script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
 </html>
