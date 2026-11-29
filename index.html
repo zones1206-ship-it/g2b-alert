@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=stats1">
+<link rel="stylesheet" href="style.css?v=member1">
 </head>
 <body>
 <div class="app">
@@ -32,8 +32,6 @@
           <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated daily">반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트</p>
         </div>
       </div>
-      <!-- Cloudflare Worker 접속 게이트를 배포하면 이 링크가 실제 로그아웃으로 동작한다.
-           (security/cloudflare-worker/README.md 참고. 게이트 미배포 시엔 그냥 무해한 링크) -->
       <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/">회원가입 / 로그인</a></nav>
       <button type="button" class="ghost-btn" data-feedback-open data-ko="의견 보내기" data-en="Send feedback">의견 보내기</button>
       <div class="language-switch" role="group" aria-label="Language">
@@ -44,6 +42,18 @@
 
     <p class="source-health" id="sourceHealthNotice" hidden></p>
   </header>
+
+  <aside class="notice-access" id="noticeAccess" hidden aria-live="polite">
+    <div>
+      <strong id="noticeAccessTitle">최근 공고 미리보기</strong>
+      <p id="noticeAccessDetail">비회원에게는 최근 공고 최대 5건이 표시됩니다. 로그인하면 전체 공고를 볼 수 있습니다.</p>
+    </div>
+    <div class="notice-access-actions">
+      <a id="noticeAccessSignup" class="primary-btn" href="membership/" data-ko="무료 회원가입" data-en="Sign up free">무료 회원가입</a>
+      <a id="noticeAccessLogin" class="ghost-btn" href="membership/?mode=signin" data-ko="로그인" data-en="Log in">로그인</a>
+      <button type="button" id="noticeAccessRetry" class="ghost-btn" hidden data-ko="다시 불러오기" data-en="Try again">다시 불러오기</button>
+    </div>
+  </aside>
 
   <nav class="filter-bar" id="filterBar" hidden>
     <div class="filter-row" id="categoryChipRow"></div>
@@ -146,6 +156,23 @@
     </div>
   </main>
 
+  <main class="screen" id="screen-funding" hidden>
+    <h2 class="section-title" data-ko="국내 지원과제" data-en="Korean funding opportunities">국내 지원과제</h2>
+    <p data-ko="정부 연구개발과 기업 지원사업을 공식 사이트에서 확인하세요." data-en="Find government research and business support opportunities on the official sites.">정부 연구개발과 기업 지원사업을 공식 사이트에서 확인하세요.</p>
+    <div class="funding-links">
+      <section class="dash-card">
+        <h3 class="dash-card-title" data-ko="IRIS 정부 연구개발 과제" data-en="IRIS government R&D calls">IRIS 정부 연구개발 과제</h3>
+        <p data-ko="정부 부처와 전문기관의 연구개발 과제 공고를 확인할 수 있습니다." data-en="Browse research and development calls from Korean ministries and agencies.">정부 부처와 전문기관의 연구개발 과제 공고를 확인할 수 있습니다.</p>
+        <a class="ghost-btn" href="https://www.iris.go.kr/contents/retrieveBsnsAncmListView.do" target="_blank" rel="noopener noreferrer" data-ko="IRIS 사업공고 보기" data-en="Open IRIS calls">IRIS 사업공고 보기</a>
+      </section>
+      <section class="dash-card">
+        <h3 class="dash-card-title" data-ko="기업마당 중소기업 지원사업" data-en="Bizinfo support for small businesses">기업마당 중소기업 지원사업</h3>
+        <p data-ko="기술개발, 사업화와 지역별 기업 지원 공고를 확인할 수 있습니다." data-en="Browse technology development, commercialization and regional business support announcements.">기술개발, 사업화와 지역별 기업 지원 공고를 확인할 수 있습니다.</p>
+        <a class="ghost-btn" href="https://bizinfo.go.kr/" target="_blank" rel="noopener noreferrer" data-ko="기업마당 지원사업 보기" data-en="Open Bizinfo opportunities">기업마당 지원사업 보기</a>
+      </section>
+    </div>
+  </main>
+
   <!-- Screen: 일정 -->
   <main class="screen" id="screen-calendar" hidden>
     <h2 class="section-title" data-ko="마감 일정" data-en="Deadline calendar">마감 일정</h2>
@@ -202,6 +229,10 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
       <span data-ko="공고" data-en="Notices">공고</span>
     </button>
+    <button type="button" class="bottom-nav-item" data-tab="funding">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-8-4-8 4ZM6 10v7m6-7v7m6-7v7M4 21h16"/></svg>
+      <span data-ko="지원과제" data-en="Funding">지원과제</span>
+    </button>
     <button type="button" class="bottom-nav-item" data-tab="stats">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/><path d="M3 20h18"/></svg>
       <span data-ko="통계" data-en="Analytics">통계</span>
@@ -244,7 +275,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=stats1"></script>
+<script src="app.js?v=member1"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
 </html>

@@ -49,7 +49,7 @@ function loadLocale() {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (saved === "en" || saved === "ko") return saved;
   } catch (e) {}
-  return "ko";
+  return typeof navigator !== "undefined" && !navigator.language.toLowerCase().startsWith("ko") ? "en" : "ko";
 }
 
 function t(key, ...args) {
@@ -1311,7 +1311,7 @@ function renderBarList(countsByLabel) {
   `).join("");
 }
 
-const TABS = ["home", "tenders", "stats", "calendar", "settings"];
+const TABS = ["home", "tenders", "funding", "stats", "calendar", "settings"];
 function showTab(tab) {
   TABS.forEach((t) => {
     const el = document.getElementById(`screen-${t}`);
@@ -1362,6 +1362,7 @@ function setLocale(locale) {
   state.locale = locale;
   try { localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch (e) {}
   applyLocale();
+  renderNoticeAccess();
   renderSourceHealth();
   renderCollectionTime();
   const active = document.querySelector(".bottom-nav-item.active");
@@ -1392,20 +1393,47 @@ function renderCollectionTime() {
   document.getElementById("updatedAt2").textContent = updatedText;
 }
 
-async function loadData() {
-  try {
-    const res = await fetch("data/announcements.json", { cache: "no-store" });
-    state.data = await res.json();
-    // 공통 장비 판정에서 "제외"로 분류된 공고(재료·부품·소모품·용역·공사 등)는
-    // 화면에 올리지 않는다. 데이터 파일에는 남겨 둔다 — 지우면 id가 사라져
-    // 다음 수집에서 다시 신규 공고로 잡히기 때문이다.
-    const rawItems = (state.data.items || []).map(normalizeNoticeForDisplay);
-    state.data.excludedItems = rawItems.filter((i) => i.equipmentStatus === "제외");
-    state.data.items = latestNoticeVersions(rawItems.filter((i) => i.equipmentStatus !== "제외"));
-  } catch (e) {
-    console.error("공고 데이터를 불러오지 못했습니다.", e);
-    state.data = { updatedAt: null, items: [] };
-  }
+let previewData = { updatedAt: null, items: [] };
+let noticeAccess = "loading";
+let activeNoticeMember = null;
+let noticeLoadVersion = 0;
+let previewPromise;
+
+function renderNoticeAccess() {
+  const strip = document.getElementById("noticeAccess");
+  if (!strip) return;
+  strip.hidden = noticeAccess === "member";
+  const wanted = noticeIdFromHash();
+  const restrictedNotice = wanted && !findDisplayNotice(wanted);
+  const retry = noticeAccess === "retry";
+  const needsMembership = noticeAccess === "complete";
+  const loading = noticeAccess === "loading";
+  document.getElementById("noticeAccessTitle").textContent = retry
+    ? uiText("전체 공고를 불러오지 못했습니다", "Could not load all notices")
+    : loading
+      ? uiText("공고를 불러오는 중…", "Loading notices…")
+      : restrictedNotice
+        ? uiText("이 공고를 보려면 로그인하세요", "Log in to view this notice")
+        : uiText("최근 공고 미리보기", "Recent notices preview");
+  document.getElementById("noticeAccessDetail").textContent = retry
+    ? uiText("최근 공고를 먼저 보여드립니다. 전체 목록을 다시 불러올 수 있습니다.", "Here are the recent notices. You can try loading the full list again.")
+    : needsMembership
+      ? uiText("이메일 인증과 가입 절차를 완료하면 전체 공고를 볼 수 있습니다.", "Finish email verification and registration to view all notices.")
+      : uiText("최근 공고 최대 5건을 볼 수 있습니다. 로그인하면 전체 공고가 열립니다.", "Browse up to five recent notices. Log in to see all notices.");
+  document.getElementById("noticeAccessSignup").hidden = retry || loading || needsMembership;
+  document.getElementById("noticeAccessLogin").hidden = retry || loading;
+  document.getElementById("noticeAccessRetry").hidden = !retry;
+}
+
+function applyNoticeFeed(feed, access) {
+  const rawItems = feed.items.map(normalizeNoticeForDisplay);
+  state.data = {
+    ...feed,
+    excludedItems: rawItems.filter(item => item.equipmentStatus === "제외"),
+    items: latestNoticeVersions(rawItems.filter(item => item.equipmentStatus !== "제외")),
+  };
+  noticeAccess = access;
+  renderNoticeAccess();
   renderCollectionTime();
   renderSourceHealth();
   // Telegram 알림의 공고별 링크(#n=<id>)로 들어왔으면 그 공고를 펼쳐 준다.
@@ -1415,9 +1443,56 @@ async function loadData() {
     openNoticeDetail(wanted);
     return;
   }
+  if (wanted && access !== "loading") {
+    showTab("tenders");
+    return;
+  }
   // 데이터가 늦게 도착해도 현재 보고 있는 탭을 다시 그려 숫자/차트를 채운다.
   const active = document.querySelector(".bottom-nav-item.active");
   showTab(active ? active.dataset.tab : "home");
+}
+
+function loadGuestPreview() {
+  previewPromise ??= fetch("data/announcements.json", { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw Error("Preview unavailable");
+      return response.json();
+    })
+    .then(data => {
+      if (data.access !== "preview" || !Array.isArray(data.items) || data.items.length > 5) {
+        throw Error("Invalid public preview");
+      }
+      previewData = data;
+    })
+    .catch(error => {
+      previewPromise = undefined;
+      console.error("Could not load the notice preview", error);
+    });
+  return previewPromise;
+}
+
+async function loadNoticeAccess(memberId) {
+  const version = ++noticeLoadVersion;
+  await loadGuestPreview();
+  if (version !== noticeLoadVersion) return;
+  if (!memberId) {
+    applyNoticeFeed(previewData, "guest");
+    return;
+  }
+
+  applyNoticeFeed(previewData, "loading");
+  try {
+    const {data, error} = await window.g2bMemberClient.rpc("get_member_notice_feed");
+    if (version !== noticeLoadVersion) return;
+    if (error?.code === "42501") {
+      applyNoticeFeed(previewData, "complete");
+    } else {
+      if (error || !Array.isArray(data?.items) || !data.items.length) throw Error("Member feed unavailable");
+      applyNoticeFeed(data, "member");
+    }
+  } catch {
+    if (version === noticeLoadVersion) applyNoticeFeed(previewData, "retry");
+  }
 }
 
 function init() {
@@ -1433,7 +1508,28 @@ function init() {
   });
   applyLocale();
   renderKeywordGrid();
-  loadData();
+  renderNoticeAccess();
+  const requestedNotice = noticeIdFromHash();
+  if (requestedNotice) {
+    try { sessionStorage.setItem("g2b-return-notice", requestedNotice); } catch {}
+  } else {
+    try { sessionStorage.removeItem("g2b-return-notice"); } catch {}
+  }
+  if (window.g2bMemberClient) {
+    window.g2bMemberClient.auth.onAuthStateChange((event, session) => {
+      const memberId = session?.user?.id ?? null;
+      if (event !== "INITIAL_SESSION" && memberId === activeNoticeMember) return;
+      ++noticeLoadVersion;
+      activeNoticeMember = memberId;
+      applyNoticeFeed(previewData, memberId ? "loading" : "guest");
+      setTimeout(() => {
+        if (memberId === activeNoticeMember) loadNoticeAccess(memberId);
+      }, 0);
+    });
+  } else {
+    loadNoticeAccess(null);
+  }
+  document.getElementById("noticeAccessRetry")?.addEventListener("click", () => loadNoticeAccess(activeNoticeMember));
 
   document.querySelectorAll(".language-btn").forEach((btn) => {
     btn.addEventListener("click", () => setLocale(btn.dataset.locale));

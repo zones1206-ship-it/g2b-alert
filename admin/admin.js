@@ -108,6 +108,14 @@
    const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
+   if(!haveNoticeData){
+    client.rpc('get_member_notice_feed').then(feed=>{
+     if(turn!==generation||feed.error||!Array.isArray(feed.data?.items))return;
+     titles=new Map(feed.data.items.map(item=>[item.id,item]));
+     haveNoticeData=true;
+     render();
+    }).catch(()=>{});
+   }
   }catch{if(turn===generation)state='error';}finally{if(turn===generation){busy=false;$('refresh').disabled=false;render();}}
  }
  $('language').onclick=()=>{en=!en;render();};$('filters').onsubmit=e=>{e.preventDefault();load();};$('bucket').onchange=()=>{preset({day:30,week:90,month:365}[$('bucket').value]);load();};
@@ -118,11 +126,12 @@
   data=null;
   collectionSources=null;
   collectionState='idle';
+  titles.clear();
+  haveNoticeData=false;
   $('collectionSources').open=false;
   renderCollection();
   state='denied';
   render();
  }});
- fetch('../data/announcements.json').then(r=>r.json()).then(d=>{titles=new Map(d.items.map(i=>[i.id,i]));haveNoticeData=true;render();}).catch(()=>{});
  load();
 })();

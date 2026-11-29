@@ -2,7 +2,7 @@
 window.MEMBERSHIP_CONFIG = Object.freeze({
   url: 'https://dhcovligkujzqythlkuy.supabase.co',
   publishableKey: 'sb_publishable_98wOEJWzKgqI-8XDBNG3yQ_fEmSbNTF',
-  // Public trial: notices remain public. This is not a paid-content access gate.
+  // Registration is open. Verified members can load the complete notice feed.
   registrationReady: true,
   // Google is published; Kakao login is enabled. NAVER awaits public review.
   socialProviders: Object.freeze({google: true, kakao: true, 'custom:naver': false}),

@@ -2,8 +2,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const config = window.MEMBERSHIP_CONFIG;
-  let locale = 'ko';
-  try { locale = localStorage.getItem('g2b-alert-locale') === 'en' ? 'en' : 'ko'; } catch {}
+  let locale = navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  try {
+    const savedLocale = localStorage.getItem('g2b-alert-locale');
+    if (savedLocale === 'ko' || savedLocale === 'en') locale = savedLocale;
+  } catch {}
   const deletion = new URLSearchParams(location.search).get('action') === 'delete';
   let mode = deletion || new URLSearchParams(location.search).get('mode') === 'signin' ? 'signin' : 'signup', sending = false, member = null, lastStatus = '', awaitingCode = false;
   let emailSignup = false;
@@ -161,7 +164,13 @@
       }
       try{sessionStorage.removeItem('g2b-policy-pending');}catch{}
       recent.confirmed(member);
-      location.replace(new URL('../',location.href).href);
+      const next = new URL('../', location.href);
+      try {
+        const notice = sessionStorage.getItem('g2b-return-notice');
+        sessionStorage.removeItem('g2b-return-notice');
+        if (notice) next.hash = 'n=' + encodeURIComponent(notice);
+      } catch {}
+      location.replace(next.href);
     } catch {status('connection',true);view();}
   }
   $('existingLogin').addEventListener('click',async()=>{

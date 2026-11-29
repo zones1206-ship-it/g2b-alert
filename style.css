@@ -97,16 +97,16 @@ button, input { font-family: inherit; }
   gap: 2px;
   margin-left: auto;
   padding: 3px;
-  border: 1px solid rgba(255,255,255,.22);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(0,0,0,.12);
+  background: var(--paper);
 }
 
 .language-btn {
   border: 0;
   border-radius: 999px;
   padding: 5px 9px;
-  color: rgba(255,255,255,.72);
+  color: var(--ink-2);
   background: transparent;
   font: inherit;
   font-size: .75rem;
@@ -118,6 +118,19 @@ button, input { font-family: inherit; }
   background: #fff;
   font-weight: 700;
 }
+.notice-access { max-width: 1148px; margin: 14px auto; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--si-bg); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink); }
+.notice-access[hidden], .notice-access-actions [hidden] { display: none; }
+.notice-access strong { font-size: 16px; }
+.notice-access p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.notice-access-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.notice-access-actions a { text-decoration: none; }
+@media (max-width: 1176px) { .notice-access { margin-left: 16px; margin-right: 16px; } }
+.funding-links { display: grid; gap: 14px; margin-top: 20px; }
+.funding-links .dash-card { padding: 20px; }
+.funding-links .dash-card-title { font-size: 18px; }
+.funding-links p { color: var(--ink-2); font-size: 15px; line-height: 1.65; }
+.funding-links a { display: inline-block; text-decoration: none; }
+@media (min-width: 680px) { .funding-links { grid-template-columns: 1fr 1fr; } }
 
 .process-filter-row {
   padding-top: 8px;
