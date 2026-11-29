@@ -191,6 +191,16 @@
     "updatedAt": "2026-11-29T20:48:57+09:00",
     "items": [
       {
+        "id": "xecs-annual-6",
+        "title": "유레카 Xecs 6차 국제공동 연구개발 공모",
+        "url": "https://eureka-xecs.com/calls/",
+        "region": "international",
+        "deadlineAt": "2027-01-21T17:00:00+01:00",
+        "titleEn": "Eureka Xecs Call 6 for international R&D",
+        "summary": "마이크로·나노전자와 전자시스템 분야 국제공동 연구개발 공모입니다. 반도체 공정 기술개발과 칩렛 등 관련 기술을 제안할 수 있습니다.",
+        "summaryEn": "This call supports international R&D in microelectronics, nanoelectronics and electronic systems. Projects can address semiconductor manufacturing processes, chiplets and related technologies."
+      },
+      {
         "id": "bizinfo-PBLN_000000000128131",
         "title": "[경남] 2026년 4차 뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업 지원대상기업 모집 수정 공고",
         "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128131",
@@ -237,18 +247,6 @@
         "eligibility": "제조업",
         "applicationPeriod": "세부사업별 상이",
         "summary": "디지털ㆍ인공지능 전환을 통한 중소ㆍ중견기업의 경쟁력 제고를 위해 「2027년 스마트 제조혁신 지원사업」을 다음과 같이 사전 안내합니다. ☞ 국내 중소ㆍ중견 기업 ※ 사업별 지원대상 상이 공고문 참조 ☞ 중소ㆍ중견기업의 디지털 제조혁신을 촉진하기 위하여 스마트공장, 로봇 및 공정자동화, 데이터 인프라 구축, 기술개발(R&D) 등을 지원 - 스마트공장 구축, 자동화 지원, 스마트공장 수준확인, 클라우드 종합솔루션, 공급기업 역량진단, 제조DX 멘토단 활용, 제조데이터 상품 가공, 스마트제조 공정혁신 기술개발(R&D), 중소제조기업 피지컬AI 실증 지원 ※ 자세한 지원내용 공고문 참조"
-      },
-      {
-        "id": "bizinfo-PBLN_000000000126911",
-        "title": "[경북] 포항시 2026년 3차 경북형(포항) 스마트공장(기초단계) 구축지원사업 모집 공고",
-        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126911",
-        "postedDate": "2026-10-01",
-        "agency": "경상북도",
-        "operator": "포항테크노파크",
-        "category": "기술",
-        "eligibility": "중소기업",
-        "applicationPeriod": "모집 완료시",
-        "summary": "경북 포항 소재 중소ㆍ중견 제조기업에 스마트공장 보급ㆍ확산을 지원하고자 추진하는「2026년 경북형(포항) 스마트공장(기초단계) 구축지원사업」의 3차모집을 다음과 같이 공고합니다. ☞ 경상북도 포항시에 소재한 중소ㆍ중견기업 중 기초단계 스마트공장 구축이 필요한 제조기업 ☞ 정보통신기술(ICT)로 제품의 기획-설계-제조-판매 과정을 통합하여 제조 공정을 최적화하는 스마트공장 구축 소요 비용의 60% 지원(최대 52백만원) ※ 자세한 지원내용 공고문 참조"
       }
     ]
   }

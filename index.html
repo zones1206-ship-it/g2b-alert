@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=funding4">
+<link rel="stylesheet" href="style.css?v=funding5">
 </head>
 <body>
 <div class="app">
@@ -158,7 +158,12 @@
 
   <main class="screen" id="screen-funding" hidden>
     <h2 class="section-title" data-ko="국가 지원 과제" data-en="Government funding opportunities">국가 지원 과제</h2>
-    <p class="funding-intro" data-ko="반도체·디스플레이·TGV 장비와 제조 자동화에 관련된 국내 지원 과제를 매일 아침 확인합니다. 신청 자격은 공고 원문을 확인하세요." data-en="We check Korean funding announcements for semiconductor, display and TGV equipment and manufacturing automation each morning. Check the original notice for eligibility.">반도체·디스플레이·TGV 장비와 제조 자동화에 관련된 국내 지원 과제를 매일 아침 확인합니다. 신청 자격은 공고 원문을 확인하세요.</p>
+    <p class="funding-intro" data-ko="반도체·디스플레이·TGV 장비와 제조 자동화 관련 국내외 지원 과제입니다. 신청 자격은 공고 원문을 확인하세요." data-en="Funding opportunities in Korea and abroad for semiconductor, display and TGV equipment and manufacturing automation. Check the original notice for eligibility.">반도체·디스플레이·TGV 장비와 제조 자동화 관련 국내외 지원 과제입니다. 신청 자격은 공고 원문을 확인하세요.</p>
+    <div class="funding-region" id="fundingRegion" role="group" aria-label="지원 과제 지역">
+      <button type="button" class="chip chip-active" data-funding-region="all" aria-pressed="true" data-ko="전체" data-en="All">전체</button>
+      <button type="button" class="chip" data-funding-region="korea" aria-pressed="false" data-ko="한국" data-en="Korea">한국</button>
+      <button type="button" class="chip" data-funding-region="international" aria-pressed="false" data-ko="해외" data-en="International">해외</button>
+    </div>
     <label class="funding-search-label" for="fundingSearch" data-ko="공고 제목 검색" data-en="Search announcement titles">공고 제목 검색</label>
     <div class="funding-toolbar">
       <input type="search" id="fundingSearch" maxlength="100" autocomplete="off">
@@ -282,7 +287,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=funding4"></script>
+<script src="app.js?v=funding5"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
 </html>

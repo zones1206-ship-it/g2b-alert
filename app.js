@@ -235,6 +235,7 @@ const state = {
   showOnlyNew: false, // true면 NEW(48시간 이내 최초발견) 공고만 표시
   dueSoonOnly: false, // true면 D-7 이내 마감 공고만 표시(대시보드 "마감 임박" 카드용)
   region: "all", // "all" | "domestic" | "overseas" — 홈 대시보드 지역 필터, 공고 탭에도 함께 적용됨
+  fundingRegion: "all",
   data: { updatedAt: null, items: [] },
 };
 
@@ -1312,18 +1313,40 @@ function renderBarList(countsByLabel) {
 }
 
 function renderFundingCard(item, open) {
-  const source = item.id.startsWith("bizinfo-")
+  const international = item.region === "international";
+  const source = international ? uiText("유레카 Xecs", "Eureka Xecs") : item.id.startsWith("bizinfo-")
     ? uiText("기업마당", "Bizinfo")
     : uiText("중소벤처기업부", "Ministry of SMEs and Startups");
+  const english = state.locale === "en" && Boolean(item.titleEn);
+  const title = english ? item.titleEn : item.title;
+  const summary = english ? item.summaryEn : item.summary;
+  const country = international ? uiText("국제공동", "International") : countryMarkup({country: "국내"});
+  const partnerRule = uiText(
+    "한국은 참여국입니다. 서로 다른 유레카 참여국의 독립 법인 2곳 이상이 공동으로 신청해야 하며, 국내 지원 자격은 한국산업기술진흥원(KIAT) 기준을 확인하세요.",
+    "South Korea participates. At least two independent legal entities from two different Eureka countries must apply together. Check KIAT’s rules for Korean funding eligibility."
+  );
+  const dueLabel = international ? uiText("1차 제안서 마감", "Project outline deadline") : uiText("신청 마감", "Apply by");
+  let deadline = item.dueDate;
+  let deadlineDetail = item.applicationPeriod || item.dueDate || t("noDeadline");
+  if (international) {
+    const kst = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).format(new Date(item.deadlineAt)) + " KST";
+    const centralEurope = item.deadlineAt.slice(0, 16).replace("T", " ")
+      + (item.deadlineAt.endsWith("+02:00") ? " CEST" : " CET");
+    deadline = uiText(kst, centralEurope);
+    deadlineDetail = uiText(`${kst} (${centralEurope})`, `${centralEurope} (${kst})`);
+  }
   const fields = [
     [uiText("출처", "Source"), source],
     [uiText("담당기관", "Responsible authority"), item.agency],
     [uiText("수행기관", "Implementing organization"), item.operator],
     [uiText("지원 분야", "Funding category"), item.category],
-    [uiText("지원 대상", "Eligible applicants"), item.eligibility],
+    [uiText("지원 대상", "Eligible applicants"), international ? partnerRule : item.eligibility],
     [uiText("공고번호", "Notice number"), item.noticeNumber],
     [uiText("등록일", "Published"), item.postedDate],
-    [uiText("신청 기간", "Application period"), item.applicationPeriod || item.dueDate || t("noDeadline")],
+    [international ? dueLabel : uiText("신청 기간", "Application period"), deadlineDetail],
   ];
   return `<li><details class="notice-card funding-card" data-funding-id="${escapeHtml(item.id)}"${open ? " open" : ""}>
     <summary class="notice-summary">
@@ -1332,13 +1355,13 @@ function renderFundingCard(item, open) {
       </span>
       <span class="notice-body">
         <span class="funding-item-heading">
-          <span class="country-badge">${countryMarkup({country: "국내"})}</span>
-          <strong class="notice-title" lang="ko">${escapeHtml(item.title)}</strong>
+          <span class="country-badge">${country}</span>
+          <strong class="notice-title" lang="${english ? "en" : "ko"}">${escapeHtml(title)}</strong>
         </span>
         <span class="notice-meta">
           <span>${source}</span>
-          <span>${uiText("등록일", "Published")} ${escapeHtml(item.postedDate)}</span>
-          ${item.dueDate ? `<span>${uiText("신청 마감", "Apply by")} ${escapeHtml(item.dueDate)}</span>` : ""}
+          ${item.postedDate ? `<span>${uiText("등록일", "Published")} ${escapeHtml(item.postedDate)}</span>` : ""}
+          ${deadline ? `<span>${dueLabel} ${escapeHtml(deadline)}</span>` : ""}
         </span>
       </span>
       <span class="chevron" aria-hidden="true">›</span>
@@ -1347,11 +1370,12 @@ function renderFundingCard(item, open) {
       <div class="detail-section"><dl class="notice-detail-list">
         ${fields.map(([name, value]) => detailRow(name, value, original => original)).join("")}
       </dl></div>
-      ${item.summary ? `<div class="detail-section">
+      ${summary ? `<div class="detail-section">
         <h4>${uiText("사업 개요", "Program overview")}</h4>
-        <p class="notice-detail-desc" lang="ko">${escapeHtml(item.summary)}</p>
+        <p class="notice-detail-desc" lang="${english ? "en" : "ko"}">${escapeHtml(summary)}</p>
       </div>` : ""}
       <a class="notice-detail-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${t("sourceLink")}</a>
+      ${international ? `<a class="notice-detail-link" href="https://eureka-xecs.com/funding/" target="_blank" rel="noopener noreferrer">${uiText("국가별 지원 조건", "National funding rules")}</a>` : ""}
     </div>
   </details></li>`;
 }
@@ -1362,8 +1386,21 @@ function renderFunding() {
   const status = document.getElementById("fundingStatus");
   const feed = state.data.funding;
   const query = search.value.trim().toLowerCase();
-  const items = (feed?.items ?? []).filter(item => item.title.toLowerCase().includes(query));
-  search.placeholder = uiText("예: 스마트공장", "e.g. 스마트공장");
+  const now = Date.now();
+  const items = (feed?.items ?? []).filter(item => {
+    const region = item.region || "korea";
+    return (state.fundingRegion === "all" || state.fundingRegion === region)
+      && (region !== "international" || Date.parse(item.deadlineAt) > now)
+      && [item.title, item.titleEn].some(title => title?.toLowerCase().includes(query));
+  });
+  const regionFilter = document.getElementById("fundingRegion");
+  regionFilter.setAttribute("aria-label", uiText("지원 과제 지역", "Funding region"));
+  for (const button of regionFilter.querySelectorAll("button")) {
+    const selected = button.dataset.fundingRegion === state.fundingRegion;
+    button.classList.toggle("chip-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  search.placeholder = uiText("예: 스마트공장, Xecs", "e.g. Xecs");
   const count = uiText(`${items.length}건`, items.length === 1 ? "1 announcement" : `${items.length} announcements`);
   const updated = formatUpdatedAt(feed?.updatedAt);
   status.textContent = items.length
@@ -1564,6 +1601,12 @@ async function loadNoticeAccess(memberId) {
 
 function init() {
   document.getElementById("fundingSearch").addEventListener("input", renderFunding);
+  document.getElementById("fundingRegion").addEventListener("click", event => {
+    const button = event.target.closest("button[data-funding-region]");
+    if (!button) return;
+    state.fundingRegion = button.dataset.fundingRegion;
+    renderFunding();
+  });
   const statsPeriod = document.getElementById("statsPeriod");
   statsPeriod?.addEventListener("click", event => {
     const choice = event.target.closest("button[data-days]");

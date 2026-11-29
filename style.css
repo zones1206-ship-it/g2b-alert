@@ -126,6 +126,8 @@ button, input { font-family: inherit; }
 .notice-access-actions a { text-decoration: none; }
 @media (max-width: 1176px) { .notice-access { margin-left: 16px; margin-right: 16px; } }
 .funding-intro { color: var(--ink-2); line-height: 1.6; }
+.funding-region { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.funding-region .chip { min-height: 44px; }
 .funding-search-label { display: block; font-weight: 700; margin: 20px 0 6px; }
 .funding-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .funding-toolbar input {
