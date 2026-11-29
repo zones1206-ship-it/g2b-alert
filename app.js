@@ -1319,7 +1319,7 @@ function renderFunding() {
   const query = search.value.trim().toLowerCase();
   const items = (feed?.items ?? []).filter(item => item.title.toLowerCase().includes(query));
   search.placeholder = uiText("예: 스마트공장", "e.g. 스마트공장");
-  const count = uiText(`${items.length}건`, `${items.length} announcements`);
+  const count = uiText(`${items.length}건`, items.length === 1 ? "1 announcement" : `${items.length} announcements`);
   const updated = formatUpdatedAt(feed?.updatedAt);
   status.textContent = items.length
     ? `${count} · ${updated}`
@@ -1543,7 +1543,6 @@ function init() {
     renderStatsTrend();
   });
   applyLocale();
-  if (location.hash === "#funding") showTab("funding");
   renderKeywordGrid();
   renderNoticeAccess();
   const requestedNotice = noticeIdFromHash();
@@ -1623,9 +1622,11 @@ function init() {
     if (die) probeDie(die.dataset.dieId);
   });
 
-  // 공고별 링크(#n=<id>)로 들어온 경우에는 첫 화면을 띄우지 않는다.
-  // 데이터가 도착하면 loadData가 그 공고를 펼쳐 준다.
-  if (!noticeIdFromHash()) showTab("home");
+  // 공고별 링크(#n=<id>)는 데이터가 도착하면 applyNoticeFeed가 펼친다.
+  if (!requestedNotice) showTab(location.hash === "#funding" ? "funding" : "home");
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#funding") showTab("funding");
+  });
 }
 
 document.addEventListener("DOMContentLoaded", init);
