@@ -1091,6 +1091,8 @@ function probeDie(noticeId) {
     <button type="button" class="probe-open" data-open-notice="${escapeHtml(item.id)}">${uiText("공고 열기", "Open notice")}</button>`;
 }
 
+let heroCountAnimated = false;
+
 function renderHome() {
   const stats = computeHomeStats();
 
@@ -1102,7 +1104,7 @@ function renderHome() {
     <div class="hero-top">
       <div>
         <p class="hero-label">${uiText("지금 열려 있는 공고", "Open notices")}</p>
-        <p class="hero-count">${stats.valid.length}<span>${uiText("건", "")}</span></p>
+        <p class="hero-count"><b class="hero-count-number">${stats.valid.length}</b><span>${uiText("건", "")}</span></p>
       </div>
       <p class="hero-split">
         ${uiText("국내", "Korea")}<b>${stats.domestic}</b><br>
@@ -1122,6 +1124,23 @@ function renderHome() {
       <p class="probe-empty">${uiText("칩 하나가 공고 한 건입니다. 칩을 누르면 어떤 공고인지 보입니다.", "Select a chip to preview its notice.")}</p>
     </div>
   `;
+
+  const countElement = document.querySelector(".hero-count-number");
+  if (!heroCountAnimated && stats.valid.length > 0) {
+    heroCountAnimated = true;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const count = stats.valid.length;
+      const start = performance.now();
+      countElement.textContent = "0";
+      function animateCount(now) {
+        if (!countElement.isConnected) return;
+        const progress = Math.min((now - start) / 1000, 1);
+        countElement.textContent = Math.round(count * (1 - Math.pow(1 - progress, 3)));
+        if (progress < 1) requestAnimationFrame(animateCount);
+      }
+      requestAnimationFrame(animateCount);
+    }
+  }
 
   document.getElementById("kpiMiniRow").innerHTML = `
     <button type="button" class="kpi-mini-card" id="kpiNewCard">

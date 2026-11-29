@@ -123,7 +123,7 @@ button, input { font-family: inherit; }
 .notice-access strong { font-size: 16px; }
 .notice-access p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 .notice-access-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.notice-access-actions a { text-decoration: none; }
+.notice-access-actions a { text-decoration: none; text-align: center; }
 @media (max-width: 1176px) { .notice-access { margin-left: 16px; margin-right: 16px; } }
 .funding-intro { color: var(--ink-2); line-height: 1.6; }
 .funding-region { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
