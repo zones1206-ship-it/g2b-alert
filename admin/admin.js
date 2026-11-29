@@ -2,13 +2,29 @@
  'use strict';
  const $=id=>document.getElementById(id);
  const client=supabase.createClient(MEMBERSHIP_CONFIG.url,MEMBERSHIP_CONFIG.publishableKey,{auth:{detectSessionInUrl:false}});
- let en=false,data=null,titles=new Map(),generation=0,state='loading';
+ let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
  const t=(ko,english)=>en?english:ko;
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
+ preset(30);
+ function draw(){
+  $('chart').replaceChildren();$('series').replaceChildren();
+  const rows=data.series,max=Math.max(1,...rows.flatMap(r=>[Number(r.visits),Number(r.views)]));
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 960 260');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('방문과 공고 조회 추이. 아래 표에서 숫자를 확인할 수 있습니다.','Visits and notice views. Exact values are available in the table below.'));
+  function element(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;}
+  for(let n=0;n<=4;n++){const y=210-n*42;element('line',{x1:44,y1:y,x2:944,y2:y,stroke:'#e0e7ef'});element('text',{x:34,y:y+4,'text-anchor':'end',fill:'#596d82','font-size':12},Math.ceil(max*n/4));}
+  const slot=900/Math.max(1,rows.length),width=Math.min(18,slot*.35);
+  rows.forEach((r,i)=>{const x=44+slot*(i+.5);[['visits','#315b87',-width],['views','#168778',1]].forEach(([key,color,offset])=>{const h=Number(r[key])/max*168;const rect=element('rect',{x:x+offset,y:210-h,width,height:h,fill:color,rx:1});const title=document.createElementNS(ns,'title');title.textContent=r.date+' '+(key==='visits'?t('방문','Visits'):t('공고 조회','Notice views'))+': '+r[key];rect.append(title);});if(i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/8))===0)element('text',{x,y:233,'text-anchor':'middle',fill:'#596d82','font-size':12},data.bucket==='month'?r.date.slice(0,7):r.date.slice(5));const tr=document.createElement('tr');[r.date,Number(r.visits).toLocaleString(),Number(r.views).toLocaleString()].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});$('series').append(tr);});
+  const legend=document.createElement('p');legend.className='legend';for(const [label,cls] of [[t('방문','Visits'),'visits'],[t('공고 조회','Notice views'),'views']]){const s=document.createElement('span');s.className=cls;s.textContent=label;legend.append(s);}$('chart').append(legend,svg);
+ }
  function render(){
   document.documentElement.lang=en?'en':'ko';
-  $('language').textContent=en?'한국어':'English';$('heading').textContent=t('방문·조회 통계','Visits & notice views');
-  $('rankingTitle').textContent=t('공고별 조회 수','Views by notice');$('refresh').textContent=t('새로고침','Refresh');
-  $('noticeHeading').textContent=t('공고','Notice');$('todayHeading').textContent=t('오늘','Today');$('totalHeading').textContent=t('누적','Total');
+  $('brand').textContent=t('장비 입찰 정보','Equipment tender information');document.title=t('관리자 대시보드 · 장비 입찰 정보','Admin dashboard · Equipment tender information');
+  $('language').textContent=en?'한국어':'English';$('heading').textContent=t('관리자 대시보드','Administrator dashboard');
+  $('rankingTitle').textContent=t('선택 기간 인기 공고','Top notices in selected range');$('refresh').textContent=busy?t('조회 중…','Loading…'):t('조회','Apply');
+  $('noticeHeading').textContent=t('공고','Notice');$('todayHeading').textContent=t('오늘¹','Today¹');$('totalHeading').textContent=t('선택 기간','Selected range');
+  [['groupLabel','집계 단위','Group by'],['startLabel','시작일','From'],['endLabel','종료일','To'],['trendTitle','방문·조회 추이','Visits & views over time'],['dataSummary','기간별 숫자 보기','View figures by period'],['dateHeading','기간 시작일','Period starting'],['visitsHeading','방문','Visits'],['viewsHeading','공고 조회','Notice views']].forEach(([id,ko,english])=>$(id).textContent=t(ko,english));
+  [...$('bucket').options].forEach((o,i)=>o.textContent=t(['일별','주별','월별'][i],['Daily','Weekly','Monthly'][i]));
   $('login').textContent=t('로그인 화면으로','Go to login');$('login').hidden=state!=='denied';
   $('status').textContent=state==='loading'?t('관리자 권한 확인 중…','Checking administrator access…'):state==='denied'?t('관리자 계정으로 로그인해야 통계를 볼 수 있습니다.','Sign in with an administrator account to view statistics.'):state==='error'?t('통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.','Could not load statistics. Please reload this page.'):t('관리자 전용 · 한국 시간 기준','Administrators only · Korea Standard Time');
   $('stats').hidden=state!=='ready';if(state!=='ready'||!data)return;
@@ -17,22 +33,27 @@
    const div=document.createElement('div');div.className='metric';const span=document.createElement('span'),strong=document.createElement('strong');span.textContent=label;strong.textContent=Number(value).toLocaleString(en?'en':'ko');div.append(span,strong);$('metrics').append(div);
   });
   $('period').textContent=t('집계 시작: ','Counting since: ')+(data.startedAt||'—')+t(' · 오늘: ',' · Today: ')+data.today;
+  $('rangeSummary').textContent=t(`선택 기간 방문 ${data.periodVisits}회 / 공고 조회 ${data.periodViews}회`,`Selected range: ${data.periodVisits} visits / ${data.periodViews} notice views`);
+  $('rangeNote').textContent=data.from+' ~ '+data.to+t(' · 주별은 월요일부터, 월별은 매월 1일부터 묶습니다. 선택 범위 안의 기록만 합산합니다. ¹ 오늘이 범위 밖이면 0입니다.',' · Weeks start on Monday, months on the first. Only activity within the selected range is included. ¹ Today is zero when outside the range.');
   $('definition').textContent=t('방문은 브라우저의 30분 세션당 1회, 공고 조회는 같은 세션에서 상세 내용을 처음 열 때 1회입니다. 로그인 여부와 관계없이 집계하며 실제 사람 수와는 다릅니다. 과거 접속은 소급 집계하지 않습니다.','One visit per 30-minute browser session; one view per notice opened in that session. Includes signed-in and anonymous visits, not unique people. Earlier activity is not backfilled.');
   $('notices').replaceChildren();
   for(const item of data.notices){const tr=document.createElement('tr'),td=document.createElement('td'),a=document.createElement('a'),notice=titles.get(item.notice_id);a.href='../#n='+encodeURIComponent(item.notice_id);a.textContent=notice?(en?(notice.englishTitle||notice.originalTitle||notice.title):(notice.translatedTitle||notice.title)):item.notice_id;td.append(a);tr.append(td);for(const number of [item.today,item.total]){const cell=document.createElement('td');cell.textContent=Number(number).toLocaleString();tr.append(cell);}$('notices').append(tr);}
   if(!data.notices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=t('아직 공고 조회 기록이 없습니다.','No notice views recorded yet.');tr.append(td);$('notices').append(tr);}
+  draw();
  }
  async function load(){
-  const turn=++generation;data=null;state='loading';render();$('refresh').disabled=true;
+  const from=$('from').value,to=$('to').value,days=(Date.parse(to)-Date.parse(from))/86400000;
+  if(!from||!to||!Number.isFinite(days)||days<0||days>366){$('rangeError').textContent=t('시작일과 종료일을 확인해 주세요. 한 번에 최대 1년 범위로 조회할 수 있습니다.','Choose a valid date range of up to one year.');return;}
+  $('rangeError').textContent='';const turn=++generation;busy=true;if(!data)state='loading';render();$('refresh').disabled=true;
   try{
    const {data:auth,error:authError}=await client.auth.getUser();if(turn!==generation)return;
    if(authError||!auth.user){state='denied';return;}
-   const result=await client.rpc('get_usage_stats');if(turn!==generation)return;
+   const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
-  }catch{if(turn===generation)state='error';}finally{if(turn===generation){$('refresh').disabled=false;render();}}
+  }catch{if(turn===generation)state='error';}finally{if(turn===generation){busy=false;$('refresh').disabled=false;render();}}
  }
- $('language').onclick=()=>{en=!en;render();};$('refresh').onclick=load;
+ $('language').onclick=()=>{en=!en;render();};$('filters').onsubmit=e=>{e.preventDefault();load();};$('bucket').onchange=()=>{preset({day:30,week:90,month:365}[$('bucket').value]);load();};
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++generation;data=null;state='denied';render();}});
  fetch('../data/announcements.json').then(r=>r.json()).then(d=>{titles=new Map(d.items.map(i=>[i.id,i]));render();}).catch(()=>{});
  load();
