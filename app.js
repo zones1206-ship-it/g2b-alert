@@ -1091,7 +1091,8 @@ function probeDie(noticeId) {
     <button type="button" class="probe-open" data-open-notice="${escapeHtml(item.id)}">${uiText("공고 열기", "Open notice")}</button>`;
 }
 
-let heroCountAnimated = false;
+let heroCountTarget = 0;
+let heroCountStart = 0;
 
 function renderHome() {
   const stats = computeHomeStats();
@@ -1126,20 +1127,21 @@ function renderHome() {
   `;
 
   const countElement = document.querySelector(".hero-count-number");
-  if (!heroCountAnimated && stats.valid.length > 0) {
-    heroCountAnimated = true;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const count = stats.valid.length;
-      const start = performance.now();
-      countElement.textContent = "0";
-      function animateCount(now) {
-        if (!countElement.isConnected) return;
-        const progress = Math.min((now - start) / 1000, 1);
-        countElement.textContent = Math.round(count * (1 - Math.pow(1 - progress, 3)));
-        if (progress < 1) requestAnimationFrame(animateCount);
-      }
-      requestAnimationFrame(animateCount);
+  const count = stats.valid.length;
+  if (count !== heroCountTarget) {
+    heroCountTarget = count;
+    heroCountStart = performance.now();
+  }
+  if (count > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const start = heroCountStart;
+    const duration = 1600;
+    function animateCount(now) {
+      if (!countElement.isConnected || heroCountTarget !== count) return;
+      const progress = Math.min((now - start) / duration, 1);
+      countElement.textContent = Math.round(count * (1 - Math.pow(1 - progress, 3)));
+      if (progress < 1) requestAnimationFrame(animateCount);
     }
+    animateCount(performance.now());
   }
 
   document.getElementById("kpiMiniRow").innerHTML = `
