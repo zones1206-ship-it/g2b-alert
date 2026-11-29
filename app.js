@@ -1311,6 +1311,38 @@ function renderBarList(countsByLabel) {
   `).join("");
 }
 
+function renderFunding() {
+  const list = document.getElementById("fundingList");
+  const search = document.getElementById("fundingSearch");
+  const status = document.getElementById("fundingStatus");
+  const feed = state.data.funding;
+  const query = search.value.trim().toLowerCase();
+  const items = (feed?.items ?? []).filter(item => item.title.toLowerCase().includes(query));
+  search.placeholder = uiText("예: 스마트공장", "e.g. 스마트공장");
+  const count = uiText(`${items.length}건`, `${items.length} announcements`);
+  const updated = formatUpdatedAt(feed?.updatedAt);
+  status.textContent = items.length
+    ? `${count} · ${updated}`
+    : feed?.updatedAt
+      ? uiText("일치하는 공고가 없습니다.", "No matching announcements.")
+      : uiText("표시할 공고가 없습니다.", "No announcements available.");
+  list.replaceChildren(...items.map(item => {
+    const row = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const title = document.createElement("strong");
+    title.lang = "ko";
+    title.textContent = item.title;
+    const metadata = document.createElement("span");
+    metadata.textContent = `${uiText("등록일", "Published")} ${item.postedDate} · ${uiText("공고 원문 ↗", "Original notice ↗")}`;
+    link.append(title, metadata);
+    row.append(link);
+    return row;
+  }));
+}
+
 const TABS = ["home", "tenders", "funding", "stats", "calendar", "settings"];
 function showTab(tab) {
   TABS.forEach((t) => {
@@ -1329,6 +1361,8 @@ function showTab(tab) {
     renderResults();
   } else if (tab === "home") {
     renderHome();
+  } else if (tab === "funding") {
+    renderFunding();
   } else if (tab === "stats") {
     renderStats();
   } else if (tab === "calendar") {
@@ -1419,7 +1453,7 @@ function renderNoticeAccess() {
     ? uiText("최근 공고를 먼저 보여드립니다. 전체 목록을 다시 불러올 수 있습니다.", "Here are the recent notices. You can try loading the full list again.")
     : needsMembership
       ? uiText("이메일 인증과 가입 절차를 완료하면 전체 공고를 볼 수 있습니다.", "Finish email verification and registration to view all notices.")
-      : uiText("최근 공고 최대 5건을 볼 수 있습니다. 로그인하면 전체 공고가 열립니다.", "Browse up to five recent notices. Log in to see all notices.");
+        : uiText("입찰과 지원과제는 각각 최근 5건까지 미리 볼 수 있습니다. 로그인하면 수집된 전체 목록이 열립니다.", "Preview up to five recent tenders and five funding announcements. Log in for the full collected lists.");
   document.getElementById("noticeAccessSignup").hidden = retry || loading || needsMembership;
   document.getElementById("noticeAccessLogin").hidden = retry || loading;
   document.getElementById("noticeAccessRetry").hidden = !retry;
@@ -1459,7 +1493,8 @@ function loadGuestPreview() {
       return response.json();
     })
     .then(data => {
-      if (data.access !== "preview" || !Array.isArray(data.items) || data.items.length > 5) {
+      if (data.access !== "preview" || !Array.isArray(data.items) || data.items.length > 5
+          || (data.funding && (!Array.isArray(data.funding.items) || data.funding.items.length > 5))) {
         throw Error("Invalid public preview");
       }
       previewData = data;
@@ -1496,6 +1531,7 @@ async function loadNoticeAccess(memberId) {
 }
 
 function init() {
+  document.getElementById("fundingSearch").addEventListener("input", renderFunding);
   const statsPeriod = document.getElementById("statsPeriod");
   statsPeriod?.addEventListener("click", event => {
     const choice = event.target.closest("button[data-days]");
@@ -1507,6 +1543,7 @@ function init() {
     renderStatsTrend();
   });
   applyLocale();
+  if (location.hash === "#funding") showTab("funding");
   renderKeywordGrid();
   renderNoticeAccess();
   const requestedNotice = noticeIdFromHash();

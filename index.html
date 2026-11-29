@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=member1">
+<link rel="stylesheet" href="style.css?v=funding1">
 </head>
 <body>
 <div class="app">
@@ -158,7 +158,14 @@
 
   <main class="screen" id="screen-funding" hidden>
     <h2 class="section-title" data-ko="국내 지원과제" data-en="Korean funding opportunities">국내 지원과제</h2>
-    <p data-ko="정부 연구개발과 기업 지원사업을 공식 사이트에서 확인하세요." data-en="Find government research and business support opportunities on the official sites.">정부 연구개발과 기업 지원사업을 공식 사이트에서 확인하세요.</p>
+    <p class="funding-intro" data-ko="중소벤처기업부의 사업공고를 매일 아침 수집합니다. 신청 기간과 자격은 공고 원문에서 확인하세요." data-en="We collect Ministry of SMEs and Startups announcements each morning. Check the Korean originals for application dates and eligibility.">중소벤처기업부의 사업공고를 매일 아침 수집합니다. 신청 기간과 자격은 공고 원문에서 확인하세요.</p>
+    <label class="funding-search-label" for="fundingSearch" data-ko="공고 제목 검색" data-en="Search announcement titles">공고 제목 검색</label>
+    <div class="funding-toolbar">
+      <input type="search" id="fundingSearch" maxlength="100" autocomplete="off">
+      <p id="fundingStatus" role="status"></p>
+    </div>
+    <ul class="funding-list" id="fundingList"></ul>
+    <h3 class="section-title funding-more" data-ko="다른 지원사업 찾기" data-en="Explore more funding">다른 지원사업 찾기</h3>
     <div class="funding-links">
       <section class="dash-card">
         <h3 class="dash-card-title" data-ko="IRIS 정부 연구개발 과제" data-en="IRIS government R&D calls">IRIS 정부 연구개발 과제</h3>
@@ -275,7 +282,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=member1"></script>
+<script src="app.js?v=funding1"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
 </html>

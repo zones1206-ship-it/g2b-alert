@@ -125,7 +125,24 @@ button, input { font-family: inherit; }
 .notice-access-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .notice-access-actions a { text-decoration: none; }
 @media (max-width: 1176px) { .notice-access { margin-left: 16px; margin-right: 16px; } }
-.funding-links { display: grid; gap: 14px; margin-top: 20px; }
+.funding-intro { color: var(--ink-2); line-height: 1.6; }
+.funding-search-label { display: block; font-weight: 700; margin: 20px 0 6px; }
+.funding-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.funding-toolbar input {
+  min-width: 0; width: min(100%, 22rem); min-height: 44px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit;
+}
+.funding-toolbar p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.funding-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+.funding-list a {
+  display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line);
+  border-radius: 10px; background: white; color: var(--ink); text-decoration: none;
+}
+.funding-list a:hover strong, .funding-list a:focus-visible strong { text-decoration: underline; }
+.funding-list strong { font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.funding-list span { color: var(--ink-2); font-size: 14px; }
+.funding-more { margin-top: 30px; font-size: 18px; }
+.funding-links { display: grid; gap: 14px; margin-top: 12px; }
 .funding-links .dash-card { padding: 20px; }
 .funding-links .dash-card-title { font-size: 18px; }
 .funding-links p { color: var(--ink-2); font-size: 15px; line-height: 1.65; }
