@@ -134,15 +134,18 @@ button, input { font-family: inherit; }
 }
 .funding-toolbar p { margin: 0; color: var(--ink-2); font-size: 14px; }
 .funding-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
-.funding-list a {
-  display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line);
-  border-radius: 10px; background: white; color: var(--ink); text-decoration: none;
-}
-.funding-list a:hover strong, .funding-list a:focus-visible strong { text-decoration: underline; }
-.funding-item-heading { display: flex; align-items: baseline; gap: 8px; }
+.funding-item-heading { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
 .funding-item-heading .country-badge { flex: 0 0 auto; }
-.funding-list strong { font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
-.funding-item-meta { color: var(--ink-2); font-size: 14px; }
+.funding-card .notice-title { margin: 0; }
+.funding-card .notice-summary:focus-visible { outline: 2px solid var(--si); outline-offset: -3px; }
+.funding-document-icon {
+  display: grid; place-items: center; flex: 0 0 32px; height: 32px;
+  border-radius: var(--radius-sm); background: var(--si-bg); color: var(--si);
+}
+@media (max-width: 480px) {
+  .funding-card .notice-summary { gap: 8px; }
+  .funding-document-icon { flex-basis: 25px; height: 28px; }
+}
 .funding-more { margin-top: 30px; font-size: 18px; }
 .funding-links { display: grid; gap: 14px; margin-top: 12px; }
 .funding-links .dash-card { padding: 20px; }
@@ -677,6 +680,7 @@ button, input { font-family: inherit; }
   position: relative; transition: color .15s ease;
 }
 .bottom-nav-item:hover { color: var(--ink); }
+.bottom-nav-item[data-tab="funding"] span { max-width: 5.5em; text-wrap: balance; line-height: 1.2; }
 .bottom-nav-item.active { color: var(--ink); }
 .bottom-nav-item.active::before {
   content: ""; position: absolute; top: -1px; left: 26%; right: 26%;

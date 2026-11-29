@@ -554,9 +554,9 @@ function detailLinkLabel(item) {
   return SOURCE_LINK_LABELS[item.sourceCode] || t("sourceLink");
 }
 
-function detailRow(label, value) {
+function detailRow(label, value, formatValue = displayField) {
   if (!value) return "";
-  return `<div class="notice-detail-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(displayField(value))}</dd></div>`;
+  return `<div class="notice-detail-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(formatValue(value))}</dd></div>`;
 }
 
 function detailRowWithFallback(label, value, fallback) {
@@ -1311,6 +1311,51 @@ function renderBarList(countsByLabel) {
   `).join("");
 }
 
+function renderFundingCard(item, open) {
+  const source = item.id.startsWith("bizinfo-")
+    ? uiText("기업마당", "Bizinfo")
+    : uiText("중소벤처기업부", "Ministry of SMEs and Startups");
+  const fields = [
+    [uiText("출처", "Source"), source],
+    [uiText("담당기관", "Responsible authority"), item.agency],
+    [uiText("수행기관", "Implementing organization"), item.operator],
+    [uiText("지원 분야", "Funding category"), item.category],
+    [uiText("지원 대상", "Eligible applicants"), item.eligibility],
+    [uiText("공고번호", "Notice number"), item.noticeNumber],
+    [uiText("등록일", "Published"), item.postedDate],
+    [uiText("신청 기간", "Application period"), item.applicationPeriod || item.dueDate || t("noDeadline")],
+  ];
+  return `<li><details class="notice-card funding-card" data-funding-id="${escapeHtml(item.id)}"${open ? " open" : ""}>
+    <summary class="notice-summary">
+      <span class="funding-document-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
+      </span>
+      <span class="notice-body">
+        <span class="funding-item-heading">
+          <span class="country-badge">${countryMarkup({country: "국내"})}</span>
+          <strong class="notice-title" lang="ko">${escapeHtml(item.title)}</strong>
+        </span>
+        <span class="notice-meta">
+          <span>${source}</span>
+          <span>${uiText("등록일", "Published")} ${escapeHtml(item.postedDate)}</span>
+          ${item.dueDate ? `<span>${uiText("신청 마감", "Apply by")} ${escapeHtml(item.dueDate)}</span>` : ""}
+        </span>
+      </span>
+      <span class="chevron" aria-hidden="true">›</span>
+    </summary>
+    <div class="notice-detail">
+      <div class="detail-section"><dl class="notice-detail-list">
+        ${fields.map(([name, value]) => detailRow(name, value, original => original)).join("")}
+      </dl></div>
+      ${item.summary ? `<div class="detail-section">
+        <h4>${uiText("사업 개요", "Program overview")}</h4>
+        <p class="notice-detail-desc" lang="ko">${escapeHtml(item.summary)}</p>
+      </div>` : ""}
+      <a class="notice-detail-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${t("sourceLink")}</a>
+    </div>
+  </details></li>`;
+}
+
 function renderFunding() {
   const list = document.getElementById("fundingList");
   const search = document.getElementById("fundingSearch");
@@ -1326,34 +1371,8 @@ function renderFunding() {
     : feed?.updatedAt
       ? uiText("일치하는 공고가 없습니다.", "No matching announcements.")
       : uiText("표시할 공고가 없습니다.", "No announcements available.");
-  list.replaceChildren(...items.map(item => {
-    const row = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = item.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    const heading = document.createElement("div");
-    heading.className = "funding-item-heading";
-    const country = document.createElement("span");
-    country.className = "country-badge";
-    country.innerHTML = countryMarkup({country: "국내"});
-    const title = document.createElement("strong");
-    title.lang = "ko";
-    title.textContent = item.title;
-    heading.append(country, title);
-    const metadata = document.createElement("span");
-    metadata.className = "funding-item-meta";
-    const source = item.id.startsWith("bizinfo-")
-      ? uiText("기업마당", "Bizinfo")
-      : uiText("중소벤처기업부", "Ministry of SMEs and Startups");
-    const details = [source, `${uiText("등록일", "Published")} ${item.postedDate}`];
-    if (item.dueDate) details.push(`${uiText("신청 마감", "Apply by")} ${item.dueDate}`);
-    details.push(uiText("공고 원문 ↗", "Original notice ↗"));
-    metadata.textContent = details.join(" · ");
-    link.append(heading, metadata);
-    row.append(link);
-    return row;
-  }));
+  const open = new Set(Array.from(list.querySelectorAll("details[open]"), card => card.dataset.fundingId));
+  list.innerHTML = items.map(item => renderFundingCard(item, open.has(item.id))).join("");
 }
 
 const TABS = ["home", "tenders", "funding", "stats", "calendar", "settings"];
@@ -1405,7 +1424,7 @@ function applyLocale() {
 
 function setLocale(locale) {
   if (locale !== "ko" && locale !== "en") return;
-  const openIds = new Set([...document.querySelectorAll(".notice-card[open]")].map((card) => card.dataset.noticeId));
+  const openIds = new Set([...document.querySelectorAll(".notice-card[data-notice-id][open]")].map((card) => card.dataset.noticeId));
   state.locale = locale;
   try { localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch (e) {}
   applyLocale();
@@ -1414,7 +1433,7 @@ function setLocale(locale) {
   renderCollectionTime();
   const active = document.querySelector(".bottom-nav-item.active");
   showTab(active ? active.dataset.tab : "home");
-  document.querySelectorAll(".notice-card").forEach((card) => {
+  document.querySelectorAll(".notice-card[data-notice-id]").forEach((card) => {
     card.open = openIds.has(card.dataset.noticeId);
   });
 }
