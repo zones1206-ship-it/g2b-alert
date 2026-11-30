@@ -4,6 +4,7 @@
  const client=supabase.createClient(MEMBERSHIP_CONFIG.url,MEMBERSHIP_CONFIG.publishableKey,{auth:{detectSessionInUrl:false}});
  let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
  let collectionSources=null, collectionState='idle', collectionGeneration=0, haveNoticeData=false;
+ let memberData=null,memberError=false;
  const t=(ko,english)=>en?english:ko;
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
@@ -84,6 +85,16 @@
   $('login').textContent=t('로그인 화면으로','Go to login');$('login').hidden=state!=='denied';
   $('status').textContent=state==='loading'?t('관리자 권한 확인 중…','Checking administrator access…'):state==='denied'?t('관리자 계정으로 로그인해야 통계를 볼 수 있습니다.','Sign in with an administrator account to view statistics.'):state==='error'?t('통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.','Could not load statistics. Please reload this page.'):t('관리자 전용 · 한국 시간 기준','Administrators only · Korea Standard Time');
   $('stats').hidden=state!=='ready';if(state!=='ready'||!data)return;
+  $('membersTitle').textContent=t('회원 현황','Member overview');
+  $('membersNote').textContent=t('관리자 계정은 고객 집계에서 제외합니다. 시험 계정은 고객 수에 포함될 수 있습니다. 로그인 인원은 오늘 마지막으로 로그인한 서로 다른 계정 수입니다.','Administrator accounts are excluded from customer totals. Test accounts may be included. Today’s sign-ins count distinct accounts whose most recent sign-in was today.');
+  [['memberEmail','이메일','Email'],['memberKind','구분','Type'],['memberCreated','가입일','Joined'],['memberLogin','최근 로그인','Last sign-in']].forEach(([id,ko,english])=>$(id).textContent=t(ko,english));
+  $('memberMetrics').replaceChildren();$('memberRows').replaceChildren();
+  $('memberStatus').textContent=memberError?t('회원 현황을 불러오지 못했습니다.','Could not load member data.'):memberData?'':t('회원 현황을 불러오는 중…','Loading member data…');
+  if(memberData){
+   [[t('일반 회원 계정','Member accounts'),memberData.customers],[t('오늘 가입','Joined today'),memberData.todaySignups],[t('오늘 로그인 인원','Signed in today'),memberData.todayLogins]].forEach(([label,value])=>{const div=document.createElement('div'),span=document.createElement('span'),strong=document.createElement('strong');div.className='metric';span.textContent=label;strong.textContent=Number(value).toLocaleString();div.append(span,strong);$('memberMetrics').append(div);});
+   const format=value=>value?new Intl.DateTimeFormat(en?'en-US':'ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
+   for(const member of memberData.members){const tr=document.createElement('tr');[member.email||'—',member.isAdmin?t('관리자','Administrator'):t('일반 계정','Member'),format(member.createdAt),format(member.lastSignIn)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});$('memberRows').append(tr);}
+  }
   renderCollection();
   $('metrics').replaceChildren();
   [[t('오늘 방문','Visits today'),data.visitsToday],[t('누적 방문','Total visits'),data.visitsTotal],[t('오늘 공고 조회','Notice views today'),data.viewsToday],[t('누적 공고 조회','Total notice views'),data.viewsTotal]].forEach(([label,value])=>{
@@ -108,6 +119,8 @@
    const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
+   const members=await client.rpc('get_member_dashboard');if(turn!==generation)return;
+   memberError=!!members.error;memberData=members.error?null:members.data;
    if(!haveNoticeData){
     client.rpc('get_member_notice_feed').then(feed=>{
      if(turn!==generation||feed.error||!Array.isArray(feed.data?.items))return;
@@ -124,6 +137,7 @@
   ++generation;
   ++collectionGeneration;
   data=null;
+  memberData=null;memberError=false;
   collectionSources=null;
   collectionState='idle';
   titles.clear();
@@ -135,3 +149,4 @@
  }});
  load();
 })();
+
