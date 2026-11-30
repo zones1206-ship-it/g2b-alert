@@ -232,6 +232,7 @@
     if(mode==='signup')signupIntent.begin();else signupIntent.clear();
     sending = true; view(); status('working');
     const result = await controller.submit(mode, input);
+    if(mode==='signup' && result.newSignupId)signupIntent.markNew(result.newSignupId);
     // Keep passwords out of browser storage, logs and drafts.
     input.password = ''; input.confirm = ''; $('password').value = ''; $('confirm').value = '';
     sending = false;
@@ -285,3 +286,4 @@
     }
   }
 })();
+

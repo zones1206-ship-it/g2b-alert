@@ -94,6 +94,8 @@
                 && result.data.user.identities.length === 0 && !result.data?.session);
             if (existing) {
               result = await auth.signInWithOtp({email, options: {shouldCreateUser:false}});
+            } else if (!result.error && result.data?.user?.id && result.data?.user?.identities?.length) {
+              return {message:'checkEmail', newSignupId:result.data.user.id};
             }
           } else if (mode === 'signin') {
             result = await auth.signInWithPassword({email, password: input.password});
@@ -123,3 +125,4 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MemberAuth = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+

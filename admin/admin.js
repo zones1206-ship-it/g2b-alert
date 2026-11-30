@@ -4,7 +4,7 @@
  const client=supabase.createClient(MEMBERSHIP_CONFIG.url,MEMBERSHIP_CONFIG.publishableKey,{auth:{detectSessionInUrl:false}});
  let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
  let collectionSources=null, collectionState='idle', collectionGeneration=0, haveNoticeData=false;
- let memberData=null,memberError=false;
+ let memberData=null,memberError=false,memberActivity=null,activityError=false;
  const t=(ko,english)=>en?english:ko;
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
@@ -18,6 +18,21 @@
   const slot=900/Math.max(1,rows.length),width=Math.min(18,slot*.35);
   rows.forEach((r,i)=>{const x=44+slot*(i+.5);[['visits','#315b87',-width],['views','#168778',1]].forEach(([key,color,offset])=>{const h=Number(r[key])/max*168;const rect=element('rect',{x:x+offset,y:210-h,width,height:h,fill:color,rx:1});const title=document.createElementNS(ns,'title');title.textContent=r.date+' '+(key==='visits'?t('방문','Visits'):t('공고 조회','Notice views'))+': '+r[key];rect.append(title);});if(i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/8))===0)element('text',{x,y:233,'text-anchor':'middle',fill:'#596d82','font-size':12},data.bucket==='month'?r.date.slice(0,7):r.date.slice(5));const tr=document.createElement('tr');[r.date,Number(r.visits).toLocaleString(),Number(r.views).toLocaleString()].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});$('series').append(tr);});
   const legend=document.createElement('p');legend.className='legend';for(const [label,cls] of [[t('방문','Visits'),'visits'],[t('공고 조회','Notice views'),'views']]){const s=document.createElement('span');s.className=cls;s.textContent=label;legend.append(s);}$('chart').append(legend,svg);
+ }
+ function drawMembers(){
+  $('memberChart').replaceChildren();$('memberSeries').replaceChildren();
+  $('memberTrendTitle').textContent=t('가입·탈퇴 추이','Signups and withdrawals');
+  $('memberSeriesSummary').textContent=t('기간별 가입·탈퇴 숫자 보기','View signup and withdrawal counts');
+  [['memberDate','기간 시작일','Period starting'],['memberSignups','가입','Signups'],['memberWithdrawals','탈퇴','Withdrawals']].forEach(([id,ko,english])=>$(id).textContent=t(ko,english));
+  $('memberTrendNote').textContent=activityError?t('가입·탈퇴 통계를 불러오지 못했습니다.','Could not load member activity.'):t('2026년 11월 30일부터 집계합니다. 관리자와 등록된 시험 계정은 제외하며, 그 이전 기록은 포함되지 않습니다.','Counting starts November 30, 2026. Administrators and excluded test accounts are omitted; earlier activity is not included.');
+  if(!memberActivity)return;
+  const rows=memberActivity.series,max=Math.max(1,...rows.flatMap(r=>[Number(r.signups),Number(r.withdrawals)])),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 960 260');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('가입과 탈퇴 추이. 정확한 수치는 아래 표에서 확인하세요.','Signup and withdrawal trends. Exact counts are in the table below.'));
+  const element=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
+  for(let n=0;n<=4;n++){let y=210-n*42;element('line',{x1:44,y1:y,x2:944,y2:y,stroke:'#e0e7ef'});element('text',{x:34,y:y+4,'text-anchor':'end',fill:'#596d82','font-size':12},Math.ceil(max*n/4));}
+  const slot=900/Math.max(1,rows.length),width=Math.min(18,slot*.35);
+  rows.forEach((r,i)=>{const x=44+slot*(i+.5);[['signups','#168778',-width],['withdrawals','#b65746',1]].forEach(([key,color,offset])=>{const h=Number(r[key])/max*168,rect=element('rect',{x:x+offset,y:210-h,width,height:h,fill:color,rx:1});const title=document.createElementNS(ns,'title');title.textContent=r.date+' '+(key==='signups'?t('가입','Signups'):t('탈퇴','Withdrawals'))+': '+r[key];rect.append(title);});if(i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/8))===0)element('text',{x,y:233,'text-anchor':'middle',fill:'#596d82','font-size':12},data.bucket==='month'?r.date.slice(0,7):r.date.slice(5));const tr=document.createElement('tr');[r.date,r.signups,r.withdrawals].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.append(td);});$('memberSeries').append(tr);});
+  const legend=document.createElement('p');legend.className='legend';for(const [label,color] of [[t('가입','Signups'),'#168778'],[t('탈퇴','Withdrawals'),'#b65746']]){const span=document.createElement('span');span.textContent='■ '+label;span.style.color=color;legend.append(span);}$('memberChart').append(legend,svg);
  }
  function renderCollection(){
   $('collectionHeading').textContent=t('수집처 보기','Collection sites');
@@ -91,10 +106,11 @@
   $('memberMetrics').replaceChildren();$('memberRows').replaceChildren();
   $('memberStatus').textContent=memberError?t('회원 현황을 불러오지 못했습니다.','Could not load member data.'):memberData?'':t('회원 현황을 불러오는 중…','Loading member data…');
   if(memberData){
-   [[t('일반 회원 계정','Member accounts'),memberData.customers],[t('오늘 가입','Joined today'),memberData.todaySignups],[t('오늘 로그인 인원','Signed in today'),memberData.todayLogins]].forEach(([label,value])=>{const div=document.createElement('div'),span=document.createElement('span'),strong=document.createElement('strong');div.className='metric';span.textContent=label;strong.textContent=Number(value).toLocaleString();div.append(span,strong);$('memberMetrics').append(div);});
+   [[t('일반 회원 계정','Member accounts'),memberData.customers],[t('오늘 가입','Joined today'),memberData.todaySignups],[t('오늘 로그인 인원','Signed in today'),memberData.todayLogins],[t('누적 탈퇴','Total withdrawals'),memberActivity?memberActivity.withdrawalsTotal:'—']].forEach(([label,value])=>{const div=document.createElement('div'),span=document.createElement('span'),strong=document.createElement('strong');div.className='metric';span.textContent=label;strong.textContent=value==='—'?value:Number(value).toLocaleString();div.append(span,strong);$('memberMetrics').append(div);});
    const format=value=>value?new Intl.DateTimeFormat(en?'en-US':'ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
    for(const member of memberData.members){const tr=document.createElement('tr');[member.email||'—',member.isAdmin?t('관리자','Administrator'):t('일반 계정','Member'),format(member.createdAt),format(member.lastSignIn)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});$('memberRows').append(tr);}
   }
+  drawMembers();
   renderCollection();
   $('metrics').replaceChildren();
   [[t('오늘 방문','Visits today'),data.visitsToday],[t('누적 방문','Total visits'),data.visitsTotal],[t('오늘 공고 조회','Notice views today'),data.viewsToday],[t('누적 공고 조회','Total notice views'),data.viewsTotal]].forEach(([label,value])=>{
@@ -119,8 +135,9 @@
    const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
-   const members=await client.rpc('get_member_dashboard');if(turn!==generation)return;
+   const [members,activity]=await Promise.all([client.rpc('get_member_dashboard'),client.rpc('get_member_activity',{from_date:from,to_date:to,bucket:$('bucket').value})]);if(turn!==generation)return;
    memberError=!!members.error;memberData=members.error?null:members.data;
+   activityError=!!activity.error;memberActivity=activity.error?null:activity.data;
    if(!haveNoticeData){
     client.rpc('get_member_notice_feed').then(feed=>{
      if(turn!==generation||feed.error||!Array.isArray(feed.data?.items))return;
@@ -137,7 +154,7 @@
   ++generation;
   ++collectionGeneration;
   data=null;
-  memberData=null;memberError=false;
+  memberData=null;memberError=false;memberActivity=null;activityError=false;
   collectionSources=null;
   collectionState='idle';
   titles.clear();
