@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" lang="ko">
+  <title>장비 입찰 정보</title>
+  <desc>반도체·디스플레이 장비 해외·국내 입찰 공고 매일 정리</desc>
+  <rect width="1200" height="630" fill="#0E2A3A"/>
+  <defs>
+    <pattern id="chip-grid" x="81" y="130" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="34" height="34" x="3" y="3" rx="2" fill="#1C3A49"/>
+    </pattern>
+    <path id="wafer" d="M249 517A203 203 0 1 1 273 517L261 505z"/>
+  </defs>
+  <use href="#wafer" fill="url(#chip-grid)" stroke="#6B8A93" stroke-width="2"/>
+  <g fill="#3F8F86">
+    <rect x="244" y="133" width="34" height="34" rx="2"/>
+    <rect x="204" y="173" width="34" height="34" rx="2"/>
+    <rect x="244" y="173" width="34" height="34" rx="2"/>
+    <rect x="284" y="173" width="34" height="34" rx="2"/>
+    <rect x="164" y="213" width="34" height="34" rx="2"/>
+    <rect x="204" y="213" width="34" height="34" rx="2"/>
+    <rect x="324" y="213" width="34" height="34" rx="2"/>
+    <rect x="124" y="253" width="34" height="34" rx="2"/>
+    <rect x="164" y="253" width="34" height="34" rx="2"/>
+    <rect x="364" y="253" width="34" height="34" rx="2"/>
+    <rect x="124" y="293" width="34" height="34" rx="2"/>
+    <rect x="164" y="293" width="34" height="34" rx="2"/>
+    <rect x="364" y="293" width="34" height="34" rx="2"/>
+    <rect x="404" y="293" width="34" height="34" rx="2"/>
+    <rect x="124" y="333" width="34" height="34" rx="2"/>
+    <rect x="164" y="333" width="34" height="34" rx="2"/>
+    <rect x="364" y="333" width="34" height="34" rx="2"/>
+    <rect x="164" y="373" width="34" height="34" rx="2"/>
+    <rect x="204" y="373" width="34" height="34" rx="2"/>
+    <rect x="324" y="373" width="34" height="34" rx="2"/>
+    <rect x="204" y="413" width="34" height="34" rx="2"/>
+    <rect x="244" y="413" width="34" height="34" rx="2"/>
+    <rect x="284" y="413" width="34" height="34" rx="2"/>
+    <rect x="244" y="453" width="34" height="34" rx="2"/>
+  </g>
+  <path fill="#C08A2E" d="M244 213h34v34h-34zm40 0h34v34h-34zm-80 40h34v34h-34zm120 0h34v34h-34zm-120 40h34v34h-34zm120 0h34v34h-34zm-120 40h34v34h-34zm120 0h34v34h-34zm-80 40h34v34h-34zm40 0h34v34h-34z"/>
+  <path fill="#B53E38" d="M244 253h34v34h-34zm40 0h34v34h-34zm0 40h34v34h-34zm-40 40h34v34h-34z"/>
+  <path d="M245 294h32v32h-32zm40 40h32v32h-32z" fill="none" stroke="#B53E38" stroke-width="2"/>
+  <path d="M540 201h55" stroke="#3F8F86" stroke-width="4"/>
+  <g font-family="Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+    <text x="538" y="289" font-size="68" font-weight="700" fill="#FAFCFC">장비 입찰 정보</text>
+    <text x="542" y="360" font-size="32" font-weight="500" fill="#D0DDDF">반도체·디스플레이 장비</text>
+    <text x="542" y="409" font-size="32" font-weight="500" fill="#D0DDDF">해외·국내 입찰 공고 매일 정리</text>
+  </g>
+</svg>

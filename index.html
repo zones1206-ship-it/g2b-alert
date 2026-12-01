@@ -2,37 +2,39 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>장비 입찰 정보</title>
 <meta name="description" content="반도체·디스플레이·TGV 장비 입찰 공고를 매일 아침 모아 보여 주는 입찰 정보 서비스">
-<meta name="theme-color" content="#0b2a33">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b2a33'/%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none' stroke='%2334c3b5' stroke-width='1.6'/%3E%3Crect x='8' y='8' width='3.2' height='3.2' fill='%23f2a900'/%3E%3Crect x='12.8' y='8' width='3.2' height='3.2' fill='%2334c3b5'/%3E%3Crect x='8' y='12.8' width='3.2' height='3.2' fill='%2334c3b5'/%3E%3Crect x='12.8' y='12.8' width='3.2' height='3.2' fill='%2334c3b5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=radar-20261201">
+<meta name="theme-color" content="#0E2A3A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="장비 입찰 정보">
+<meta property="og:description" content="반도체·디스플레이 장비 해외·국내 입찰 공고 매일 정리">
+<meta property="og:url" content="https://zones1206-ship-it.github.io/g2b-alert/">
+<meta property="og:image" content="https://zones1206-ship-it.github.io/g2b-alert/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="웨이퍼 칩 맵과 장비 입찰 정보">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/radar-sans.css">
+<link rel="stylesheet" href="style.css?v=bid-requirements">
 </head>
 <body>
-<div class="app">
+<div class="app" id="radarApp" aria-busy="true">
 
   <header class="app-header">
     <div class="header-top-row">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
-            <path d="M16 2.5a13.5 13.5 0 1 0 2.2 26.8L16 27l-2.2 2.3A13.5 13.5 0 0 0 16 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <rect x="10" y="10" width="5" height="5" fill="var(--amber)"/>
-            <rect x="17" y="10" width="5" height="5" fill="currentColor" opacity=".55"/>
-            <rect x="10" y="17" width="5" height="5" fill="currentColor" opacity=".55"/>
-            <rect x="17" y="17" width="5" height="5" fill="currentColor"/>
-          </svg>
-        </span>
+        <img class="brand-icon" src="assets/logo.svg" width="34" height="34" alt="">
         <div class="brand-text">
           <h1 data-ko="장비 입찰 정보" data-en="Equipment tenders">장비 입찰 정보</h1>
           <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated daily">반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트</p>
         </div>
       </div>
-      <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/">회원가입 / 로그인</a></nav>
+      <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/?mode=signup" data-signup-cta>회원가입 / 로그인</a></nav>
       <button type="button" class="ghost-btn" data-feedback-open data-ko="의견 보내기" data-en="Send feedback">의견 보내기</button>
       <div class="language-switch" role="group" aria-label="Language">
         <button type="button" class="language-btn" data-locale="ko" aria-pressed="true">한국어</button>
@@ -40,7 +42,6 @@
       </div>
     </div>
 
-    <p class="source-health" id="sourceHealthNotice" hidden></p>
   </header>
 
   <aside class="notice-access" id="noticeAccess" hidden aria-live="polite">
@@ -49,7 +50,7 @@
       <p id="noticeAccessDetail">비회원에게는 최근 공고 최대 5건이 표시됩니다. 로그인하면 전체 공고를 볼 수 있습니다.</p>
     </div>
     <div class="notice-access-actions">
-      <a id="noticeAccessSignup" class="primary-btn" href="membership/" data-ko="무료 회원가입" data-en="Sign up free">무료 회원가입</a>
+      <a id="noticeAccessSignup" class="primary-btn" href="membership/?mode=signup" data-signup-cta data-ko="무료 회원가입" data-en="Sign up free">무료 회원가입</a>
       <a id="noticeAccessLogin" class="ghost-btn" href="membership/?mode=signin" data-ko="로그인" data-en="Log in">로그인</a>
       <button type="button" id="noticeAccessRetry" class="ghost-btn" hidden data-ko="다시 불러오기" data-en="Try again">다시 불러오기</button>
     </div>
@@ -64,6 +65,10 @@
 
   <!-- Screen: 홈 -->
   <main class="screen" id="screen-home">
+    <div class="guest-intro" id="homeGuestIntro" hidden>
+      <h2 data-ko="반도체·디스플레이 장비 입찰 공고를 매일 아침 한곳에서" data-en="Semiconductor and display equipment tenders in one place, every morning">반도체·디스플레이 장비 입찰 공고를 매일 아침 한곳에서</h2>
+      <p data-ko="대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순" data-en="Procurement notices from Taiwan, China, Japan and Korea, in Korean and ordered by deadline">대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순</p>
+    </div>
     <div class="home-grid">
       <div class="home-main">
         <div class="region-filter" id="regionFilterRow" role="group" aria-label="지역 고르기" data-aria-label-ko="지역 고르기" data-aria-label-en="Select a region">
@@ -79,11 +84,20 @@
 
       <div class="home-side">
         <section class="dash-card dash-card-lead">
-          <h3 class="dash-card-title" data-ko="먼저 볼 공고" data-en="Priority notices">먼저 볼 공고</h3>
+          <h3 class="dash-card-title" id="spotlightHeading" data-ko="먼저 볼 공고" data-en="Priority notices">먼저 볼 공고</h3>
           <div class="spotlight-list" id="spotlightList"></div>
+          <div class="guest-signup" id="homeGuestSignup" hidden>
+            <a class="primary-btn" href="membership/?mode=signup" data-signup-cta data-ko="무료 회원가입하고 전체 공고 보기" data-en="Sign up free to see all notices">무료 회원가입하고 전체 공고 보기</a>
+            <ul>
+              <li data-ko="전체 공고와 참여 판단 정보" data-en="All notices and bid requirements">전체 공고와 참여 판단 정보</li>
+              <li data-ko="관심 장비·국가 저장" data-en="Save equipment and country interests">관심 장비·국가 저장</li>
+              <li data-ko="주간 요약 메일·마감 알림 (준비 중)" data-en="Weekly email digest and deadline alerts (coming soon)">주간 요약 메일·마감 알림 (준비 중)</li>
+            </ul>
+          </div>
           <button type="button" class="ghost-btn" id="viewAllTendersBtn" data-ko="공고 전체 보기" data-en="View all notices">공고 전체 보기</button>
         </section>
 
+        <div id="homeMemberStats">
         <section class="dash-card">
           <h3 class="dash-card-title" data-ko="최근 7일 동안 새로 잡힌 공고" data-en="New notices in the last 7 days">최근 7일 동안 새로 잡힌 공고</h3>
           <div class="chart-wrap" id="homeTrendChart"></div>
@@ -98,9 +112,11 @@
           <h3 class="dash-card-title" data-ko="국내 · 해외" data-en="Korea and international">국내 · 해외</h3>
           <div id="regionStatsBar"></div>
         </section>
+        </div>
       </div>
     </div>
 
+    <p class="source-health" id="sourceHealthNotice" hidden></p>
     <p class="updated" id="updatedAtHome"></p>
   </main>
 
@@ -209,6 +225,17 @@
   <main class="screen" id="screen-settings" hidden>
     <h2 class="section-title" data-ko="설정" data-en="Settings">설정</h2>
 
+    <form class="settings-block interest-form" id="interestForm" hidden>
+      <h3 class="section-subtitle" data-ko="관심 장비·국가" data-en="Equipment and country interests">관심 장비·국가</h3>
+      <p class="lead" data-ko="이 기기에 저장되며 공고 목록에 적용됩니다. 모든 공고를 보려면 두 칸을 비우고 저장하세요." data-en="Saved on this device and applied to the notice list. Clear both fields and save to see every notice.">이 기기에 저장되며 공고 목록에 적용됩니다. 모든 공고를 보려면 두 칸을 비우고 저장하세요.</p>
+      <label for="interestEquipment" data-ko="장비명" data-en="Equipment name">장비명</label>
+      <input id="interestEquipment" type="search" maxlength="80">
+      <label for="interestCountry" data-ko="국가" data-en="Country">국가</label>
+      <select id="interestCountry"></select>
+      <button type="submit" class="primary-btn" data-ko="관심 장비·국가 저장" data-en="Save interests">관심 장비·국가 저장</button>
+      <p id="interestStatus" role="status"></p>
+    </form>
+
     <div class="settings-block">
       <h3 class="section-subtitle" data-ko="목록에 보일 분야" data-en="Notice categories">목록에 보일 분야</h3>
       <p class="lead" data-ko="고른 분야의 공고만 공고 목록에 나옵니다. 이 기기에만 저장됩니다." data-en="Select the categories to show in the notice list. Your selection is saved on this device.">고른 분야의 공고만 공고 목록에 나옵니다. 이 기기에만 저장됩니다.</p>
@@ -229,10 +256,15 @@
       </p>
     </div>
 
+    <section class="settings-block" id="membershipSettings" hidden>
+      <h3 class="section-subtitle" data-ko="회원 계정" data-en="Membership account">회원 계정</h3>
+      <a class="logout-link account-delete" href="membership/?action=delete" data-ko="회원 탈퇴" data-en="Delete account">회원 탈퇴</a>
+    </section>
     <p class="updated" id="updatedAt" data-ko="마지막 수집 시각을 불러오는 중입니다" data-en="Loading last collection time">마지막 수집 시각을 불러오는 중입니다</p>
   </main>
 
   <footer class="site-legal">
+    <span data-ko="하루 3회 수집(06:40·12:40·18:40경)" data-en="Collected three times daily (around 06:40, 12:40 and 18:40 KST)">하루 3회 수집(06:40·12:40·18:40경)</span>
     <a href="membership/terms.html" data-ko="이용약관" data-en="Terms of use">이용약관</a>
     <a href="membership/privacy.html" data-ko="개인정보처리방침" data-en="Privacy policy">개인정보처리방침</a>
   </footer>
@@ -292,7 +324,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=radar-20261201"></script>
+<script src="app.js?v=bid-requirements"></script>
 <script src="feedback.js?v=direct1"></script>
-<script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=20261129-usage1"></script><script src="usage.js?v=20261129-1"></script></body>
+<script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js"></script><script src="membership/header.js?v=wafer2"></script><script src="usage.js?v=campaign1"></script></body>
 </html>

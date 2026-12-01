@@ -5,6 +5,7 @@
  let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
  let collectionSources=null, collectionState='idle', collectionGeneration=0, haveNoticeData=false;
  let memberData=null,memberError=false,memberActivity=null,activityError=false;
+ let sourceData=null,sourceError=false;
  const t=(ko,english)=>en?english:ko;
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
@@ -123,21 +124,42 @@
   $('notices').replaceChildren();
   for(const item of data.notices){const tr=document.createElement('tr'),td=document.createElement('td'),a=document.createElement('a'),notice=titles.get(item.notice_id);a.href='../#n='+encodeURIComponent(item.notice_id);a.textContent=notice?(en?(notice.englishTitle||notice.originalTitle||notice.title):(notice.translatedTitle||notice.title)):item.notice_id;td.append(a);tr.append(td);for(const number of [item.today,item.total]){const cell=document.createElement('td');cell.textContent=Number(number).toLocaleString();tr.append(cell);}$('notices').append(tr);}
   if(!data.notices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=t('아직 공고 조회 기록이 없습니다.','No notice views recorded yet.');tr.append(td);$('notices').append(tr);}
+  $('sourcesHeading').textContent=t('유입 채널별 방문','Visits by source');
+  $('sourceNameHeading').textContent=t('유입 채널','Source');
+  $('sourceVisitsHeading').textContent=t('방문','Visits');
+  $('sourcesStatus').textContent=sourceError
+    ?t('유입 통계를 불러오지 못했습니다.','Could not load visit sources.')
+    :sourceData?t('변경 적용 이후의 방문만 집계됩니다.','Counts start when source tracking is enabled.')
+      :t('유입 통계를 불러오는 중…','Loading visit sources…');
+  $('sourcesTable').hidden=!sourceData;
+  $('sourceRows').replaceChildren();
+  for(const {utm_source,visits} of sourceData || []){
+   const row=document.createElement('tr');
+   for(const value of [utm_source,Number(visits).toLocaleString(en?'en':'ko')]){
+    const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+   }
+   $('sourceRows').append(row);
+  }
   draw();
  }
  async function load(){
   const from=$('from').value,to=$('to').value,days=(Date.parse(to)-Date.parse(from))/86400000;
   if(!from||!to||!Number.isFinite(days)||days<0||days>366){$('rangeError').textContent=t('시작일과 종료일을 확인해 주세요. 한 번에 최대 1년 범위로 조회할 수 있습니다.','Choose a valid date range of up to one year.');return;}
-  $('rangeError').textContent='';const turn=++generation;busy=true;if(!data)state='loading';render();$('refresh').disabled=true;
+  $('rangeError').textContent='';const turn=++generation;busy=true;sourceData=null;sourceError=false;if(!data)state='loading';render();$('refresh').disabled=true;
   try{
    const {data:auth,error:authError}=await client.auth.getUser();if(turn!==generation)return;
    if(authError||!auth.user){state='denied';return;}
    const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
-   const [members,activity]=await Promise.all([client.rpc('get_member_dashboard'),client.rpc('get_member_activity',{from_date:from,to_date:to,bucket:$('bucket').value})]);if(turn!==generation)return;
+   const [members,activity,sources]=await Promise.all([
+    client.rpc('get_member_dashboard'),
+    client.rpc('get_member_activity',{from_date:from,to_date:to,bucket:$('bucket').value}),
+    client.rpc('get_usage_sources',{from_date:from,to_date:to})
+   ]);if(turn!==generation)return;
    memberError=!!members.error;memberData=members.error?null:members.data;
    activityError=!!activity.error;memberActivity=activity.error?null:activity.data;
+   sourceError=!!sources.error;sourceData=sources.error?null:sources.data;
    if(!haveNoticeData){
     client.rpc('get_member_notice_feed').then(feed=>{
      if(turn!==generation||feed.error||!Array.isArray(feed.data?.items))return;

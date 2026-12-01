@@ -2,6 +2,10 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const config = window.MEMBERSHIP_CONFIG;
+  const returnNotice = location.hash.match(/^#n=([^&]+)$/);
+  if (returnNotice) {
+    try { sessionStorage.setItem('g2b-return-notice', decodeURIComponent(returnNotice[1])); } catch {}
+  }
   let locale = navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
   try {
     const savedLocale = localStorage.getItem('g2b-alert-locale');
@@ -17,7 +21,7 @@
   const strings = {
     signup: ['회원가입', 'Sign up'], signin: ['로그인', 'Log in'],
     reset: ['비밀번호 재설정', 'Reset your password'], update: ['새 비밀번호 설정', 'Choose a new password'],
-    signupButton: ['회원가입·무료 체험', 'Sign up for a free trial'], signinButton: ['로그인', 'Log in'],
+    signupButton: ['무료 회원가입', 'Sign up free'], signinButton: ['로그인', 'Log in'],
     resetButton: ['재설정 메일 받기', 'Send reset email'], updateButton: ['새 비밀번호 저장', 'Save new password'],
     unavailable: ['회원가입과 메일 발송을 준비 중입니다. 아직 접수되지 않았습니다.', 'Registration and email delivery are not ready. Nothing has been submitted.'],
     preparing: ['회원가입 준비 중', 'Registration coming soon'], working: ['처리 중…', 'Working…'],

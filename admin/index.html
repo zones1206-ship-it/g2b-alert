@@ -10,8 +10,12 @@
 </details>
 <form id="filters" class="filters"><div><label id="groupLabel" for="bucket">집계 단위</label><select id="bucket"><option value="day">일별</option><option value="week">주별</option><option value="month">월별</option></select></div><div><label id="startLabel" for="from">시작일</label><input type="date" id="from" required></div><div><label id="endLabel" for="to">종료일</label><input type="date" id="to" required></div><button type="submit" id="refresh">조회</button></form>
 <p id="rangeError" role="alert"></p><section class="trend"><div class="toolbar"><h2 id="trendTitle">방문·조회 추이</h2><span id="rangeSummary"></span></div><p id="rangeNote"></p><div id="chart"></div><details><summary id="dataSummary">기간별 숫자 보기</summary><div class="table-wrap"><table><thead><tr><th id="dateHeading">기간 시작일</th><th id="visitsHeading">방문</th><th id="viewsHeading">공고 조회</th></tr></thead><tbody id="series"></tbody></table></div></details></section>
+<section class="trend" aria-labelledby="sourcesHeading">
+<h2 id="sourcesHeading">유입 채널별 방문</h2><p id="sourcesStatus" role="status"></p>
+<div class="table-wrap" id="sourcesTable" hidden><table><thead><tr><th id="sourceNameHeading" scope="col">유입 채널</th><th id="sourceVisitsHeading" scope="col">방문</th></tr></thead><tbody id="sourceRows"></tbody></table></div>
+</section>
 <div class="toolbar"><h2 id="rankingTitle">선택 기간 인기 공고</h2></div>
 <div class="table-wrap"><table><thead><tr><th id="noticeHeading">공고</th><th id="todayHeading">오늘</th><th id="totalHeading">선택 기간</th></tr></thead><tbody id="notices"></tbody></table></div><p id="period"></p><p id="definition"></p></section>
 <p><a id="login" href="../membership/?mode=signin" hidden>로그인 화면으로</a></p></main>
-<script src="../membership/vendor/supabase-2.119.2.js"></script><script src="../membership/config.js"></script><script src="admin.js?v=dashboard7"></script></body></html>
+<script src="../membership/vendor/supabase-2.119.2.js"></script><script src="../membership/config.js"></script><script src="admin.js?v=dashboard8"></script></body></html>
 
