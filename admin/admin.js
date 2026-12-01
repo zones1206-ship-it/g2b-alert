@@ -5,10 +5,85 @@
  let en=false,data=null,titles=new Map(),generation=0,state='loading',busy=false;
  let collectionSources=null, collectionState='idle', collectionGeneration=0, haveNoticeData=false;
  let memberData=null,memberError=false,memberActivity=null,activityError=false;
- let sourceData=null,sourceError=false;
+ let conversionData=null,conversionError=false;
+ let sourceData=null,sourceError=false,sourceDays=30,sourceGeneration=0;
  const t=(ko,english)=>en?english:ko;
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- function preset(days){$('to').value=today;const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);$('from').value=d.toISOString().slice(0,10);}
+ function startDate(end,days){const d=new Date(end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days+1);return d.toISOString().slice(0,10);}
+ function preset(days){$('to').value=today;$('from').value=startDate(today,days);}
+
+ function renderAcquisition(){
+  const locale=en?'en-US':'ko-KR';
+  const count=new Intl.NumberFormat(locale), percent=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:1});
+  const labels=[
+   ['conversionHeading','가입 전환','Signup conversion'],['conversionStepHeading','단계','Step'],
+   ['conversionCountHeading','횟수','Count'],['conversionRateHeading','방문 대비','Share of visits'],
+   ['sourcesHeading','유입 경로','Traffic sources'],['sourceNameHeading','유입 경로','Source'],
+   ['sourceVisitsHeading','방문','Visits'],['source7','7일','7 days'],['source30','30일','30 days']
+  ];
+  labels.forEach(([id,ko,english])=>$(id).textContent=t(ko,english));
+  $('sourcePeriod').setAttribute('aria-label',t('유입 경로 조회 기간','Traffic sources date range'));
+  for(const days of [7,30])$('source'+days).setAttribute('aria-pressed',String(days===sourceDays));
+
+  $('conversionStatus').textContent=conversionError?t('가입 전환 통계를 불러오지 못했습니다.','Could not load signup conversion.')
+   :conversionData?t(`최근 30일 · ${conversionData.from} ~ ${conversionData.to}`,`Last 30 days · ${conversionData.from} to ${conversionData.to}`)
+    :t('가입 전환 통계를 불러오는 중…','Loading signup conversion…');
+  $('conversionTable').hidden=!conversionData;
+  $('conversionNote').hidden=!conversionData;
+  $('conversionRows').replaceChildren();
+  if(conversionData){
+   const visits=Number(conversionData.visits??0);
+   const steps=[['visits','방문','Visits'],['detailViews','상세 조회','Notice detail views'],
+    ['signupClicks','가입 버튼 클릭','Signup button clicks'],['signupCompletions','가입 완료','Completed signups']];
+   for(const [key,ko,english] of steps){
+    const total=Number(conversionData[key]??0);
+    const row=document.createElement('tr'),label=document.createElement('th');
+    label.scope='row';label.textContent=t(ko,english);row.append(label);
+    for(const text of [count.format(total),visits>0?percent.format(total/visits):'—']){
+     const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+    }
+    $('conversionRows').append(row);
+   }
+   $('conversionNote').textContent=t('각 횟수를 방문 수로 나눈 비율입니다. 한 방문에서 여러 공고를 열 수 있습니다. 가입 클릭·완료는 추적 적용 이후부터 집계합니다.','Rates divide each event count by visits. One visit can include multiple notice views. Signup events are counted from the start of tracking.');
+  }
+
+  $('sourcesStatus').textContent=sourceError?t('유입 통계를 불러오지 못했습니다. 기간 버튼을 눌러 다시 시도하세요.','Could not load traffic sources. Select a period to retry.')
+   :sourceData?t(`${sourceData.from} ~ ${sourceData.to}`,`${sourceData.from} to ${sourceData.to}`)
+    :t('유입 통계를 불러오는 중…','Loading traffic sources…');
+  $('sourcesTable').hidden=!sourceData;
+  $('sourcesNote').hidden=!sourceData;
+  $('sourceRows').replaceChildren();
+  if(!sourceData)return;
+  const channelNames={linkedin:['링크드인','LinkedIn'],naver:['네이버','Naver'],instagram:['인스타그램','Instagram'],
+   reddit:['레딧','Reddit'],kmong:['크몽','Kmong'],direct:['직접 접속','Direct'],gumroad:['검로드','Gumroad'],other:['기타','Other']};
+  const maximum=Math.max(1,...sourceData.rows.map(row=>Number(row.visits)));
+  for(const {utm_source,visits} of sourceData.rows){
+   const row=document.createElement('tr'),label=document.createElement('th'),barCell=document.createElement('td');
+   label.scope='row';label.textContent=Object.hasOwn(channelNames,utm_source)?t(...channelNames[utm_source]):utm_source;
+   barCell.className='source-bar-cell';barCell.setAttribute('aria-hidden','true');
+   const track=document.createElement('span'),bar=document.createElement('span');
+   track.className='source-bar';track.style.setProperty('--bar-width',`${Number(visits)/maximum*100}%`);
+   track.append(bar);barCell.append(track);
+   const value=document.createElement('td');value.textContent=count.format(Number(visits));
+   row.append(label,barCell,value);$('sourceRows').append(row);
+  }
+  $('sourcesNote').textContent=t('유입 추적 적용 이후의 방문을 집계합니다.','Counts include visits from the start of source tracking.');
+ }
+
+ async function loadSources(days){
+  if(state!=='ready')return;
+  const turn=++sourceGeneration,to=data.today||today,from=startDate(to,days);
+  sourceDays=days;sourceData=null;sourceError=false;renderAcquisition();
+  try{
+   const {data:rows,error}=await client.rpc('get_usage_sources',{from_date:from,to_date:to});
+   if(turn!==sourceGeneration||state!=='ready')return;
+   sourceError=!!error||!Array.isArray(rows);
+   sourceData=sourceError?null:{rows,from,to};
+  }catch{
+   if(turn===sourceGeneration)sourceError=true;
+  }
+  if(turn===sourceGeneration&&state==='ready')renderAcquisition();
+ }
  preset(30);
  function draw(){
   $('chart').replaceChildren();$('series').replaceChildren();
@@ -124,42 +199,29 @@
   $('notices').replaceChildren();
   for(const item of data.notices){const tr=document.createElement('tr'),td=document.createElement('td'),a=document.createElement('a'),notice=titles.get(item.notice_id);a.href='../#n='+encodeURIComponent(item.notice_id);a.textContent=notice?(en?(notice.englishTitle||notice.originalTitle||notice.title):(notice.translatedTitle||notice.title)):item.notice_id;td.append(a);tr.append(td);for(const number of [item.today,item.total]){const cell=document.createElement('td');cell.textContent=Number(number).toLocaleString();tr.append(cell);}$('notices').append(tr);}
   if(!data.notices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=t('아직 공고 조회 기록이 없습니다.','No notice views recorded yet.');tr.append(td);$('notices').append(tr);}
-  $('sourcesHeading').textContent=t('유입 채널별 방문','Visits by source');
-  $('sourceNameHeading').textContent=t('유입 채널','Source');
-  $('sourceVisitsHeading').textContent=t('방문','Visits');
-  $('sourcesStatus').textContent=sourceError
-    ?t('유입 통계를 불러오지 못했습니다.','Could not load visit sources.')
-    :sourceData?t('변경 적용 이후의 방문만 집계됩니다.','Counts start when source tracking is enabled.')
-      :t('유입 통계를 불러오는 중…','Loading visit sources…');
-  $('sourcesTable').hidden=!sourceData;
-  $('sourceRows').replaceChildren();
-  for(const {utm_source,visits} of sourceData || []){
-   const row=document.createElement('tr');
-   for(const value of [utm_source,Number(visits).toLocaleString(en?'en':'ko')]){
-    const cell=document.createElement('td');cell.textContent=value;row.append(cell);
-   }
-   $('sourceRows').append(row);
-  }
+  renderAcquisition();
   draw();
  }
  async function load(){
   const from=$('from').value,to=$('to').value,days=(Date.parse(to)-Date.parse(from))/86400000;
   if(!from||!to||!Number.isFinite(days)||days<0||days>366){$('rangeError').textContent=t('시작일과 종료일을 확인해 주세요. 한 번에 최대 1년 범위로 조회할 수 있습니다.','Choose a valid date range of up to one year.');return;}
-  $('rangeError').textContent='';const turn=++generation;busy=true;sourceData=null;sourceError=false;if(!data)state='loading';render();$('refresh').disabled=true;
+  $('rangeError').textContent='';const turn=++generation;busy=true;if(!data)state='loading';render();$('refresh').disabled=true;
   try{
    const {data:auth,error:authError}=await client.auth.getUser();if(turn!==generation)return;
    if(authError||!auth.user){state='denied';return;}
    const result=await client.rpc('get_usage_dashboard',{from_date:from,to_date:to,bucket:$('bucket').value});if(turn!==generation)return;
    if(result.error){state=result.error.code==='42501'?'denied':'error';return;}
    data=result.data;state='ready';
-   const [members,activity,sources]=await Promise.all([
+   const [members,activity,conversion]=await Promise.all([
     client.rpc('get_member_dashboard'),
     client.rpc('get_member_activity',{from_date:from,to_date:to,bucket:$('bucket').value}),
-    client.rpc('get_usage_sources',{from_date:from,to_date:to})
+    Promise.resolve(client.rpc('get_signup_conversion')).catch(()=>({error:true})),
+    loadSources(sourceDays)
    ]);if(turn!==generation)return;
    memberError=!!members.error;memberData=members.error?null:members.data;
    activityError=!!activity.error;memberActivity=activity.error?null:activity.data;
-   sourceError=!!sources.error;sourceData=sources.error?null:sources.data;
+   conversionError=!!conversion.error||!conversion.data;
+   conversionData=conversionError?null:conversion.data;
    if(!haveNoticeData){
     client.rpc('get_member_notice_feed').then(feed=>{
      if(turn!==generation||feed.error||!Array.isArray(feed.data?.items))return;
@@ -172,11 +234,16 @@
  }
  $('language').onclick=()=>{en=!en;render();};$('filters').onsubmit=e=>{e.preventDefault();load();};$('bucket').onchange=()=>{preset({day:30,week:90,month:365}[$('bucket').value]);load();};
  $('collectionSources').addEventListener('toggle',loadCollection);
+ for(const days of [7,30])$('source'+days).onclick=()=>loadSources(days);
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){
   ++generation;
   ++collectionGeneration;
+  ++sourceGeneration;
   data=null;
   memberData=null;memberError=false;memberActivity=null;activityError=false;
+  conversionData=null;conversionError=false;sourceData=null;sourceError=false;
+  $('conversionRows').replaceChildren();$('sourceRows').replaceChildren();
+  busy=false;$('refresh').disabled=false;
   collectionSources=null;
   collectionState='idle';
   titles.clear();
