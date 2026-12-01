@@ -763,3 +763,17 @@ button, input { font-family: inherit; }
 
 #membershipMenu{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#membershipMenu button{font:inherit;background:transparent;cursor:pointer}
 .country-flag{display:inline-block;width:20px;height:15px;object-fit:contain;vertical-align:-2px;margin-right:5px;box-shadow:0 0 0 1px rgba(20,45,65,.13);border-radius:1px;flex-shrink:0}.country-badge .country-flag{width:18px;height:13.5px;vertical-align:-2px}
+
+.site-legal {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  font-size: 0.8rem;
+}
+
+.site-legal a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}

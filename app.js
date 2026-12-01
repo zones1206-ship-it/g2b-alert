@@ -104,7 +104,7 @@ const EN_NOTICE_TITLES = {
   "2026 서남아 반도체 공급망 진입지원 사업": "2026 program supporting entry into the Southwest Asian semiconductor supply chain",
 };
 
-function displayTitle(item) {
+function baseDisplayTitle(item) {
   if (state.locale === "en") {
     if (item.englishTitle) return item.englishTitle;
     if (isEnglishText(item.originalTitle)) return item.originalTitle;
@@ -116,9 +116,19 @@ function displayTitle(item) {
   return item.title || item.originalTitle || "";
 }
 
+function displayTitle(item) {
+  const base = baseDisplayTitle(item);
+  const original = state.locale === "ko" && item.titlePinyinCount > 0 && item.originalTitle;
+  const lot = ["MOFCOM", "EBNEW"].includes(item.sourceCode)
+    ? item.projectNo?.match(/\/[A-Z0-9]+$/i)?.[0] : "";
+  return base + (lot ? " " + lot : "") + (original && original !== base ? " (" + original + ")" : "");
+}
+
 function displayOrg(item) {
   if (state.locale === "en" && isEnglishText(item.originalOrg)) return item.originalOrg;
-  return displayField(item.org || item.originalOrg || "");
+  const org = displayField(item.org || item.originalOrg || "");
+  return state.locale === "ko" && item.orgPinyinCount > 0 && item.originalOrg && item.originalOrg !== org
+    ? org + " (" + item.originalOrg + ")" : org;
 }
 
 function displayField(value) {
@@ -278,7 +288,7 @@ function terminalNoticeLabel(item) {
       || item.noticeType === "취소·철회"
       || ["취소", "철회", "중단", "유찰"].includes(item.status)) return "취소·철회";
   if (item.noticeType === "낙찰·수주결과" ||
-      /中标结果公告|中標結果公告|中标公告|中標公告|成交公告|낙찰\s*(?:결과\s*)?공고/i.test(title)) return "낙찰·수주결과";
+      /中标结果公告|中標結果公告|中标公告|中標公告|成交公告|评标结果公示|評標結果公示|심사결과\s*공시|낙찰\s*(?:결과\s*)?공고/i.test(title)) return "낙찰·수주결과";
   return "";
 }
 
@@ -309,14 +319,14 @@ function noticeDeadlineLabel(item) {
 }
 
 // These two sources share the same Chinese procurement numbering system.
-// Keep the complete number, including the lot suffix, and require the original buyer.
+// The complete project number includes the lot suffix.
 function noticeHistoryKey(item) {
-  const { sourceCode, projectNo, originalOrg, postedDate } = item;
-  if (!["EBNEW", "MOFCOM"].includes(sourceCode) || !projectNo || !originalOrg ||
+  const { sourceCode, projectNo, postedDate } = item;
+  if (!["EBNEW", "MOFCOM"].includes(sourceCode) || !projectNo ||
       !/^\d{4}-\d{2}-\d{2}$/.test(postedDate || "")) return "";
   const number = projectNo.trim().toUpperCase();
   return /^\d{4}-[A-Z0-9]+(?:\/[A-Z0-9]+)?$/.test(number)
-    ? JSON.stringify([number, originalOrg.replace(/\s+/g, "")]) : "";
+    ? number : "";
 }
 
 function latestNoticeVersions(items) {
@@ -337,10 +347,11 @@ function latestNoticeVersions(items) {
     const latest = versions[0];
     const comparableTitle = (item) => (item.originalTitle || "").replace(/[\s\-－—]+/g, "");
     const sameDay = versions.filter((item) => item.postedDate === latest.postedDate);
-    // Date precision is only one day: keep ambiguous same-day records visible.
-    if (sameDay.some((item) => item !== latest && (!comparableTitle(latest) ||
-      comparableTitle(item) !== comparableTitle(latest) || item.dueDate !== latest.dueDate ||
-      item.noticeType !== latest.noticeType))) continue;
+    // A single source may publish multiple genuine revisions on the same day.
+    // Across mirrors the project number, date, deadline and notice type identify the same posting.
+    if (sameDay.some((item) => item !== latest && (item.dueDate !== latest.dueDate ||
+      item.noticeType !== latest.noticeType || (item.sourceCode === latest.sourceCode &&
+      (!comparableTitle(latest) || comparableTitle(item) !== comparableTitle(latest)))))) continue;
     replacements.set(latest.id, { ...latest, noticeHistory: versions.slice(1) });
     for (const item of versions.slice(1)) replacements.set(item.id, null);
   }
@@ -352,8 +363,12 @@ function latestNoticeVersions(items) {
 
 // 마감일 미확인 및 종료 공고는 열려 있는 공고 수에 넣지 않는다.
 // 공고 목록 및 원문 링크는 유지한다.
+function hasClosedStatus(item) {
+  return ["마감", "마감완료", "종료", "폐기"].includes(item.status);
+}
+
 function isValidOpen(item) {
-  return !terminalNoticeLabel(item) && !!item.dueDate &&
+  return !terminalNoticeLabel(item) && !hasClosedStatus(item) && !!item.dueDate &&
     Number.isFinite(daysUntil(item.dueDate)) && daysUntil(item.dueDate) >= 0;
 }
 
@@ -511,6 +526,7 @@ function ddayBadge(dateStr) {
 function displayStatus(item) {
   const terminal = terminalNoticeLabel(item);
   if (terminal) return terminal;
+  if (hasClosedStatus(item)) return t("closed");
   if (!item.dueDate || !Number.isFinite(daysUntil(item.dueDate))) return t("deadlineUnknown");
   if (daysUntil(item.dueDate) < 0) return t("closed");
   return state.locale === "en" ? t("preDeadline") : (item.status || t("preDeadline"));
@@ -519,6 +535,7 @@ function displayStatus(item) {
 function noticeDeadlineBadge(item) {
   const terminal = terminalNoticeLabel(item);
   if (terminal) return `<span class="dday-badge dday-gray">${label(terminal)}</span>`;
+  if (hasClosedStatus(item)) return `<span class="dday-badge dday-gray">${t("closed")}</span>`;
   return ddayBadge(item.dueDate);
 }
 
@@ -703,8 +720,28 @@ function renderCard(item, kw) {
 // "미분류/검토 필요"). 분류 로직 자체는 건드리지 않고, 화면에서만 별도
 // 그룹으로 노출한다.
 const UNCLASSIFIED_LABEL = "기타 / 미분류";
+const EXPIRED_LABEL = "마감 공고";
+const UNKNOWN_DEADLINE_LABEL = "마감일 미확인";
+function primaryCategory(item) {
+  const title = [item.title, item.originalTitle].filter(Boolean).join(" ");
+  if (/AMOLED|(?:TFT[- ]?)?LCD|OLED|액정|液晶|(?:디스플레이|显示|顯示).{0,40}(?:생산라인|生产线|生產線|공장)|제\s*\d+\.\d+\s*세대|第\s*\d+\.\d+\s*代/i.test(title)) {
+    return "디스플레이 장비";
+  }
+  if (/\b(?:TGV|through glass via)\b|玻璃通孔/i.test(title)) return "TGV 장비";
+  if (/디스플레이|显示|顯示|\bdisplay\b/i.test(title)) return "디스플레이 장비";
+  if (/반도체|웨이퍼|半导体|半導體|芯片|晶片|\b(?:semiconductor|wafer)\b/i.test(title)) return "반도체 장비";
+  return ["TGV 장비", "디스플레이 장비", "반도체 장비"].find(kw => item.keywords?.includes(kw)) || UNCLASSIFIED_LABEL;
+}
+
+function noticeGroupLabel(kw) {
+  if (kw === UNCLASSIFIED_LABEL) return uiText(kw, "Other / unclassified");
+  if (kw === EXPIRED_LABEL) return uiText(kw, "Closed notices");
+  if (kw === UNKNOWN_DEADLINE_LABEL) return uiText(kw, "Deadline unverified");
+  return label(kw);
+}
+
 function isUnclassified(item) {
-  return !(item.keywords && item.keywords.length > 0);
+  return primaryCategory(item) === UNCLASSIFIED_LABEL;
 }
 
 function matchesProcess(item) {
@@ -730,7 +767,7 @@ function passesCommonFilters(item) {
 function computeNewCount() {
   // 분야가 겹쳐도 공고 ID 기준으로 한 번만 센다. 기존 정보유형/지역 필터 유지.
   return uniqueItems(state.data.items.filter((item) =>
-    (isUnclassified(item) || (item.keywords || []).some((kw) => state.selected.has(kw))) &&
+    (isUnclassified(item) || state.selected.has(primaryCategory(item))) &&
     (state.selectedNoticeTypes.size === 0 || state.selectedNoticeTypes.has(item.noticeType)) &&
     matchesProcess(item) &&
     matchesRegion(item) &&
@@ -755,35 +792,31 @@ function updateNewAnnounceBar(count) {
     : (state.showOnlyNew ? `새 공고 ${count}건만 보는 중 · 전체로 돌아가기` : `새 공고 ${count}건만 보기`);
 }
 
-function renderResults() {
-  const selectedList = [...state.selected];
-
-  updateNewAnnounceBar(computeNewCount());
-
-  const groups = selectedList.map((kw) => {
-    const items = state.data.items
-      .filter((item) => (item.keywords || []).includes(kw))
-      .filter(passesCommonFilters)
-      .sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate));
-    return { kw, items };
-  }).filter((g) => g.items.length > 0);
-
-  // 분야가 하나도 매칭되지 않은 공고(수집기가 "미분류/검토 필요"로 남긴 건)는
-  // 어떤 분야 그룹에도 속하지 못해 화면에서 통째로 사라졌었다. 별도 그룹으로
-  // 항상 마지막에 붙여, 모든 공고가 최소 한 번은 목록에 나오도록 한다.
-  // (분야 칩 선택과 무관하게 표시한다 — 애초에 분야로 걸러낼 수 없는 항목이라
-  //  분야 선택에 연동하면 다시 사라지기 때문이다.)
-  const unclassified = state.data.items
-    .filter(isUnclassified)
-    .filter(passesCommonFilters)
-    .sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate));
-  if (unclassified.length > 0) {
-    groups.push({ kw: UNCLASSIFIED_LABEL, items: unclassified });
+function noticeListGroups() {
+  const grouped = new Map();
+  for (const item of uniqueItems(state.data.items).filter(passesCommonFilters)) {
+    const category = primaryCategory(item);
+    if (category !== UNCLASSIFIED_LABEL && !state.selected.has(category)) continue;
+    const terminal = terminalNoticeLabel(item);
+    const kw = terminal || (isValidOpen(item) ? category :
+      (hasClosedStatus(item) || (item.dueDate && Number.isFinite(daysUntil(item.dueDate))) ? EXPIRED_LABEL : UNKNOWN_DEADLINE_LABEL));
+    if (!grouped.has(kw)) grouped.set(kw, []);
+    grouped.get(kw).push(item);
   }
+  const categories = [...state.selected, UNCLASSIFIED_LABEL];
+  return [...categories, UNKNOWN_DEADLINE_LABEL, EXPIRED_LABEL, "낙찰·수주결과", "취소·철회"]
+    .filter(kw => grouped.has(kw))
+    .map(kw => ({ kw, items: grouped.get(kw).sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)) }));
+}
 
-  // 여러 분야에 속하는 동일 공고를 전체 합계에는 한 번만 센다.
-  const totalCount = uniqueItems(groups.flatMap((g) => g.items)).length;
-  document.getElementById("totalCount").textContent = t("total", totalCount);
+function renderResults() {
+  updateNewAnnounceBar(computeNewCount());
+  const groups = noticeListGroups();
+  const openCount = groups.filter(({kw}) => KEYWORDS.includes(kw) || kw === UNCLASSIFIED_LABEL)
+    .reduce((sum, {items}) => sum + items.length, 0);
+  const totalCount = groups.reduce((sum, group) => sum + group.items.length, 0);
+  document.getElementById("totalCount").textContent = t("total", totalCount) + " · " +
+    uiText("열린 공고 ", "Open ") + t("count", openCount);
 
   const container = document.getElementById("resultGroups");
   const empty = document.getElementById("emptyState");
@@ -798,11 +831,11 @@ function renderResults() {
   container.innerHTML = groups.map(({ kw, items }) => `
     <section class="result-group">
       <div class="group-header">
-        <div class="group-title">${iconSvg(kw, 16)} ${escapeHtml(label(kw))}</div>
+        <div class="group-title">${iconSvg(kw, 16)} ${escapeHtml(noticeGroupLabel(kw))}</div>
         <span class="group-count">${t("count", items.length)}</span>
       </div>
       <div class="card-list">
-        ${items.map((item) => renderCard(item, kw)).join("")}
+        ${items.map((item) => renderCard(item, primaryCategory(item))).join("")}
       </div>
     </section>
   `).join("");
@@ -848,13 +881,11 @@ function computeHomeStats() {
   const dueSoon = valid.filter((item) => item.dueDate && daysUntil(item.dueDate) >= 0 && daysUntil(item.dueDate) <= 7);
 
   const byCategory = {};
-  KEYWORDS.forEach((kw) => { byCategory[kw] = 0; });
-  valid.forEach((item) => (item.keywords || []).forEach((kw) => {
-    if (byCategory[kw] !== undefined) byCategory[kw] += 1;
-  }));
+  [...KEYWORDS, UNCLASSIFIED_LABEL].forEach((kw) => { byCategory[kw] = 0; });
+  valid.forEach((item) => { byCategory[primaryCategory(item)] += 1; });
 
   const unknownDeadline = uniqueItems(state.data.items).filter((item) =>
-    matchesRegion(item) && !terminalNoticeLabel(item) &&
+    matchesRegion(item) && !terminalNoticeLabel(item) && !hasClosedStatus(item) &&
     (!item.dueDate || !Number.isFinite(daysUntil(item.dueDate)))).length;
   return { valid, domestic, overseas, newThisWeek, newCount: newItems.length, newToday, dueSoon, byCategory, unknownDeadline };
 }
@@ -983,7 +1014,7 @@ function openNoticeDetail(noticeId) {
   // 현재 필터(분야/지역/유형/신규/마감임박) 때문에 목록에 없을 수 있다.
   // 그 공고가 보이도록 필터를 풀고 다시 그린 뒤 찾아간다.
   if (target) {
-    (target.keywords || []).forEach((kw) => state.selected.add(kw));
+    if (!isUnclassified(target)) state.selected.add(primaryCategory(target));
   }
   state.region = "all";
   state.showOnlyNew = false;
@@ -1169,15 +1200,15 @@ function renderHome() {
 
   document.getElementById("homeTrendChart").innerHTML = renderBarChart(computeNewTrend(7));
 
-  document.getElementById("categoryStatsRow").innerHTML = KEYWORDS.map((kw) => `
+  document.getElementById("categoryStatsRow").innerHTML = [...KEYWORDS, UNCLASSIFIED_LABEL].map((kw) => `
     <button type="button" class="stat-mini-card" data-goto-category="${escapeHtml(kw)}">
-      <span class="stat-mini-label">${escapeHtml(label(kw))}</span>
+      <span class="stat-mini-label">${escapeHtml(noticeGroupLabel(kw))}</span>
       <span class="stat-mini-value">${stats.byCategory[kw] || 0}<small>${uiText("건", "")}</small></span>
     </button>
   `).join("");
   document.querySelectorAll("[data-goto-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.selected = new Set([btn.dataset.gotoCategory]);
+      state.selected = new Set(KEYWORDS.includes(btn.dataset.gotoCategory) ? [btn.dataset.gotoCategory] : []);
       saveSelection();
       showTab("tenders");
     });
@@ -1298,12 +1329,12 @@ function renderStatsTrend() {
 }
 
 function renderStats() {
-  const all = uniqueItems(state.data.items).filter(isValidOpen);
+  const all = getValidItems();
   renderStatsTrend();
 
-  const byCategory = Object.fromEntries(KEYWORDS.map(kw => [
-    label(kw),
-    all.filter(item => (item.keywords || []).includes(kw)).length,
+  const byCategory = Object.fromEntries([...KEYWORDS, UNCLASSIFIED_LABEL].map(kw => [
+    noticeGroupLabel(kw),
+    all.filter(item => primaryCategory(item) === kw).length,
   ]));
   document.getElementById("statsCategoryBars").innerHTML = renderBarList(byCategory);
 
@@ -1516,13 +1547,11 @@ function setLocale(locale) {
 function renderSourceHealth() {
   const el = document.getElementById("sourceHealthNotice");
   if (!el) return;
-  if (!state.data.collectionDelayed) {
-    el.hidden = true;
-    el.textContent = "";
-    return;
-  }
-  el.hidden = false;
-  el.textContent = uiText("일부 공고의 갱신이 지연되고 있습니다. 최신 일정은 공고 원문에서 확인해 주세요.", "Some notices may be delayed. Please check the original notice for the latest schedule.");
+  const delayed = Array.isArray(state.data.delayedSources) ? state.data.delayedSources : [];
+  const messages = delayed.filter(({ source, count }) => source && Number.isInteger(count) && count > 0)
+    .map(({ source, count }) => uiText(source + " 출처 " + count + "건 갱신 지연", source + " · " + count + " delayed notices"));
+  el.hidden = messages.length === 0;
+  el.textContent = messages.join(" · ");
 }
 
 function renderCollectionTime() {

@@ -1,6 +1,12 @@
 {
   "updatedAt": "2026-12-01T04:15:33+00:00",
   "collectionDelayed": true,
+  "delayedSources": [
+    {
+      "source": "JETRO",
+      "count": 17
+    }
+  ],
   "items": [
     {
       "id": "mofcomff8080819e42905601a22c154e5a4ec7",
