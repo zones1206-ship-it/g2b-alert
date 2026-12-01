@@ -852,11 +852,19 @@ h1, h2, h3, h4,
   color: inherit;
   text-underline-offset: 0.2em;
 }
-.notice-project,
-.equipment-original {
+.notice-project {
   display: block;
   color: var(--muted, #596579);
   font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.detail-original {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted, #596579);
+  font-size: 12px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
@@ -880,6 +888,11 @@ h1, h2, h3, h4,
   background: #fff1d3;
   color: #74430a;
   white-space: nowrap;
+}
+
+.participation dt .document-badge {
+  display: table;
+  margin-top: 4px;
 }
 
 .participation-items {

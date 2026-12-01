@@ -141,19 +141,44 @@ function purchaseBadge(item) {
   if (!end || !isValidOpen(item) || !earlier) return "";
   const days = daysUntil(end);
   if (!Number.isFinite(days)) return "";
-  const status = days < 0 ? uiText("마감", "closed") : days === 0 ? "D-Day" : `D-${days}`;
-  return `<span class="dday-badge document-badge">${uiText("문서", "Docs")} ${status}</span>`;
+  const offset = BID_TIME_OFFSETS[item.countryCode];
+  const timed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(purchaseEnd) && offset;
+  const closed = timed ? Date.now() >= Date.parse(purchaseEnd + offset) : days < 0;
+  const label = closed ? uiText("문서 구매 종료", "Document purchase closed")
+    : `${uiText("문서", "Docs")} ${days <= 0 ? "D-Day" : `D-${days}`}`;
+  return `<span class="dday-badge document-badge">${label}</span>`;
 }
+
+const BID_TIME_OFFSETS = { CN: "+08:00", TW: "+08:00", JP: "+09:00", KR: "+09:00" };
 
 function localBidTime(item, value) {
   if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return value;
-  const zone = { CN: "UTC+8", TW: "UTC+8", JP: "UTC+9", KR: "UTC+9" }[item.countryCode];
-  if (!zone) return value.replace("T", " ");
-  const offset = zone === "UTC+8" ? 3600000 : 0;
-  const utc = Date.parse(value + "Z");
+  const offset = BID_TIME_OFFSETS[item.countryCode];
+  if (!offset) return value.replace("T", " ");
+  const zone = offset === "+08:00" ? "UTC+8" : "UTC+9";
+  const utc = Date.parse(value + offset);
   if (!Number.isFinite(utc)) return value;
-  const kst = new Date(utc + offset).toISOString().slice(0, 16).replace("T", " ");
+  const kst = new Date(utc + 9 * 3600000).toISOString().slice(0, 16).replace("T", " ");
   return `${value.replace("T", " ")} (${uiText("현지", "local")} ${zone}) / ${kst} (KST)`;
+}
+
+function documentPrice(info) {
+  const raw = info.documentPrice;
+  if (!raw) return "";
+  const options = raw.normalize("NFKC").split("/").map(part =>
+    part.trim().match(/^([¥$])\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?$/));
+  if (options.some(option => !option)) return raw;
+  const formatted = options.map(([, symbol, digits, fraction]) =>
+    symbol + Number(digits.replaceAll(",", "")).toLocaleString("en-US") + (fraction || ""));
+  const [, symbol, digits, fraction] = options.find(option => option[1] === "¥") || options[0];
+  const rate = info.documentFx?.[symbol === "¥" ? "CNY" : "USD"];
+  const won = Number(digits.replaceAll(",", "") + (fraction || "")) * rate;
+  const approx = Number.isFinite(won) && won > 0
+    ? state.locale === "en" ? ` (approx. ₩${Math.round(won).toLocaleString("en-US")})`
+      : won < 10000 ? ` (약 ${Math.round(won).toLocaleString("ko-KR")}원)`
+        : ` (약 ${Math.round(won / 10000).toLocaleString("ko-KR")}만 원)`
+    : "";
+  return formatted.join(" / ") + approx;
 }
 
 function renderParticipation(item) {
@@ -162,35 +187,57 @@ function renderParticipation(item) {
   const items = info.items || [];
   const quantity = items.some(entry => entry.quantity);
   const lot = items.some(entry => entry.lot);
-  const countText = value => (value || "").replace(/[台臺]/g, uiText("대", " units"))
-    .replace(/套/g, uiText("세트", " sets"));
+  const countText = value => (value || "").replace(/(\d)\s*(?:台|臺|units?)$/i, "$1" + uiText("대", " units"))
+    .replace(/(\d)\s*(?:套|세트)$/i, "$1" + uiText("세트", " sets"))
+    .replace(/(\d)\s*(?:式|sets?)$/i, "$1" + uiText("식", " sets"))
+    .replace(/(\d)\s*pieces?$/i, "$1" + uiText("개", " pieces"));
   const list = items.length ? `<table class="participation-items">
     <thead><tr><th scope="col">${uiText("품목", "Equipment")}</th>
       ${quantity ? `<th scope="col">${uiText("수량", "Quantity")}</th>` : ""}
       ${lot ? `<th scope="col">${uiText("로트", "Lot")}</th>` : ""}</tr></thead>
-    <tbody>${items.map(entry => `<tr><td>${escapeHtml(entry.name || entry.originalName || "")}
-      ${entry.name && entry.originalName && entry.name !== entry.originalName ? `<span class="equipment-original">${escapeHtml(entry.originalName)}</span>` : ""}
+    <tbody>${items.map(entry => {
+      const name = (state.locale === "en" ? entry.englishName || entry.name : entry.name)
+        || uiText("품목명 번역 미확인", "Equipment translation unavailable");
+      return `<tr><td>${escapeHtml(name)}${detailOriginal(name, entry.originalName)}
       </td>${quantity ? `<td>${escapeHtml(countText(entry.quantity))}</td>` : ""}
-      ${lot ? `<td>${escapeHtml(entry.lot || "")}</td>` : ""}</tr>`).join("")}</tbody>
+      ${lot ? `<td>${escapeHtml(entry.lot || "")}</td>` : ""}</tr>`;
+    }).join("")}</tbody>
     </table>` : "";
   const answer = value => value === true ? uiText("허용", "Allowed") : value === false ? uiText("불가", "Not allowed") : "";
   const docPeriod = [info.purchaseStart, info.purchaseEnd].filter(Boolean).map(x => localBidTime(item, x)).join(" ~ ");
   const row = (ko, en, value) => detailRow(uiText(ko, en), value, String);
-  const href = typeof info.platformUrl === "string" && /^https?:\/\//i.test(info.platformUrl) ? info.platformUrl : "";
+  const href = typeof info.platformUrl === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(info.platformUrl) ? info.platformUrl : "";
+  const localizedRow = (ko, en, field) => {
+    let original = info[field];
+    if (!original) return "";
+    if (field === "purchasePlace" && href) {
+      const url = value => value.replace(/^https?:\/\//i, "").replace(/\/$/, "").toLowerCase();
+      original = original.replace(/(?:https?:\/\/|www\.)[A-Za-z0-9.-]+(?::\d+)?(?:\/[A-Za-z0-9_./%?=&+#~-]*)?/gi,
+        match => url(match) === url(href) ? "" : match).replace(/[(（]\s*[)）]/g, "").trim();
+    }
+    if (!original) return "";
+    const translation = info.koreanFields?.[field];
+    const needsTranslation = translation === null || /[\u3041-\u30fa\u3400-\u9fff]/.test(original);
+    const value = state.locale === "en" ? original
+      : translation || (needsTranslation ? "한국어 번역 미확인" : original);
+    return detailRow(uiText(ko, en), value, String, {original});
+  };
   const platform = href ? `<div class="notice-detail-row"><dt>${uiText("구매 플랫폼", "Purchase platform")}</dt><dd><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a></dd></div>` : "";
   const rules = [
-    row("문서 구매 기간", "Document purchase period", docPeriod),
-    row("문서 구매 방법", "Purchase method", info.purchaseMethod),
+    detailRow(uiText("문서 구매 기간", "Document purchase period"), docPeriod, String, {badge: purchaseBadge(item)}),
+    localizedRow("문서 구매 방법", "Purchase method", "purchaseMethod"),
     platform,
-    row("문서 구매 장소", "Purchase location", info.purchasePlace),
-    row("문서 가격", "Document price", info.documentPrice),
+    localizedRow("문서 구매 장소", "Purchase location", "purchasePlace"),
+    row("문서 가격", "Document price", documentPrice(info)),
     detailRow(item.noticeType === MATERIAL_REQUEST ? noticeDeadlineLabel(item) : uiText("투찰 마감", "Bid deadline"),
       localBidTime(item, info.bidDeadline || item.dueDate), String),
-    row("개찰 장소", "Bid opening location", info.openingPlace),
+    localizedRow("개찰 장소", "Bid opening location", "openingPlace"),
     row("공동 수급", "Consortium bids", answer(info.consortiumAllowed)),
     row("문서 미구매 시 투찰", "Bid without documents", answer(info.bidWithoutDocuments)),
-    row("입찰 대행기관", "Tender agency", info.agency),
+    localizedRow("입찰 대행기관", "Tender agency", "agency"),
     row("담당자 (기관 대표번호)", "Contact (agency switchboard)", info.agencyPhone),
+    localizedRow("납품기한", "Delivery deadline", "deliveryPeriod"),
+    localizedRow("납품장소", "Delivery location", "deliveryPlace"),
   ].join("");
   return list || rules ? `<section class="detail-section participation">
     <h4>${uiText("참여 판단 정보", "Bid requirements")}</h4>
@@ -726,9 +773,14 @@ function detailLinkLabel(item) {
   return SOURCE_LINK_LABELS[item.sourceCode] || t("sourceLink");
 }
 
-function detailRow(label, value, formatValue = displayField) {
+function detailOriginal(value, original) {
+  return original && original !== value ? `<span class="detail-original">${escapeHtml(original)}</span>` : "";
+}
+
+function detailRow(label, value, formatValue = displayField, {original, badge = ""} = {}) {
   if (!value) return "";
-  return `<div class="notice-detail-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(formatValue(value))}</dd></div>`;
+  const text = formatValue(value);
+  return `<div class="notice-detail-row"><dt>${escapeHtml(label)}${badge}</dt><dd>${escapeHtml(text)}${detailOriginal(text, original)}</dd></div>`;
 }
 
 function detailRowWithFallback(label, value, fallback) {
@@ -805,6 +857,7 @@ function renderCard(item, kw) {
   const field = (ko, en) => state.locale === "en" ? en : ko;
   const { title, lot } = compactNoticeTitle(item);
   const equipment = equipmentHeadline(item);
+  const buyer = state.locale === "ko" && ["JETRO", "TED"].includes(item.sourceCode) ? item.originalOrg : "";
   const signup = `membership/?mode=signup#n=${encodeURIComponent(item.id || "")}`;
   const delayed = state.data.delayedSources?.some(({ source, count }) => source === item.sourceCode && count > 0);
   const businessRows = [
@@ -843,12 +896,13 @@ function renderCard(item, kw) {
           <dl class="notice-detail-list">
             ${detailRow(field("산업", "Industry"), label(item.industry))}
             ${detailRow(field("공정", "Process"), label(item.process))}
-            ${detailRow(field("장비명", "Equipment"), item.equipmentName)}
+            ${equipment ? detailRow(field("장비명", "Equipment"), equipment, String)
+              : detailRow(field("장비명", "Equipment"), item.equipmentName)}
             ${detailRow(field("국가", "Country"), label(item.country))}
             ${detailRow(field("지역", "Region"), item.region)}
             ${detailRow(field("출처", "Source"), item.source)}
             ${delayed ? detailRow(field("갱신 상태", "Update status"), field("갱신 지연", "Update delayed")) : ""}
-            ${detailRow(field("발주기관", "Buyer"), displayOrg(item))}
+            ${detailRow(field("발주기관", "Buyer"), displayOrg(item), String, {original: buyer})}
             ${detailRow(field("분야", "Category"), label(kw))}
             ${detailRow(field("정보 유형", "Notice type"), label(item.noticeType))}
             ${detailRow(field("원문 제목", "Original title"), item.originalJapaneseTitle || item.originalTitle || item.title, value => value)}
@@ -1176,6 +1230,10 @@ function renderSpotlightCard(item) {
   const kw = (item.keywords && item.keywords[0]) || "";
   const { title, lot } = compactNoticeTitle(item);
   const equipment = equipmentHeadline(item);
+  const comparable = text => text.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+  const titleWithoutQuantity = title.replace(/(?:\s*[,，:]\s*|\s+)\d[\d,]*\s*(?:식|대|개|세트|장|sets?|units?|pieces?)\s*$/i, "");
+  const projectLine = equipment && (comparable(equipment) === comparable(title) ||
+    comparable(equipment) === comparable(titleWithoutQuantity)) ? displayOrg(item) : equipment && title;
   // 예전에는 이 카드가 외부 원문 사이트로 바로 이동했다. 사용자가 우리
   // 레이더의 상세 정보를 보지 못하고 나가버려서, 공고 탭의 같은 상세보기로
   // 들어가도록 바꿨다(원문 이동은 상세 하단의 "원문 보기" 버튼에서 한다).
@@ -1187,7 +1245,7 @@ function renderSpotlightCard(item) {
         ${purchaseBadge(item)}${noticeDeadlineBadge(item)}
       </span>
       <span class="spotlight-title">${escapeHtml(equipment || title)}</span>
-      ${equipment && title !== equipment ? `<span class="notice-project">${escapeHtml(title)}</span>` : ""}
+      ${projectLine ? `<span class="notice-project">${escapeHtml(projectLine)}</span>` : ""}
       <span class="spotlight-meta">${countryMarkup(item)} · ${escapeHtml(label(kw) || uiText("분야 미상", "Unknown category"))} ${noticeLotLabel(lot)}</span>
     </button>`;
 }
