@@ -1,13 +1,54 @@
 {
-  "updatedAt": "2026-12-01T04:15:33+00:00",
-  "collectionDelayed": true,
-  "delayedSources": [
-    {
-      "source": "JETRO",
-      "count": 17
-    }
-  ],
+  "updatedAt": "2026-12-01T11:56:42+00:00",
+  "collectionDelayed": false,
+  "delayedSources": [],
   "items": [
+    {
+      "id": "ebnew710929154",
+      "title": "선전직업기술대학(Shenzhen Polytechnic University) 첨단 패키징(Advanced Packaging) 기판 라인 클린 인터 기계 가스 장치 (A) 입찰공고",
+      "translatedTitle": "선전직업기술대학(Shenzhen Polytechnic University) 첨단 패키징(Advanced Packaging) 기판 라인 클린 인터 기계 가스 장치 (A) 입찰공고",
+      "originalTitle": "深圳职业技术大学先进封装基板线洁净间制水制气设备（A）招标公告",
+      "translatedSummary": "ZhuanYong RuanJian",
+      "originalSummary": "专用软件",
+      "org": "Hai 국제입찰 유한공사",
+      "originalOrg": "海国际招标有限公司",
+      "translationIncomplete": true,
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "광둥성",
+      "status": "진행중",
+      "dueDate": null,
+      "postedDate": "2026-12-01",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": "확정",
+      "budget": null,
+      "currency": null,
+      "contractMethod": null,
+      "deliveryCondition": null,
+      "paymentCondition": null,
+      "eligibility": null,
+      "description": "ZhuanYong RuanJian",
+      "attachments": [],
+      "url": "https://www.ebnew.com/businessShow/710929154.html",
+      "originalUrl": "https://www.ebnew.com/businessShow/710929154.html",
+      "source": "중국 비롄왕(EBNEW)",
+      "sourceCode": "EBNEW",
+      "sourceSiteUrl": "https://www.ebnew.com/",
+      "sourceCountry": "CN",
+      "sourceType": "China Site",
+      "detectedLanguage": "zh-CN",
+      "noticeType": "정식입찰",
+      "projectNo": null,
+      "equipmentStatus": "장비",
+      "equipmentReason": "산업(패키징) + 장비(장치)",
+      "industry": "반도체",
+      "firstSeenAt": "2026-12-01T11:56:42+00:00",
+      "process": "패키징",
+      "titlePinyinCount": 0,
+      "orgPinyinCount": 1
+    },
     {
       "id": "mofcomff8080819e42905601a22c154e5a4ec7",
       "title": "광저우 화싱 제8.5세대 박막트랜지스터(TFT) 액정디스플레이(LCD) 소자 （TFT-LCD） 프로젝트 - 국제 입찰공고 (1)",
@@ -49,7 +90,9 @@
       "equipmentStatus": "장비",
       "equipmentReason": "산업(디스플레이) + 장비(세대별 생산라인 프로젝트)",
       "industry": "디스플레이",
-      "firstSeenAt": "2026-12-01T04:15:33+00:00"
+      "firstSeenAt": "2026-12-01T04:15:33+00:00",
+      "titlePinyinCount": 0,
+      "orgPinyinCount": 0
     },
     {
       "id": "mofcomff8080819e42905601a221e7b6b10085",
@@ -93,7 +136,9 @@
       "equipmentReason": "산업(amoled) + 장비(생산라인)",
       "industry": "디스플레이",
       "firstSeenAt": "2026-11-30T09:30:20+00:00",
-      "equipmentName": "생산라인"
+      "equipmentName": "생산라인",
+      "titlePinyinCount": 0,
+      "orgPinyinCount": 0
     },
     {
       "id": "itriA692001848-10",
@@ -139,12 +184,12 @@
     },
     {
       "id": "ebnew710878496",
-      "title": "YanDong 과학기술 ShiFa 세정 장비(Cleaning Equipment) 구매 국제 입찰공고 (1)",
-      "translatedTitle": "YanDong 과학기술 ShiFa 세정 장비(Cleaning Equipment) 구매 국제 입찰공고 (1)",
+      "title": "옌둥 과학기술 습식 세정 장비 구매 국제 입찰공고 (1)",
+      "translatedTitle": "옌둥 과학기술 습식 세정 장비 구매 국제 입찰공고 (1)",
       "originalTitle": "燕东科技湿法清洗设备采购国际招标公告(1)",
       "translatedSummary": "세정 장비(Cleaning Equipment)",
       "originalSummary": "清洗设备",
-      "org": "베이징 YanDong 마이크로전자 과학기술 유한공사",
+      "org": "베이징 옌둥 마이크로전자 과학기술 유한공사",
       "originalOrg": "北京燕东微电子科技有限公司",
       "translationIncomplete": false,
       "country": "중국",
@@ -180,40 +225,14 @@
       "industry": "반도체",
       "firstSeenAt": "2026-11-28T03:46:09+00:00",
       "equipmentName": "세정 장비",
-      "process": "세정"
-    },
-    {
-      "id": "ted5742cffc-5b85-4e16-b430-0c02416f4518-LOT-0001",
-      "title": "원자층증착(ALD) 장비",
-      "originalTitle": "Universität zu Köln - ALD-Anlage (Atomic Layer Deposition)",
-      "org": "Universität zu Köln, Abteilung 64 - Einkauf",
-      "country": "독일",
-      "countryCode": "DE",
-      "dueDate": "2027-01-04",
-      "postedDate": "2026-11-26",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "description": "장비 분류는 원문 제목을 기준으로 표시합니다. 규격과 제출 조건은 TED 원문을 확인하세요.",
-      "attachments": [],
-      "url": "https://ted.europa.eu/en/notice/-/detail/821217-2026",
-      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/821217-2026",
-      "source": "EU 전자입찰공보(TED)",
-      "sourceCode": "TED",
-      "noticeType": "정식입찰",
-      "projectNo": "821217-2026",
-      "equipmentStatus": "장비",
-      "equipmentReason": "산업(증착) + 장비(장비)",
-      "industry": "반도체",
-      "firstSeenAt": "2026-11-28T03:46:09+00:00",
-      "englishTitle": "Atomic layer deposition equipment",
-      "equipmentName": "ALD",
-      "process": "원자층증착(ALD)"
+      "process": "세정",
+      "titlePinyinCount": 0,
+      "orgPinyinCount": 0
     }
   ],
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-01T13:15:34+09:00",
+    "updatedAt": "2026-12-01T20:56:42+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
