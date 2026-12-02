@@ -9,4 +9,6 @@ window.MEMBERSHIP_CONFIG = Object.freeze({
   policyVersion: '2026-11-28',
   termsUrl: 'https://zones1206-ship-it.github.io/g2b-alert/membership/terms.html',
   privacyUrl: 'https://zones1206-ship-it.github.io/g2b-alert/membership/privacy.html',
+  // Set this public URL after Roy confirms the channel address.
+  publicTelegramChannelUrl: 'https://t.me/equip_tender_radar',
 });

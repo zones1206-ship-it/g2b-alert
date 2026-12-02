@@ -1981,6 +1981,13 @@ async function loadNoticeAccess(memberId) {
 }
 
 function init() {
+  const channelUrl = window.MEMBERSHIP_CONFIG?.publicTelegramChannelUrl || "";
+  if (/^https:\/\/t\.me\/[a-z0-9_]{5,32}$/i.test(channelUrl)) {
+    document.querySelectorAll("a[data-public-telegram]").forEach(link => {
+      link.href = channelUrl;
+      link.hidden = false;
+    });
+  }
   if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty("--bottom-nav-height", `${entry.target.getBoundingClientRect().height}px`);
