@@ -1,37 +1,37 @@
 {
-  "updatedAt": "2026-12-01T14:38:25+00:00",
+  "updatedAt": "2026-12-02T00:38:19+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "items": [
     {
-      "id": "mofcomff8080819e42905601a20d451e181487",
-      "title": "광저우 궈셴과기 유한공사 웨이신눠(Visionox) 제6세대 플렉시블 AMOLED 모듈 생산라인 프로젝트 - 국제 입찰공고 (2)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "중국 광둥성",
-      "status": "진행중",
-      "dueDate": "2026-12-15",
-      "postedDate": "2026-11-24",
+      "id": "itriA692001848-10",
+      "title": "AI 분광 데이터 분석 시스템(광학 코팅)",
+      "country": "대만",
+      "countryCode": "TW",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-02",
+      "postedDate": null,
       "keywords": [
-        "디스플레이 장비"
+        "반도체 장비"
       ],
-      "classificationStatus": "확정",
-      "org": "광저우 궈셴과기 유한공사",
-      "source": "중국국제초표망(MOFCOM)",
-      "sourceCode": "MOFCOM",
+      "classificationStatus": null,
+      "org": "대만 산업기술연구원(ITRI)",
+      "source": "ITRI (대만)",
+      "sourceCode": "ITRI",
       "noticeType": "정식입찰",
-      "projectNo": "4197-214GZZCGOV04/245",
+      "projectNo": "A692001848",
       "equipmentStatus": "장비",
-      "industry": "디스플레이",
-      "firstSeenAt": "2026-11-25T04:50:57+00:00",
+      "industry": "반도체",
+      "process": "증착",
+      "firstSeenAt": "2026-11-30T09:30:20+00:00",
       "titlePinyinCount": 0,
       "participation": {
         "items": [
           {
-            "name": "메인·서브 라미네이션 장비 스마트폰·웨어러블 호환 개조"
+            "name": "AI 분광 데이터 분석 시스템(광학 코팅)"
           }
-        ],
-        "purchaseEnd": "2026-12-01"
+        ]
       }
     },
     {
@@ -181,7 +181,7 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-01T23:38:27+09:00",
+    "updatedAt": "2026-12-02T09:38:21+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
