@@ -58,7 +58,7 @@
     const client = window.supabase.createClient(config.url, config.publishableKey, {
       auth: {flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true},
     });
-    auth = client.auth; lifecycle = window.MemberLifecycle.create(client, config.policyVersion);
+    auth = client.auth; lifecycle = window.MemberLifecycle.create(client, config.policyVersion, window.UsageAttribution?.readSessionSource);
     controller = window.MemberAuth.createController(auth, config, callback.href); signupCode = window.SignupCode.mount(auth, $("accountForm"), () => $("email").value, () => locale);
   } catch { status('connection', true); }
 

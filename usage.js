@@ -1,31 +1,76 @@
 (function(root){
   'use strict';
   // Fixed 30-minute sessions shared across tabs; refreshes do not create visits.
-  const campaignSources = new Set(['linkedin', 'naver', 'instagram', 'reddit', 'kmong', 'direct', 'gumroad', 'other']);
+  const campaignSources = new Set(['blog', 'telegram', 'linkedin', 'kmong', 'reddit', 'instagram', 'naver', 'google', 'kakao', 'email']);
+  const storedSources = new Set([...campaignSources, 'direct', 'gumroad', 'other']);
+  const sessionKey = 'g2b-usage-session';
+  const sessionDuration = 30 * 60 * 1000;
+  const referralHosts = [
+    ['blog.naver.com', 'blog'], ['tistory.com', 'blog'],
+    ['t.me', 'telegram'], ['telegram.me', 'telegram'], ['telegram.org', 'telegram'],
+    ['linkedin.com', 'linkedin'], ['lnkd.in', 'linkedin'], ['kmong.com', 'kmong'],
+    ['reddit.com', 'reddit'], ['redd.it', 'reddit'], ['instagram.com', 'instagram'],
+    ['naver.com', 'naver'], ['kakao.com', 'kakao'], ['daum.net', 'kakao'],
+    ['gumroad.com', 'gumroad'],
+  ];
 
-  function getUtmSource(search) {
-    const source = new URLSearchParams(search).get('utm_source')?.trim().toLowerCase();
-    return !source ? 'direct' : campaignSources.has(source) ? source : 'other';
+  function getUtmSource(search, referrer, origin) {
+    const params = new URLSearchParams(search);
+    const tag = params.get('src')?.trim() || params.get('utm_source')?.trim();
+    if(tag) {
+      if(tag.length > 32) return 'other';
+      const source = tag.toLowerCase();
+      return campaignSources.has(source) ? source : 'other';
+    }
+    if(!referrer) return 'direct';
+    try {
+      const url = new URL(referrer);
+      if(!['http:', 'https:'].includes(url.protocol)) return 'other';
+      if(url.origin === origin) return 'direct';
+      const host = url.hostname;
+      if(/(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) return 'google';
+      for(const [domain, source] of referralHosts) {
+        if(host === domain || host.endsWith('.' + domain)) return source;
+      }
+    } catch {}
+    return 'other';
+  }
+
+  function readSession(storage, now, fallback=null) {
+    let value = fallback;
+    try { value = JSON.parse(storage?.getItem(sessionKey)) || value; } catch {}
+    if(!value || !Number.isFinite(value.until) || value.until <= now ||
+       value.until > now + sessionDuration || !/^[0-9a-f-]{36}$/i.test(value.id)) return null;
+    return value;
+  }
+
+  function sessionSource(session) {
+    return storedSources.has(session.utmSource) ? session.utmSource : session.utmSource ? 'other' : 'direct';
+  }
+
+  function readSessionSource(storage, now=Date.now()) {
+    const session = readSession(storage, now);
+    return session ? sessionSource(session) : null;
   }
 
   function createTracker({storage, send, sendVisit=send, sendSignupClick, uuid, now=Date.now, utmSource='direct'}) {
     let memory=null;
     const pending=new Set(), done=new Set();
     function session(){
-      let value=memory;
-      try { value=JSON.parse(storage.getItem('g2b-usage-session')) || value; } catch {}
-      if(!value || !Number.isFinite(value.until) || value.until<=now() || value.until>now()+1800000 || !/^[0-9a-f-]{36}$/i.test(value.id)) {
-        value={id:uuid(),until:now()+1800000,utmSource};
-        try { storage.setItem('g2b-usage-session',JSON.stringify(value)); } catch {}
+      const time=now();
+      let value=readSession(storage,time,memory);
+      if(!value) {
+        value={id:uuid(),until:time+sessionDuration,utmSource:sessionSource({utmSource})};
+        try { storage.setItem(sessionKey,JSON.stringify(value)); } catch {}
         done.clear();
       }
       memory=value;return value;
     }
     async function record(event='', dispatch=sendVisit){
-      const {id, utmSource: source}=session(), key=id+':'+event;
+      const value=session(), {id}=value, key=id+':'+event;
       if(done.has(key)||pending.has(key))return;
       pending.add(key);
-      try { await dispatch(id,event,source || 'direct');done.add(key); } catch {} finally {pending.delete(key);}
+      try { await dispatch(id,event,sessionSource(value));done.add(key); } catch {} finally {pending.delete(key);}
     }
     return {
       visit:()=>record(),
@@ -33,16 +78,17 @@
       signupClick:()=>record('@signup-click',sendSignupClick),
     };
   }
-  if(typeof module==='object'&&module.exports){module.exports={createTracker,getUtmSource};return;}
+  if(typeof module==='object'&&module.exports){module.exports={createTracker,getUtmSource,readSessionSource};return;}
+  let storage;try{storage=root.localStorage;}catch{}
+  root.UsageAttribution={readSessionSource:()=>readSessionSource(storage)};
   const client=root.g2bMemberClient;
   if(!client || !root.crypto?.randomUUID)return;
-  let storage;try{storage=root.localStorage;}catch{storage={getItem(){},setItem(){}};}
   async function send(rpc, args){
     const {error}=await client.rpc(rpc,args);if(error)throw error;
   }
   const tracker=createTracker({
     storage,uuid:()=>crypto.randomUUID(),
-    utmSource:getUtmSource(root.location.search),
+    utmSource:getUtmSource(root.location.search,document.referrer,root.location.origin),
     send:(session_id,notice_id)=>send('record_usage',{session_id,notice_id}),
     sendVisit:async(session_id,_,utm_source)=>{
       try {

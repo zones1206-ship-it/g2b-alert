@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create(client, version) {
+  function create(client, version, readSource) {
     return {
       async consent() {
         const {data,error}=await client.auth.getUser();
@@ -11,6 +11,12 @@
       },
       async accept(checked) {
         if(!checked) throw new Error('consent');
+        const source=readSource?.();
+        if(source){
+          const {error}=await client.rpc('accept_member_policy_with_source',{version,signup_source:source});
+          if(!error) return;
+          if(error.code!=='PGRST202') throw new Error('connection');
+        }
         const {error}=await client.rpc('accept_member_policy',{version});
         if(error) throw new Error('connection');
       },
