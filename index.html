@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/radar-sans.css">
-<link rel="stylesheet" href="style.css?v=bid-details">
+<link rel="stylesheet" href="style.css?v=feedback-fixes">
 </head>
 <body>
 <div class="app" id="radarApp" aria-busy="true">
@@ -129,7 +129,12 @@
     </div>
     <button type="button" class="new-announce-bar" id="newAnnounceBar" hidden></button>
     <div id="resultGroups" class="result-groups"></div>
-    <p class="empty-state" id="emptyState" hidden data-ko="조건에 맞는 공고가 없습니다. 위에서 고른 분야나 유형을 줄여 보세요." data-en="No notices match these filters. Try removing a category, process, or notice type.">조건에 맞는 공고가 없습니다. 위에서 고른 분야나 유형을 줄여 보세요.</p>
+    <p class="empty-state" id="emptyState" tabindex="-1" hidden data-ko="조건에 맞는 공고가 없습니다. 적용 중인 필터를 해제해 보세요." data-en="No notices match these filters. Try removing an active filter.">조건에 맞는 공고가 없습니다. 적용 중인 필터를 해제해 보세요.</p>
+    <div class="empty-interests" id="emptyInterests" hidden>
+      <p data-ko="적용 중인 관심 분야" data-en="Active interests">적용 중인 관심 분야</p>
+      <div class="interest-chips"></div>
+      <p id="emptyInterestStatus" role="status"></p>
+    </div>
     <p class="updated" id="updatedAt2"></p>
   </main>
 
@@ -247,14 +252,9 @@
     <div class="settings-block">
       <h3 class="section-subtitle" data-ko="텔레그램 알림" data-en="Telegram alerts">텔레그램 알림</h3>
       <p class="lead" data-ko="매일 아침 수집이 끝나면 새로 잡힌 장비 공고를 텔레그램으로 보냅니다." data-en="New equipment notices are sent to Telegram after the morning collection.">매일 아침 수집이 끝나면 새로 잡힌 장비 공고를 텔레그램으로 보냅니다.</p>
-      <button class="primary-btn" id="telegramBtn">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.9 4.3 2.7 11.6c-1 .4-1 1.7.1 2l4.7 1.5 1.8 5.6c.3.9 1.4 1.1 2.1.4l2.6-2.6 4.9 3.6c.8.6 2 .2 2.2-.8l3-16.9c.2-1.1-.9-2-2.2-1.6ZM8.9 14.5l9.4-7.6c.3-.2.6.1.3.4l-7.8 7.5c-.3.3-.5.7-.5 1.1l-.2 2.6-1.2-3.6c-.1-.4 0-.1 0-.4Z"/></svg>
-        <span data-ko="알림 연결 상태 확인" data-en="Check alert connection">알림 연결 상태 확인</span>
-      </button>
-      <p class="hint">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
-        <span data-ko="알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다" data-en="Alerts include new equipment notices from all categories.">알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다</span>
-      </p>
+      <button type="button" class="primary-btn" id="telegramBtn" data-ko="텔레그램 채널 열기" data-en="Open Telegram channel">텔레그램 채널 열기</button>
+      <p class="hint" id="telegramStatus" role="status" hidden data-ko="텔레그램 채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요." data-en="Could not open the Telegram channel. Please try again.">텔레그램 채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요.</p>
+      <p class="hint"><span data-ko="알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다" data-en="Alerts include new equipment notices from all categories.">알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다</span></p>
     </div>
 
     <section class="settings-block" id="membershipSettings" hidden>
@@ -327,7 +327,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=public-telegram"></script>
+<script src="app.js?v=feedback-fixes"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js?v=public-telegram"></script><script src="membership/header.js?v=wafer2"></script><script src="usage.js?v=traffic-source"></script></body>
 </html>

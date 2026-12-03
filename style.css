@@ -549,6 +549,20 @@ h1, h2, h3, h4,
 }
 .notice-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--ink-soft); }
 .notice-meta .meta-due { font-size: 12px; color: var(--muted); }
+.notice-original-title, .notice-facts {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.notice-share, .interest-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice-share { margin: 12px 0; }
+.notice-share span, .empty-interests { color: var(--ink-soft); font-size: 13px; }
+.notice-share input { flex-basis: 100%; min-width: 0; padding: 6px; font: inherit; }
+.empty-interests { padding: 0 16px; text-align: center; }
+.interest-chips { justify-content: center; }
+#emptyInterestStatus:empty, #telegramStatus[hidden] { display: none; }
 
 .dday-badge {
   flex-shrink: 0;

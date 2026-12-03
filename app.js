@@ -104,16 +104,27 @@ const EN_NOTICE_TITLES = {
   "2026 서남아 반도체 공급망 진입지원 사업": "2026 program supporting entry into the Southwest Asian semiconductor supply chain",
 };
 
+function noticeTitles(item) {
+  return [item.title, item.translatedTitle, item.koreanTitle, item.englishTitle,
+    item.originalTitle, item.originalJapaneseTitle];
+}
+
 function baseDisplayTitle(item) {
   if (state.locale === "en") {
-    if (item.englishTitle) return item.englishTitle;
-    if (isEnglishText(item.originalTitle)) return item.originalTitle;
-    if (Object.hasOwn(EN_NOTICE_TITLES, item.title)) return EN_NOTICE_TITLES[item.title];
-    if (isEnglishText(item.title) && !item.translationIncomplete) return item.title;
-    const category = label(item.keywords?.[0]);
-    return category ? `${category} notice — English title unavailable` : "English title unavailable";
+    return item.englishTitle || [item.translatedTitle, item.originalTitle].find(isEnglishText)
+      || (Object.hasOwn(EN_NOTICE_TITLES, item.title) && EN_NOTICE_TITLES[item.title])
+      || (isEnglishText(item.title) && item.title)
+      || item.koreanTitle || item.translatedTitle || item.title || item.originalTitle
+      || item.originalJapaneseTitle || "Notice title unavailable";
   }
   return item.title || item.originalTitle || "";
+}
+
+function renderOriginalTitle(item) {
+  if (state.locale !== "en" || item.englishTitle) return "";
+  const original = item.originalJapaneseTitle || item.originalTitle;
+  if (!original || original.trim() === baseDisplayTitle(item).trim()) return "";
+  return `<span class="notice-original-title">${uiText("원문 제목", "Original title")} · ${escapeHtml(original)}</span>`;
 }
 
 function displayTitle(item) {
@@ -156,10 +167,17 @@ function localBidTime(item, value) {
   const offset = BID_TIME_OFFSETS[item.countryCode];
   if (!offset) return value.replace("T", " ");
   const zone = offset === "+08:00" ? "UTC+8" : "UTC+9";
+  const kst = koreanBidTime(item, value);
+  return kst ? `${value.replace("T", " ")} (${uiText("현지", "local")} ${zone}) / ${kst}` : value;
+}
+
+function koreanBidTime(item, value) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/.test(value || "")) return "";
+  const offset = /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? "" : BID_TIME_OFFSETS[item.countryCode];
+  if (offset === undefined) return "";
   const utc = Date.parse(value + offset);
-  if (!Number.isFinite(utc)) return value;
-  const kst = new Date(utc + 9 * 3600000).toISOString().slice(0, 16).replace("T", " ");
-  return `${value.replace("T", " ")} (${uiText("현지", "local")} ${zone}) / ${kst} (KST)`;
+  if (!Number.isFinite(utc)) return "";
+  return `${new Date(utc + 9 * 3600000).toISOString().slice(0, 16).replace("T", " ")} (KST)`;
 }
 
 function documentPrice(info) {
@@ -181,16 +199,19 @@ function documentPrice(info) {
   return formatted.join(" / ") + approx;
 }
 
+function formatQuantity(value) {
+  return String(value ?? "").replace(/(\d)\s*(?:대|台|臺|units?)$/i, "$1" + uiText("대", " units"))
+    .replace(/(\d)\s*(?:套|세트)$/i, "$1" + uiText("세트", " sets"))
+    .replace(/(\d)\s*(?:식|式|sets?)$/i, "$1" + uiText("식", " sets"))
+    .replace(/(\d)\s*(?:개|pieces?)$/i, "$1" + uiText("개", " pieces"));
+}
+
 function renderParticipation(item) {
   const info = item.participation;
   if (!info) return "";
   const items = info.items || [];
   const quantity = items.some(entry => entry.quantity);
   const lot = items.some(entry => entry.lot);
-  const countText = value => (value || "").replace(/(\d)\s*(?:台|臺|units?)$/i, "$1" + uiText("대", " units"))
-    .replace(/(\d)\s*(?:套|세트)$/i, "$1" + uiText("세트", " sets"))
-    .replace(/(\d)\s*(?:式|sets?)$/i, "$1" + uiText("식", " sets"))
-    .replace(/(\d)\s*pieces?$/i, "$1" + uiText("개", " pieces"));
   const list = items.length ? `<table class="participation-items">
     <thead><tr><th scope="col">${uiText("품목", "Equipment")}</th>
       ${quantity ? `<th scope="col">${uiText("수량", "Quantity")}</th>` : ""}
@@ -199,7 +220,7 @@ function renderParticipation(item) {
       const name = (state.locale === "en" ? entry.englishName || entry.name : entry.name)
         || uiText("품목명 번역 미확인", "Equipment translation unavailable");
       return `<tr><td>${escapeHtml(name)}${detailOriginal(name, entry.originalName)}
-      </td>${quantity ? `<td>${escapeHtml(countText(entry.quantity))}</td>` : ""}
+      </td>${quantity ? `<td>${escapeHtml(formatQuantity(entry.quantity))}</td>` : ""}
       ${lot ? `<td>${escapeHtml(entry.lot || "")}</td>` : ""}</tr>`;
     }).join("")}</tbody>
     </table>` : "";
@@ -376,6 +397,8 @@ function countryMarkup(item) {
 }
 
 const state = {
+  tab: "home",
+  openNoticeIds: new Set(),
   locale: loadLocale(),
   selected: loadSelection(),
   selectedNoticeTypes: new Set(), // 비어있으면 "전체"(모든 정보 유형 표시)
@@ -384,6 +407,7 @@ const state = {
   dueSoonOnly: false, // true면 D-7 이내 마감 공고만 표시(대시보드 "마감 임박" 카드용)
   region: "all", // "all" | "domestic" | "overseas" — 홈 대시보드 지역 필터, 공고 탭에도 함께 적용됨
   fundingRegion: "all",
+  fundingSearch: "",
   data: { updatedAt: null, items: [] },
 };
 
@@ -611,6 +635,7 @@ function renderKeywordGrid() {
       if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
       saveSelection();
+      writeViewHash();
       card.classList.toggle("selected");
     });
   });
@@ -629,6 +654,7 @@ function renderCategoryChips() {
       if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
       saveSelection();
+      writeViewHash();
       renderCategoryChips();
       renderKeywordGrid();
       renderResults();
@@ -658,6 +684,7 @@ function renderProcessChips() {
       if (!process) state.selectedProcesses.clear();
       else if (state.selectedProcesses.has(process)) state.selectedProcesses.delete(process);
       else state.selectedProcesses.add(process);
+      writeViewHash();
       renderProcessChips();
       renderTypeChips();
       renderResults();
@@ -689,6 +716,7 @@ function renderTypeChips() {
       } else {
         state.selectedNoticeTypes.add(type);
       }
+      writeViewHash();
       renderTypeChips();
       renderResults();
     });
@@ -856,6 +884,28 @@ function findDisplayNotice(noticeId) {
     item.noticeHistory?.some((version) => version.id === noticeId));
 }
 
+function noticeBuyer(item) {
+  if (state.locale === "en") return item.englishOrg || [item.originalOrg, item.org].find(isEnglishText)
+    || item.originalOrg || item.org;
+  return displayOrg(item);
+}
+
+function renderNoticeFacts(item) {
+  const info = item.participation || {};
+  const quantities = (info.items || []).map(entry => formatQuantity(entry.quantity)).filter(Boolean);
+  const quantity = quantities.length ? quantities.join(" / ") : formatQuantity(item.quantity);
+  const deadline = koreanBidTime(item, info.bidDeadline || item.dueDate);
+  return [
+    [uiText("구매자", "Buyer"), noticeBuyer(item)],
+    [uiText("수량", "Quantity"), quantity],
+    [uiText("서류비", "Document fee"), documentPrice(info)],
+    [uiText("참가비", "Participation fee"), info.participationFee ?? item.participationFee],
+    [noticeDeadlineLabel(item), deadline],
+  ].filter(([, value]) => value != null && value !== "")
+    .map(([name, value]) => '<span>' + escapeHtml(name) + ' ' + escapeHtml(String(value)) + '</span>')
+    .join('<span aria-hidden="true"> · </span>');
+}
+
 function renderCard(item, kw) {
   const field = (ko, en) => state.locale === "en" ? en : ko;
   const { title, lot } = compactNoticeTitle(item);
@@ -864,6 +914,12 @@ function renderCard(item, kw) {
     ? item.originalOrg : "";
   const signup = `membership/?mode=signup#n=${encodeURIComponent(item.id || "")}`;
   const delayed = state.data.delayedSources?.some(({ source, count }) => source === item.sourceCode && count > 0);
+  const facts = renderNoticeFacts(item);
+  const copyLink = item.id ? `<div class="notice-share">
+    <button type="button" class="ghost-btn" data-copy-notice>${uiText("링크 복사", "Copy link")}</button>
+    <span role="status"></span>
+    <input type="url" readonly hidden aria-label="${uiText("공고 링크", "Notice link")}">
+  </div>` : "";
   const businessRows = [
     detailRow(field("공고번호", "Notice ID"), item.projectNo || item.g2bBidNo),
     item.participation?.items?.length ? "" : detailRow(field("수량", "Quantity"), item.quantity),
@@ -874,26 +930,29 @@ function renderCard(item, kw) {
   ].join("");
 
   return `
-    <details class="notice-card" data-notice-id="${escapeHtml(item.id || "")}"${newNoticeAttribute(item)}>
+    <details class="notice-card" data-notice-id="${escapeHtml(item.id || "")}"${newNoticeAttribute(item)}${state.openNoticeIds.has(item.id) ? " open" : ""}>
       <summary class="notice-summary">
         <span class="notice-icon">${iconSvg(kw, 18)}</span>
         <span class="notice-body">
           <span class="notice-title">${escapeHtml(equipment || title)}</span>
           ${equipment && title !== equipment ? `<span class="notice-project">${escapeHtml(title)}</span>` : ""}
+          ${renderOriginalTitle(item)}
           ${topTags(item)}
           <span class="notice-meta">
             ${noticeLotLabel(lot)}
-            <span class="meta-org">${escapeHtml(displayOrg(item))}</span>
             <span class="meta-due">${escapeHtml(label(terminalNoticeLabel(item)) || (item.expectedAwardDate && !item.dueDate ? uiText("계약 체결 예정 ", "Expected award ") + item.expectedAwardDate : "") || `${noticeDeadlineLabel(item)} ${item.dueDate || t("noDeadline")}`)}</span>
           </span>
+          ${facts ? '<span class="notice-facts">' + facts + '</span>' : ""}
         </span>
         <span class="notice-deadlines">${purchaseBadge(item)}${noticeDeadlineBadge(item)}</span>
         <span class="chevron">›</span>
       </summary>
       ${noticeAccess !== "member" ? `<div class="notice-detail">
+        ${copyLink}
         <p>${uiText("무료 회원가입 후 품목별 수량, 문서 가격, 투찰 조건과 원문을 확인할 수 있습니다.", "Sign up free for quantities, document prices, bid requirements and the original notice.")}</p>
         <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 참여 정보 보기", "Sign up free for bid requirements")}</a>
       </div>` : `<div class="notice-detail">
+        ${copyLink}
         ${renderParticipation(item)}
         <div class="detail-section">
           <h4>${t("basic")}</h4>
@@ -977,15 +1036,54 @@ function matchesProcess(item) {
 }
 
 let savedInterests = {};
-let applySavedInterests = true;
 
 function matchesInterests(item) {
-  if (noticeAccess !== "member" || !applySavedInterests) return true;
+  if (noticeAccess !== "member") return true;
   if (savedInterests.country && item.countryCode !== savedInterests.country) return false;
   if (!savedInterests.equipment) return true;
   const names = (item.participation?.items || []).flatMap(row => [row.name, row.originalName, row.englishName]);
-  if (!names.some(Boolean)) names.push(item.equipmentName, item.title);
-  return names.some(name => name?.toLocaleLowerCase().includes(savedInterests.equipment));
+  names.push(item.equipmentName, ...noticeTitles(item));
+  if (Object.hasOwn(EN_NOTICE_TITLES, item.title)) names.push(EN_NOTICE_TITLES[item.title]);
+  return names.some(name => typeof name === "string" && name.toLocaleLowerCase().includes(savedInterests.equipment));
+}
+
+function saveInterests(value, status) {
+  if (noticeAccess !== "member" || !activeNoticeMember) return false;
+  try {
+    localStorage.setItem("g2b-interests:" + activeNoticeMember, JSON.stringify(value));
+  } catch {
+    status.textContent = uiText("이 기기에 저장할 수 없습니다.", "Could not save on this device.");
+    return false;
+  }
+  savedInterests = value;
+  status.textContent = uiText("저장했습니다.", "Saved.");
+  return true;
+}
+
+function renderEmptyInterests(empty) {
+  const row = document.getElementById("emptyInterests");
+  const country = state.data.items.find(item => item.countryCode === savedInterests.country)?.country;
+  const interests = [
+    ["equipment", uiText("장비", "Equipment"), savedInterests.equipment],
+    ["country", uiText("국가", "Country"), label(country) || savedInterests.country],
+  ].filter(([, , value]) => value);
+  row.hidden = !empty || noticeAccess !== "member" || !interests.length;
+  const chips = row.querySelector(".interest-chips");
+  chips.replaceChildren();
+  if (row.hidden) return;
+  for (const [key, name, value] of interests) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip chip-active";
+    button.textContent = name + " " + value + " · " + uiText("해제", "Remove");
+    button.addEventListener("click", () => {
+      if (!saveInterests({...savedInterests, [key]: ""}, document.getElementById("emptyInterestStatus"))) return;
+      renderResults();
+      const next = chips.querySelector("button") || document.querySelector("#resultGroups summary") || document.getElementById("emptyState");
+      next.focus();
+    });
+    chips.append(button);
+  }
 }
 
 function renderInterests() {
@@ -1085,14 +1183,12 @@ function renderResults() {
   const empty = document.getElementById("emptyState");
   stopObservingNewNotices(container);
 
-  if (groups.length === 0) {
-    container.innerHTML = "";
-    empty.hidden = false;
-    return;
-  }
-  empty.hidden = true;
+  empty.hidden = groups.length > 0;
+  renderEmptyInterests(!empty.hidden);
+  const pinned = state.data.items.filter(item => state.openNoticeIds.has(item.id) &&
+    !groups.some(({items}) => items.includes(item)));
 
-  container.innerHTML = groups.map(({ kw, items }) => `
+  container.innerHTML = pinned.map(item => renderCard(item, primaryCategory(item))).join("") + groups.map(({ kw, items }) => `
     <section class="result-group">
       <div class="group-header">
         <div class="group-title">${iconSvg(kw, 16)} ${escapeHtml(noticeGroupLabel(kw))}</div>
@@ -1250,55 +1346,128 @@ function renderSpotlightCard(item) {
       </span>
       <span class="spotlight-title">${escapeHtml(equipment || title)}</span>
       ${projectLine ? `<span class="notice-project">${escapeHtml(projectLine)}</span>` : ""}
+      ${renderOriginalTitle(item)}
       <span class="spotlight-meta">${countryMarkup(item)} · ${escapeHtml(label(kw) || uiText("분야 미상", "Unknown category"))} ${noticeLotLabel(lot)}</span>
     </button>`;
 }
 
-// 홈/일정 화면의 카드에서 공고 탭의 해당 상세로 이동한다.
-// 현재 필터 때문에 목록에 없으면 필터를 풀고 다시 그린 뒤 찾아간다.
-function noticeIdFromHash() {
-  // "#n=<id>" 한 가지만 본다. 없거나 모양이 다르면 빈 문자열이다.
-  const m = (location.hash || "").match(/^#n=([^&]+)$/);
-  if (!m) return "";
-  try {
-    return decodeURIComponent(m[1]);
-  } catch (e) {
-    return "";
+function readViewHash(hash) {
+  const [path, query] = hash.split("?", 2);
+  const notice = path.match(/^#\/notice\/([^/]+)$/) || hash.match(/^#n=([^&]+)$/);
+  let id = "";
+  try { id = notice ? decodeURIComponent(notice[1]) : ""; } catch {}
+  const name = path === "#funding" ? "funding" : path.startsWith("#/") ? path.slice(2) : "";
+  const tab = id ? "tenders" : TABS.includes(name) ? name : "home";
+  return { tab, id, filters: new URLSearchParams(query) };
+}
+
+function currentNoticeId() {
+  return state.tab === "tenders" ? [...state.openNoticeIds].at(-1) || "" : "";
+}
+
+function viewHash(id = currentNoticeId(), openIds = state.openNoticeIds) {
+  const filters = new URLSearchParams();
+  if (id) {
+    for (const openId of openIds) {
+      if (openId !== id) filters.append("open", openId);
+    }
   }
+  filters.set("categories", JSON.stringify([...state.selected]));
+  for (const process of state.selectedProcesses) filters.append("process", process);
+  for (const type of state.selectedNoticeTypes) filters.append("type", type);
+  if (state.region !== "all") filters.set("region", state.region);
+  if (state.showOnlyNew) filters.set("new", "1");
+  if (state.dueSoonOnly) filters.set("due", "1");
+  if (state.fundingRegion !== "all") filters.set("fundingRegion", state.fundingRegion);
+  if (state.fundingSearch) filters.set("fundingSearch", state.fundingSearch);
+  if (statsDays !== 7) filters.set("statsDays", statsDays);
+  if (state.calendarMonth) filters.set("month", dateKey(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth(), 1));
+  if (state.calendarSelectedDate) filters.set("date", state.calendarSelectedDate);
+  return (id ? "#/notice/" + encodeURIComponent(id) : "#/" + state.tab) + "?" + filters;
+}
+
+function rememberReturnNotice() {
+  try {
+    const id = currentNoticeId();
+    if (id) sessionStorage.setItem("g2b-return-notice", id);
+    else sessionStorage.removeItem("g2b-return-notice");
+  } catch {}
+}
+
+function writeViewHash(push = false) {
+  const hash = viewHash();
+  if (hash !== location.hash) {
+    const url = new URL(location.href);
+    url.hash = hash;
+    if (push) history.pushState(history.state, "", url);
+    else history.replaceState(history.state, "", url);
+  }
+  rememberReturnNotice();
+}
+
+function restoreView() {
+  const { tab, id, filters } = readViewHash(location.hash);
+  state.openNoticeIds = id ? new Set([...filters.getAll("open").filter(value => value && value !== id), id]) : new Set();
+  state.selected = loadSelection();
+  try {
+    const categories = JSON.parse(filters.get("categories"));
+    if (Array.isArray(categories)) state.selected = new Set(categories.filter(value => KEYWORDS.includes(value)));
+  } catch {}
+  state.selectedProcesses = new Set(filters.getAll("process").filter(Boolean));
+  state.selectedNoticeTypes = new Set(filters.getAll("type").filter(value => value !== "전체" && TYPE_FILTERS.includes(value)));
+  const region = filters.get("region");
+  state.region = ["domestic", "overseas"].includes(region) ? region : "all";
+  state.showOnlyNew = filters.get("new") === "1";
+  state.dueSoonOnly = filters.get("due") === "1";
+  const fundingRegion = filters.get("fundingRegion");
+  state.fundingRegion = ["korea", "international"].includes(fundingRegion) ? fundingRegion : "all";
+  state.fundingSearch = filters.get("fundingSearch") || "";
+  statsDays = filters.get("statsDays") === "30" ? 30 : 7;
+  const month = filters.get("month");
+  state.calendarMonth = /^\d{4}-(0[1-9]|1[0-2])-01$/.test(month || "") ? new Date(month + "T00:00:00") : null;
+  const date = filters.get("date");
+  state.calendarSelectedDate = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : null;
+  showTab(tab, false);
+  rememberReturnNotice();
+  if (id) highlightOpenNotice();
+}
+
+function highlightOpenNotice() {
+  const id = currentNoticeId();
+  if (!id) return;
+  const card = [...document.querySelectorAll(".notice-card[open]")].find(item => item.dataset.noticeId === id);
+  if (!card) return;
+  card.querySelector("summary").scrollIntoView({ block: "center" });
+  card.classList.add("notice-card-focus");
+  setTimeout(() => card.classList.remove("notice-card-focus"), 2000);
 }
 
 function openNoticeDetail(noticeId) {
   if (!noticeId) return;
-  const target = findDisplayNotice(noticeId);
-  if (target) noticeId = target.id;
+  state.openNoticeIds.delete(noticeId);
+  state.openNoticeIds.add(noticeId);
   showTab("tenders");
-  const reveal = () => {
-    const card = document.querySelector(`.notice-card[data-notice-id="${CSS.escape(noticeId)}"]`);
-    if (!card) return false;
-    card.open = true;
-    card.querySelector("summary").scrollIntoView({ block: "center" });
-    card.classList.add("notice-card-focus");
-    setTimeout(() => card.classList.remove("notice-card-focus"), 2000);
-    return true;
-  };
-  if (reveal()) return;
-  // 현재 필터(분야/지역/유형/신규/마감임박) 때문에 목록에 없을 수 있다.
-  // 그 공고가 보이도록 필터를 풀고 다시 그린 뒤 찾아간다.
-  if (target) {
-    if (!isUnclassified(target)) state.selected.add(primaryCategory(target));
+  highlightOpenNotice();
+}
+
+async function copyNoticeLink(button) {
+  const id = button.closest(".notice-card").dataset.noticeId;
+  const url = new URL(location.href);
+  url.hash = viewHash(id, []);
+  const share = button.closest(".notice-share");
+  const status = share.querySelector("[role='status']");
+  const field = share.querySelector("input");
+  try {
+    await navigator.clipboard.writeText(url.href);
+    field.hidden = true;
+    status.textContent = uiText("링크를 복사했습니다.", "Link copied.");
+  } catch {
+    field.value = url.href;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    status.textContent = uiText("주소를 선택했습니다. 직접 복사해 주세요.", "Copy the selected link.");
   }
-  applySavedInterests = false;
-  state.region = "all";
-  state.showOnlyNew = false;
-  state.dueSoonOnly = false;
-  state.selectedNoticeTypes.clear();
-  state.selectedProcesses.clear();
-  renderCategoryChips();
-  renderProcessChips();
-  renderTypeChips();
-  renderResults();
-  applySavedInterests = true;
-  setTimeout(reveal, 0);
 }
 
 // 웨이퍼 맵 — 열린 공고 한 건을 칩 하나로 그린다.
@@ -1593,6 +1762,7 @@ function renderCalendar() {
   document.querySelectorAll(".cal-cell[data-date]").forEach((cell) => {
     cell.addEventListener("click", () => {
       state.calendarSelectedDate = cell.dataset.date === state.calendarSelectedDate ? null : cell.dataset.date;
+      writeViewHash();
       renderCalendar();
     });
   });
@@ -1768,7 +1938,8 @@ function renderFunding() {
   const search = document.getElementById("fundingSearch");
   const status = document.getElementById("fundingStatus");
   const feed = state.data.funding;
-  const query = search.value.trim().toLowerCase();
+  if (search.value !== state.fundingSearch) search.value = state.fundingSearch;
+  const query = state.fundingSearch.trim().toLowerCase();
   const now = Date.now();
   const items = (feed?.items ?? []).filter(item => {
     const region = item.region || "korea";
@@ -1796,7 +1967,12 @@ function renderFunding() {
 }
 
 const TABS = ["home", "tenders", "funding", "stats", "calendar", "settings"];
-function showTab(tab) {
+function showTab(tab, navigate = true) {
+  state.tab = tab;
+  if (tab === "tenders" && state.openNoticeIds.size) {
+    state.openNoticeIds = new Set([...state.openNoticeIds].map(id => findDisplayNotice(id)?.id || id));
+  }
+  if (navigate) writeViewHash(true);
   TABS.forEach((t) => {
     const el = document.getElementById(`screen-${t}`);
     if (el) el.hidden = t !== tab;
@@ -1817,6 +1993,9 @@ function showTab(tab) {
   } else if (tab === "funding") {
     renderFunding();
   } else if (tab === "stats") {
+    document.querySelectorAll("#statsPeriod button[data-days]").forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.days) === statsDays));
+    });
     renderStats();
   } else if (tab === "calendar") {
     renderCalendar();
@@ -1846,18 +2025,13 @@ function applyLocale() {
 
 function setLocale(locale) {
   if (locale !== "ko" && locale !== "en") return;
-  const openIds = new Set([...document.querySelectorAll(".notice-card[data-notice-id][open]")].map((card) => card.dataset.noticeId));
   state.locale = locale;
   try { localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch (e) {}
   applyLocale();
   renderNoticeAccess();
   renderSourceHealth();
   renderCollectionTime();
-  const active = document.querySelector(".bottom-nav-item.active");
-  showTab(active ? active.dataset.tab : "home");
-  document.querySelectorAll(".notice-card[data-notice-id]").forEach((card) => {
-    card.open = openIds.has(card.dataset.noticeId);
-  });
+  showTab(state.tab, false);
 }
 
 // 갱신이 지연된 출처는 홈의 수집 시각과 함께 표시한다.
@@ -1889,7 +2063,7 @@ function renderNoticeAccess() {
   const home = !document.getElementById("screen-home").hidden;
   strip.hidden = noticeAccess === "member" || noticeAccess === "loading" ||
     (home && noticeAccess === "guest");
-  const wanted = noticeIdFromHash();
+  const wanted = currentNoticeId();
   const restrictedNotice = wanted && !findDisplayNotice(wanted);
   const retry = noticeAccess === "retry";
   const needsMembership = noticeAccess === "complete";
@@ -1912,6 +2086,8 @@ function renderNoticeAccess() {
 }
 
 function applyNoticeFeed(feed, access) {
+  const wanted = currentNoticeId();
+  const hadOpenNotice = wanted && findDisplayNotice(wanted);
   const rawItems = feed.items.map(normalizeNoticeForDisplay)
     .filter(item => feed.access !== "preview" || (isGuestPreviewTender(item) && isValidOpen(item)));
   state.data = {
@@ -1921,23 +2097,10 @@ function applyNoticeFeed(feed, access) {
   };
   noticeAccess = access;
   document.getElementById("radarApp").setAttribute("aria-busy", String(access === "loading"));
-  renderNoticeAccess();
   renderCollectionTime();
   renderSourceHealth();
-  // Telegram 알림의 공고별 링크(#n=<id>)로 들어왔으면 그 공고를 펼쳐 준다.
-  // openNoticeDetail이 필터까지 풀고 찾아가므로 여기서는 넘겨주기만 한다.
-  const wanted = noticeIdFromHash();
-  if (wanted && findDisplayNotice(wanted)) {
-    openNoticeDetail(wanted);
-    return;
-  }
-  if (wanted && access !== "loading") {
-    showTab("tenders");
-    return;
-  }
-  // 데이터가 늦게 도착해도 현재 보고 있는 탭을 다시 그려 숫자/차트를 채운다.
-  const active = document.querySelector(".bottom-nav-item.active");
-  showTab(active ? active.dataset.tab : "home");
+  showTab(state.tab, false);
+  if (!hadOpenNotice && wanted) highlightOpenNotice();
 }
 
 function loadGuestPreview() {
@@ -1984,9 +2147,33 @@ async function loadNoticeAccess(memberId) {
   }
 }
 
+const PUBLIC_TELEGRAM_CHANNEL = "https://t.me/equip_tender_radar";
+
+function openTelegramChannel(channelUrl, status) {
+  status.hidden = true;
+  if (channelUrl === PUBLIC_TELEGRAM_CHANNEL) {
+    let tab;
+    try {
+      tab = window.open("about:blank", "_blank");
+      if (tab && !tab.closed) {
+        tab.opener = null;
+        tab.location.replace(channelUrl);
+        return;
+      }
+    } catch {
+      try { tab?.close(); } catch {}
+    }
+    try {
+      location.assign(channelUrl);
+      return;
+    } catch {}
+  }
+  status.hidden = false;
+}
+
 function init() {
-  const channelUrl = window.MEMBERSHIP_CONFIG?.publicTelegramChannelUrl || "";
-  if (/^https:\/\/t\.me\/[a-z0-9_]{5,32}$/i.test(channelUrl)) {
+  const channelUrl = window.MEMBERSHIP_CONFIG?.publicTelegramChannelUrl ?? PUBLIC_TELEGRAM_CHANNEL;
+  if (channelUrl === PUBLIC_TELEGRAM_CHANNEL) {
     document.querySelectorAll("a[data-public-telegram]").forEach(link => {
       link.href = channelUrl;
       link.hidden = false;
@@ -1997,11 +2184,16 @@ function init() {
       document.documentElement.style.setProperty("--bottom-nav-height", `${entry.target.getBoundingClientRect().height}px`);
     }).observe(document.querySelector(".bottom-nav"), { box: "border-box" });
   }
-  document.getElementById("fundingSearch").addEventListener("input", renderFunding);
+  document.getElementById("fundingSearch").addEventListener("input", event => {
+    state.fundingSearch = event.target.value;
+    writeViewHash();
+    renderFunding();
+  });
   document.getElementById("fundingRegion").addEventListener("click", event => {
     const button = event.target.closest("button[data-funding-region]");
     if (!button) return;
     state.fundingRegion = button.dataset.fundingRegion;
+    writeViewHash();
     renderFunding();
   });
   const statsPeriod = document.getElementById("statsPeriod");
@@ -2009,6 +2201,7 @@ function init() {
     const choice = event.target.closest("button[data-days]");
     if (!choice) return;
     statsDays = Number(choice.dataset.days);
+    writeViewHash();
     statsPeriod.querySelectorAll("button").forEach(button => {
       button.setAttribute("aria-pressed", String(button === choice));
     });
@@ -2016,13 +2209,7 @@ function init() {
   });
   applyLocale();
   renderKeywordGrid();
-  renderNoticeAccess();
-  const requestedNotice = noticeIdFromHash();
-  if (requestedNotice) {
-    try { sessionStorage.setItem("g2b-return-notice", requestedNotice); } catch {}
-  } else {
-    try { sessionStorage.removeItem("g2b-return-notice"); } catch {}
-  }
+  restoreView();
   if (window.g2bMemberClient) {
     window.g2bMemberClient.auth.onAuthStateChange((event, session) => {
       const memberId = session?.user?.id ?? null;
@@ -2030,7 +2217,7 @@ function init() {
       ++noticeLoadVersion;
       activeNoticeMember = memberId;
       savedInterests = getSavedInterests(memberId);
-      applySavedInterests = true;
+      document.getElementById("emptyInterestStatus").textContent = "";
       if (memberId || previewData.updatedAt) {
         applyNoticeFeed(previewData, memberId ? "loading" : "guest");
       }
@@ -2044,17 +2231,12 @@ function init() {
   document.getElementById("noticeAccessRetry")?.addEventListener("click", () => loadNoticeAccess(activeNoticeMember));
   document.getElementById("interestForm").addEventListener("submit", event => {
     event.preventDefault();
-    if (noticeAccess !== "member" || !activeNoticeMember) return;
     const status = document.getElementById("interestStatus");
     const value = {
       equipment: document.getElementById("interestEquipment").value.trim().toLocaleLowerCase(),
       country: document.getElementById("interestCountry").value,
     };
-    try { localStorage.setItem("g2b-interests:" + activeNoticeMember, JSON.stringify(value)); }
-    catch { status.textContent = uiText("이 기기에 저장할 수 없습니다.", "Could not save on this device."); return; }
-    savedInterests = value;
-    applySavedInterests = true;
-    status.textContent = uiText("저장했습니다.", "Saved.");
+    saveInterests(value, status);
   });
 
   document.querySelectorAll(".language-btn").forEach((btn) => {
@@ -2066,11 +2248,12 @@ function init() {
 
   document.getElementById("newAnnounceBar").addEventListener("click", () => {
     state.showOnlyNew = !state.showOnlyNew;
+    writeViewHash();
     renderResults();
   });
 
   document.getElementById("telegramBtn").addEventListener("click", () => {
-    alert(uiText("텔레그램 알림은 이미 연결되어 있습니다. 매일 아침 수집이 끝나면 새로 잡힌 장비 공고를 보냅니다. 분야 선택은 이 화면의 공고 목록에만 적용됩니다.", "Telegram alerts are connected. New equipment notices are sent after the morning collection. Category settings apply only to the notice list on this device."));
+    openTelegramChannel(channelUrl, document.getElementById("telegramStatus"));
   });
 
   document.querySelectorAll(".bottom-nav-item").forEach((btn) => {
@@ -2080,6 +2263,7 @@ function init() {
   document.querySelectorAll(".region-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       state.region = chip.dataset.region;
+      writeViewHash();
       document.querySelectorAll(".region-chip").forEach((c) => c.classList.toggle("chip-active", c === chip));
       renderHome();
     });
@@ -2089,12 +2273,14 @@ function init() {
     const c = state.calendarMonth || new Date();
     state.calendarMonth = new Date(c.getFullYear(), c.getMonth() - 1, 1);
     state.calendarSelectedDate = null;
+    writeViewHash();
     renderCalendar();
   });
   document.getElementById("calNextBtn").addEventListener("click", () => {
     const c = state.calendarMonth || new Date();
     state.calendarMonth = new Date(c.getFullYear(), c.getMonth() + 1, 1);
     state.calendarSelectedDate = null;
+    writeViewHash();
     renderCalendar();
   });
 
@@ -2117,7 +2303,28 @@ function init() {
     }
   }
 
+  const results = document.getElementById("resultGroups");
+  results.addEventListener("toggle", event => {
+    const card = event.target;
+    if (state.tab !== "tenders" || !card.matches(".notice-card[data-notice-id]") || !results.contains(card)) return;
+    const id = card.dataset.noticeId;
+    if (card.open === state.openNoticeIds.has(id)) return;
+    if (card.open) {
+      state.openNoticeIds.add(id);
+    } else {
+      state.openNoticeIds.delete(id);
+      if (card.parentElement === results) {
+        newNoticeObserver?.unobserve(card);
+        card.remove();
+        (results.querySelector("summary") || document.getElementById("emptyState")).focus();
+      }
+    }
+    writeViewHash(true);
+  }, true);
+
   document.addEventListener("click", (e) => {
+    const copy = e.target.closest("[data-copy-notice]");
+    if (copy) { copyNoticeLink(copy); return; }
     const die = e.target.closest(".die-on[data-die-id]");
     if (die) {
       if (e.pointerType && e.pointerType !== "mouse") {
@@ -2161,11 +2368,7 @@ function init() {
     document.querySelector("#waferProbe button")?.focus();
   });
 
-  // 공고별 링크(#n=<id>)는 데이터가 도착하면 applyNoticeFeed가 펼친다.
-  if (!requestedNotice) showTab(location.hash === "#funding" ? "funding" : "home");
-  window.addEventListener("hashchange", () => {
-    if (location.hash === "#funding") showTab("funding");
-  });
+  window.addEventListener("hashchange", restoreView);
 }
 
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
