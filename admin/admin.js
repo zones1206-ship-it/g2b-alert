@@ -56,7 +56,8 @@
   if(!sourceData)return;
   const channelNames={linkedin:['링크드인','LinkedIn'],naver:['네이버','Naver'],instagram:['인스타그램','Instagram'],
    reddit:['레딧','Reddit'],kmong:['크몽','Kmong'],direct:['직접 접속','Direct'],gumroad:['검로드','Gumroad'],other:['기타','Other'],
-   blog:['블로그','Blog'],telegram:['텔레그램','Telegram'],google:['구글','Google'],kakao:['카카오','Kakao'],email:['이메일','Email']};
+   blog:['블로그','Blog'],telegram:['텔레그램','Telegram'],google:['구글','Google'],kakao:['카카오','Kakao'],email:['이메일','Email'],
+   x:['X(트위터)','X (Twitter)'],youtube:['유튜브','YouTube']};
   const maximum=Math.max(1,...sourceData.rows.map(row=>Number(row.visits)));
   for(const {utm_source,visits} of sourceData.rows){
    const row=document.createElement('tr'),label=document.createElement('th'),barCell=document.createElement('td');

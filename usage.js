@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
   // Fixed 30-minute sessions shared across tabs; refreshes do not create visits.
-  const campaignSources = new Set(['blog', 'telegram', 'linkedin', 'kmong', 'reddit', 'instagram', 'naver', 'google', 'kakao', 'email']);
+  const campaignSources = new Set(['blog', 'telegram', 'linkedin', 'kmong', 'reddit', 'instagram', 'naver', 'google', 'kakao', 'email', 'x', 'youtube']);
   const storedSources = new Set([...campaignSources, 'direct', 'gumroad', 'other']);
   const sessionKey = 'g2b-usage-session';
   const sessionDuration = 30 * 60 * 1000;
@@ -12,6 +12,8 @@
     ['reddit.com', 'reddit'], ['redd.it', 'reddit'], ['instagram.com', 'instagram'],
     ['naver.com', 'naver'], ['kakao.com', 'kakao'], ['daum.net', 'kakao'],
     ['gumroad.com', 'gumroad'],
+    ['x.com', 'x'], ['twitter.com', 'x'], ['t.co', 'x'],
+    ['youtube.com', 'youtube'], ['youtu.be', 'youtube'], ['m.youtube.com', 'youtube'],
   ];
 
   function getUtmSource(search, referrer, origin) {
