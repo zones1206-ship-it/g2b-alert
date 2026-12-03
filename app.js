@@ -293,6 +293,7 @@ const SOURCE_NAMES_KO = {
   DGIST: "대구경북과학기술원",
   KOTRA: "대한무역투자진흥공사",
   JETRO: "일본무역진흥기구",
+  KKJ: "일본 정부조달 포털",
   ITRI: "대만 산업기술연구원",
   EBNEW: "중국 비롄왕",
   MOFCOM: "중국 국제입찰망",
@@ -309,6 +310,7 @@ const SOURCE_BADGE_LABELS = {
   DGIST: "대구경북과기원",
   KOTRA: "대한무역투자진흥공사",
   JETRO: "일본무역진흥기구",
+  KKJ: "일본 정부조달 포털(KKJ)",
   ITRI: "대만 산업기술연구원",
   EBNEW: "중국 비롄왕",
   MOFCOM: "중국 국제입찰망",
@@ -338,6 +340,7 @@ const SOURCE_LINK_LABELS = {
   EBNEW: "중국 비롄왕(EBNEW) 원문 공고 보기",
   MOFCOM: "중국 국제입찰망(MOFCOM) 원문 공고 보기",
   JETRO: "일본무역진흥기구(JETRO) 원문 공고 보기",
+  KKJ: "KKJ에서 수집한 원문 공고 보기",
   DGIST: "대구경북과학기술원(DGIST) 원문 공고 보기",
   ITRI: "대만 산업기술연구원(ITRI) 원문 공고 보기",
   KAIST: "나라장터 원문 공고 보기",
@@ -857,7 +860,8 @@ function renderCard(item, kw) {
   const field = (ko, en) => state.locale === "en" ? en : ko;
   const { title, lot } = compactNoticeTitle(item);
   const equipment = equipmentHeadline(item);
-  const buyer = state.locale === "ko" && ["JETRO", "TED"].includes(item.sourceCode) ? item.originalOrg : "";
+  const buyer = item.sourceCode === "KKJ" || (state.locale === "ko" && ["JETRO", "TED"].includes(item.sourceCode))
+    ? item.originalOrg : "";
   const signup = `membership/?mode=signup#n=${encodeURIComponent(item.id || "")}`;
   const delayed = state.data.delayedSources?.some(({ source, count }) => source === item.sourceCode && count > 0);
   const businessRows = [
