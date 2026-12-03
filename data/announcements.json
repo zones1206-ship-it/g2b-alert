@@ -1,43 +1,13 @@
 {
-  "updatedAt": "2026-12-03T12:13:27+00:00",
+  "updatedAt": "2026-12-03T21:21:26+00:00",
   "collectionDelayed": true,
   "delayedSources": [
     {
       "source": "JETRO",
-      "count": 12
+      "count": 11
     }
   ],
   "items": [
-    {
-      "id": "jetro407241",
-      "title": "질화물 반도체용 정밀 가공 장비 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-03",
-      "postedDate": "2026-11-02",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 아이치",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026110200600001",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "firstSeenAt": "2026-11-03T03:17:34+00:00",
-      "participation": {
-        "items": [
-          {
-            "name": "질화물 반도체용 정밀 가공 장비",
-            "englishName": "Precision processing system for nitride semiconductor"
-          }
-        ]
-      }
-    },
     {
       "id": "jetro405526",
       "title": "소형 스퍼터링 장비 1식",
@@ -65,6 +35,37 @@
           {
             "name": "소형 스퍼터링 장비",
             "englishName": "Compact Sputtering System"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jetro405739",
+      "title": "ALD 성막 장비용 가스 캐비닛 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-09",
+      "postedDate": "2026-10-21",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "국립대학법인 - 도쿄",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026102100510001",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "원자층증착(ALD)",
+      "firstSeenAt": "2026-10-22T01:20:33+00:00",
+      "participation": {
+        "items": [
+          {
+            "name": "ALD 성막 장비용 가스 캐비닛",
+            "englishName": "Gas Cabinet Specifications for ALD Systems"
           }
         ]
       }
@@ -165,7 +166,6 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-03": 3,
     "2026-12-04": 5,
     "2026-12-07": 4,
     "2026-12-08": 2,
@@ -185,7 +185,7 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-03T21:13:29+09:00",
+    "updatedAt": "2026-12-04T06:21:28+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
