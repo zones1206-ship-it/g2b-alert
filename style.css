@@ -549,19 +549,20 @@ h1, h2, h3, h4,
 }
 .notice-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--ink-soft); }
 .notice-meta .meta-due { font-size: 12px; color: var(--muted); }
-.notice-original-title, .notice-facts {
+.notice-original-title, .notice-title-status, .notice-facts {
   display: block;
   margin-top: 4px;
   color: var(--ink-soft);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.notice-share, .interest-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice-share, .filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .notice-share { margin: 12px 0; }
-.notice-share span, .empty-interests { color: var(--ink-soft); font-size: 13px; }
+.notice-share span, .empty-filters, .linked-notices h3 { color: var(--ink-soft); font-size: 13px; }
 .notice-share input { flex-basis: 100%; min-width: 0; padding: 6px; font: inherit; }
-.empty-interests { padding: 0 16px; text-align: center; }
-.interest-chips { justify-content: center; }
+.empty-filters { padding: 0 16px 16px; text-align: center; }
+.filter-chips { justify-content: center; }
+.linked-notices h3 { margin: 0 0 8px; font-weight: 600; }
 #emptyInterestStatus:empty, #telegramStatus[hidden] { display: none; }
 
 .dday-badge {

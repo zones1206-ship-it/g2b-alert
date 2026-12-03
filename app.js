@@ -102,6 +102,12 @@ const EN_NOTICE_TITLES = {
   "[공고 제2026-41호] 한국나노기술원 Utility 설비 통합관제시스템(HMI) 고도화 사업 1식": "[Notice No. 2026-41] KANC utility equipment monitoring and control system (HMI) upgrade, one lot",
   "[공고 제2026-38-01호] 금속막 원자층 증착 장비 (Metal Atomic Layer Deposition) 1대 구매 (내자)(재공고)": "[Notice No. 2026-38-01] Purchase of one metal-film atomic layer deposition system (domestic procurement, reissued)",
   "2026 서남아 반도체 공급망 진입지원 사업": "2026 program supporting entry into the Southwest Asian semiconductor supply chain",
+  "입찰공고(제2026–076호) 디지털 PCR 시스템": "[Tender No. 2026–076] Digital PCR system",
+  "프로버": "Prober",
+  "반도체 관련 공고": "Semiconductor-related notice",
+  "진공 장비": "Vacuum equipment",
+  "플라즈마 질량분석 장비": "Plasma mass spectrometry equipment",
+  "EB-PVD 코팅챔버 및 진공시스템": "EB-PVD coating chamber and vacuum system",
 };
 
 function noticeTitles(item) {
@@ -109,11 +115,26 @@ function noticeTitles(item) {
     item.originalTitle, item.originalJapaneseTitle];
 }
 
+function englishNoticeTitle(item) {
+  const reviewed = Object.hasOwn(EN_NOTICE_TITLES, item.title) ? EN_NOTICE_TITLES[item.title] : "";
+  if (reviewed && item.englishTitleSource === "machine") return reviewed;
+  return [item.englishTitle, item.translatedTitle, item.originalTitle].find(isEnglishText)
+    || reviewed || (isEnglishText(item.title) ? item.title : "");
+}
+
+function renderEnglishTitleStatus(item) {
+  if (state.locale !== "en") return "";
+  const title = englishNoticeTitle(item);
+  if (!title) return '<span class="notice-title-status">English title pending</span>';
+  if (item.englishTitleSource === "machine" && title === item.englishTitle) {
+    return '<span class="notice-title-status">Machine translated</span>';
+  }
+  return "";
+}
+
 function baseDisplayTitle(item) {
   if (state.locale === "en") {
-    return item.englishTitle || [item.translatedTitle, item.originalTitle].find(isEnglishText)
-      || (Object.hasOwn(EN_NOTICE_TITLES, item.title) && EN_NOTICE_TITLES[item.title])
-      || (isEnglishText(item.title) && item.title)
+    return englishNoticeTitle(item)
       || item.koreanTitle || item.translatedTitle || item.title || item.originalTitle
       || item.originalJapaneseTitle || "Notice title unavailable";
   }
@@ -121,7 +142,7 @@ function baseDisplayTitle(item) {
 }
 
 function renderOriginalTitle(item) {
-  if (state.locale !== "en" || item.englishTitle) return "";
+  if (state.locale !== "en" || (item.englishTitleSource !== "machine" && isEnglishText(item.englishTitle))) return "";
   const original = item.originalJapaneseTitle || item.originalTitle;
   if (!original || original.trim() === baseDisplayTitle(item).trim()) return "";
   return `<span class="notice-original-title">${uiText("원문 제목", "Original title")} · ${escapeHtml(original)}</span>`;
@@ -874,7 +895,7 @@ function renderNoticeHistory(item) {
     if (!["https:", "http:"].includes(url.protocol)) return "";
     const labelText = [sourceBadgeLabel(version), version.postedDate, displayTitle(version)].join(" · ");
     const deadline = version.dueDate ? ` · ${t("deadline")} ${version.dueDate}` : "";
-    return `<li><a href="${escapeHtml(url.href.replace(/"/g, "%22"))}" target="_blank" rel="noopener">${escapeHtml(labelText + deadline)}</a></li>`;
+    return `<li><a href="${escapeHtml(url.href.replace(/"/g, "%22"))}" target="_blank" rel="noopener">${escapeHtml(labelText + deadline)}</a>${renderEnglishTitleStatus(version)}</li>`;
   }).join("");
   return rows ? `<details class="detail-section notice-history"><summary>${uiText("이전 공고 및 다른 출처", "Earlier notices and other sources")}</summary><ul class="attachment-list">${rows}</ul></details>` : "";
 }
@@ -936,6 +957,7 @@ function renderCard(item, kw) {
         <span class="notice-body">
           <span class="notice-title">${escapeHtml(equipment || title)}</span>
           ${equipment && title !== equipment ? `<span class="notice-project">${escapeHtml(title)}</span>` : ""}
+          ${renderEnglishTitleStatus(item)}
           ${renderOriginalTitle(item)}
           ${topTags(item)}
           <span class="notice-meta">
@@ -1060,29 +1082,71 @@ function saveInterests(value, status) {
   return true;
 }
 
-function renderEmptyInterests(empty) {
-  const row = document.getElementById("emptyInterests");
-  const country = state.data.items.find(item => item.countryCode === savedInterests.country)?.country;
-  const interests = [
-    ["equipment", uiText("장비", "Equipment"), savedInterests.equipment],
-    ["country", uiText("국가", "Country"), label(country) || savedInterests.country],
-  ].filter(([, , value]) => value);
-  row.hidden = !empty || noticeAccess !== "member" || !interests.length;
-  const chips = row.querySelector(".interest-chips");
+function renderEmptyFilters(empty) {
+  const row = document.getElementById("emptyFilters");
+  const chips = row.querySelector(".filter-chips");
   chips.replaceChildren();
-  if (row.hidden) return;
-  for (const [key, name, value] of interests) {
+  row.hidden = true;
+  if (!empty) return;
+
+  const filters = [];
+  const addFilter = (name, value, clear) => filters.push({ name, value, clear });
+  if (state.selected.size !== KEYWORDS.length) {
+    addFilter(uiText("분야", "Category"), [...state.selected].map(label).join(", ") ||
+      uiText("선택 없음", "None selected"), () => {
+      state.selected = new Set(KEYWORDS);
+      saveSelection();
+    });
+  }
+  for (const process of state.selectedProcesses) {
+    addFilter(uiText("공정", "Process"), process === PROCESS_UNKNOWN ? t("processUnknown") : label(process),
+      () => { state.selectedProcesses.delete(process); });
+  }
+  for (const type of state.selectedNoticeTypes) {
+    addFilter(uiText("유형", "Type"), label(type), () => { state.selectedNoticeTypes.delete(type); });
+  }
+  if (state.region !== "all") {
+    addFilter(uiText("지역", "Region"), state.region === "domestic" ? label("국내") : uiText("해외", "International"), () => {
+      state.region = "all";
+      document.querySelectorAll(".region-chip").forEach(chip => {
+        chip.classList.toggle("chip-active", chip.dataset.region === state.region);
+      });
+    });
+  }
+  if (state.showOnlyNew) {
+    addFilter(uiText("신규 공고만", "New notices only"), "", () => { state.showOnlyNew = false; });
+  }
+  if (state.dueSoonOnly) {
+    addFilter(uiText("마감 임박만", "Due soon only"), "", () => { state.dueSoonOnly = false; });
+  }
+  if (noticeAccess === "member") appendInterestFilters(addFilter);
+
+  row.hidden = filters.length === 0;
+  for (const { name, value, clear } of filters) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chip chip-active";
-    button.textContent = name + " " + value + " · " + uiText("해제", "Remove");
+    button.textContent = [name, value, uiText("해제", "Remove")].filter(Boolean).join(" · ");
     button.addEventListener("click", () => {
-      if (!saveInterests({...savedInterests, [key]: ""}, document.getElementById("emptyInterestStatus"))) return;
-      renderResults();
-      const next = chips.querySelector("button") || document.querySelector("#resultGroups summary") || document.getElementById("emptyState");
+      if (clear() === false) return;
+      writeViewHash();
+      showTab("tenders", false);
+      const next = chips.querySelector("button") || document.querySelector("#resultGroups .result-group summary")
+        || document.getElementById("emptyState");
       next.focus();
     });
     chips.append(button);
+  }
+}
+
+function appendInterestFilters(addFilter) {
+  const country = state.data.items.find(item => item.countryCode === savedInterests.country)?.country;
+  const clearInterest = key => saveInterests({...savedInterests, [key]: ""}, document.getElementById("emptyInterestStatus"));
+  if (savedInterests.equipment) {
+    addFilter(uiText("관심 장비", "Equipment interest"), savedInterests.equipment, () => clearInterest("equipment"));
+  }
+  if (savedInterests.country) {
+    addFilter(uiText("관심 국가", "Country interest"), label(country) || savedInterests.country, () => clearInterest("country"));
   }
 }
 
@@ -1184,11 +1248,11 @@ function renderResults() {
   stopObservingNewNotices(container);
 
   empty.hidden = groups.length > 0;
-  renderEmptyInterests(!empty.hidden);
-  const pinned = state.data.items.filter(item => state.openNoticeIds.has(item.id) &&
-    !groups.some(({items}) => items.includes(item)));
+  renderEmptyFilters(!empty.hidden);
+  const listedIds = new Set(groups.flatMap(({ items }) => items.map(item => item.id)));
+  const pinned = uniqueItems(state.data.items).filter(item => state.openNoticeIds.has(item.id) && !listedIds.has(item.id));
 
-  container.innerHTML = pinned.map(item => renderCard(item, primaryCategory(item))).join("") + groups.map(({ kw, items }) => `
+  container.innerHTML = groups.map(({ kw, items }) => `
     <section class="result-group">
       <div class="group-header">
         <div class="group-title">${iconSvg(kw, 16)} ${escapeHtml(noticeGroupLabel(kw))}</div>
@@ -1198,7 +1262,14 @@ function renderResults() {
         ${items.map((item) => renderCard(item, primaryCategory(item))).join("")}
       </div>
     </section>
-  `).join("");
+  `).join("") + (pinned.length ? `
+    <section class="linked-notices" aria-labelledby="linkedNoticesTitle">
+      <h3 id="linkedNoticesTitle">${uiText("링크로 연 공고", "Notices opened by link")}</h3>
+      <div class="card-list">
+        ${pinned.map(item => renderCard(item, primaryCategory(item))).join("")}
+      </div>
+    </section>
+  ` : "");
   observeNewNotices(container);
 }
 
@@ -1346,6 +1417,7 @@ function renderSpotlightCard(item) {
       </span>
       <span class="spotlight-title">${escapeHtml(equipment || title)}</span>
       ${projectLine ? `<span class="notice-project">${escapeHtml(projectLine)}</span>` : ""}
+      ${renderEnglishTitleStatus(item)}
       ${renderOriginalTitle(item)}
       <span class="spotlight-meta">${countryMarkup(item)} · ${escapeHtml(label(kw) || uiText("분야 미상", "Unknown category"))} ${noticeLotLabel(lot)}</span>
     </button>`;
@@ -1353,7 +1425,7 @@ function renderSpotlightCard(item) {
 
 function readViewHash(hash) {
   const [path, query] = hash.split("?", 2);
-  const notice = path.match(/^#\/notice\/([^/]+)$/) || hash.match(/^#n=([^&]+)$/);
+  const notice = path.match(/^#\/notice\/([^/]+)$/) || path.match(/^#n=([^&]+)$/);
   let id = "";
   try { id = notice ? decodeURIComponent(notice[1]) : ""; } catch {}
   const name = path === "#funding" ? "funding" : path.startsWith("#/") ? path.slice(2) : "";
@@ -1428,7 +1500,8 @@ function restoreView() {
   const date = filters.get("date");
   state.calendarSelectedDate = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : null;
   showTab(tab, false);
-  rememberReturnNotice();
+  if (id && location.hash.startsWith("#n=")) writeViewHash();
+  else rememberReturnNotice();
   if (id) highlightOpenNotice();
 }
 
@@ -1574,6 +1647,7 @@ function probeDie(noticeId) {
   probe.innerHTML = `
     <div class="probe-body">
       <p class="probe-title">${escapeHtml(displayTitle(item))}</p>
+      ${renderEnglishTitleStatus(item)}
       <p class="probe-meta">${escapeHtml(label(item.country) || t("countryUnknown"))} · ${escapeHtml(due)}${left}</p>
     </div>
     <button type="button" class="probe-open" data-open-notice="${escapeHtml(item.id)}">${uiText("공고 열기", "Open notice")}</button>`;
@@ -2313,10 +2387,10 @@ function init() {
       state.openNoticeIds.add(id);
     } else {
       state.openNoticeIds.delete(id);
-      if (card.parentElement === results) {
-        newNoticeObserver?.unobserve(card);
-        card.remove();
-        (results.querySelector("summary") || document.getElementById("emptyState")).focus();
+      if (card.closest(".linked-notices")) {
+        renderResults();
+        (results.querySelector("summary") || document.getElementById("emptyFilters").querySelector("button")
+          || document.getElementById("emptyState")).focus();
       }
     }
     writeViewHash(true);
@@ -2373,5 +2447,5 @@ function init() {
 
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 if (typeof module === "object" && module.exports) {
-  module.exports = { normalizeNoticeForDisplay, latestNoticeVersions, uniqueItems, isValidOpen, isGuestPreviewTender, isGuestKoreanTitle, equipmentHeadline };
+  module.exports = { normalizeNoticeForDisplay, latestNoticeVersions, uniqueItems, isValidOpen, isGuestPreviewTender, isGuestKoreanTitle, equipmentHeadline, englishNoticeTitle };
 }
