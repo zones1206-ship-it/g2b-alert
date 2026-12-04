@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T21:21:26+00:00",
+  "updatedAt": "2026-12-04T04:59:09+00:00",
   "collectionDelayed": true,
   "delayedSources": [
     {
@@ -95,6 +95,8 @@
       "process": "세정",
       "firstSeenAt": "2026-11-28T03:46:09+00:00",
       "titlePinyinCount": 0,
+      "englishTitle": "Yandong Technology wet cleaning equipment procurement - International invitation to bid (1)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
@@ -126,6 +128,8 @@
       "industry": "반도체",
       "firstSeenAt": "2026-11-27T04:01:42+00:00",
       "titlePinyinCount": 0,
+      "englishTitle": "Wafer-level formic acid reflow soldering equipment - International invitation to bid (2)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
@@ -157,6 +161,8 @@
       "industry": "디스플레이",
       "firstSeenAt": "2026-12-01T04:15:33+00:00",
       "titlePinyinCount": 0,
+      "englishTitle": "Guangzhou CSOT Gen 8.5 thin-film transistor liquid crystal display (TFT-LCD) project - International invitation to bid (1)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
@@ -181,13 +187,13 @@
     "2026-12-18": 2,
     "2026-12-21": 1,
     "2026-12-22": 1,
-    "2026-12-24": 1,
+    "2026-12-24": 2,
     "2027-01-04": 1,
     "2027-01-20": 1
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-04T06:21:28+09:00",
+    "updatedAt": "2026-12-04T13:59:11+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
