@@ -1,12 +1,8 @@
 {
-  "updatedAt": "2026-12-05T03:13:19+00:00",
-  "collectionDelayed": true,
-  "delayedSources": [
-    {
-      "source": "JETRO",
-      "count": 11
-    }
-  ],
+  "updatedAt": "2026-12-05T03:56:59+00:00",
+  "collectionDelayed": false,
+  "delayedSources": [],
+  "jetroCollectionPaused": true,
   "items": [
     {
       "id": "jetro405526",
@@ -188,7 +184,7 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-05T12:13:20+09:00",
+    "updatedAt": "2026-12-05T12:57:01+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
