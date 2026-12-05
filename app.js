@@ -2040,7 +2040,7 @@ function renderFunding() {
   list.innerHTML = items.map(item => renderFundingCard(item, open.has(item.id))).join("");
 }
 
-const TABS = ["home", "tenders", "funding", "stats", "calendar", "settings"];
+const TABS = ["home", "tenders", "funding", "stats", "calendar", "templates", "settings"];
 function showTab(tab, navigate = true) {
   state.tab = tab;
   if (tab === "tenders" && state.openNoticeIds.size) {
@@ -2139,7 +2139,7 @@ function renderNoticeAccess() {
   const strip = document.getElementById("noticeAccess");
   if (!strip) return;
   const home = !document.getElementById("screen-home").hidden;
-  strip.hidden = noticeAccess === "member" || noticeAccess === "loading" ||
+  strip.hidden = state.tab === "templates" || noticeAccess === "member" || noticeAccess === "loading" ||
     (home && noticeAccess === "guest");
   const wanted = currentNoticeId();
   const restrictedNotice = wanted && !findDisplayNotice(wanted);

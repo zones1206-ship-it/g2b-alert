@@ -751,10 +751,39 @@ h1, h2, h3, h4,
 }
 .bottom-nav-item:hover { color: var(--ink); }
 .bottom-nav-item[data-tab="funding"] span { max-width: 5.5em; text-wrap: balance; }
+.bottom-nav-item[data-tab="templates"] { justify-content: center; }
+.bottom-nav-item[data-tab="templates"] span { text-wrap: balance; }
 .bottom-nav-item.active { color: var(--ink); }
 .bottom-nav-item.active::before {
   content: ""; position: absolute; top: -1px; left: 26%; right: 26%;
   height: 3px; background: var(--amber); border-radius: 0 0 3px 3px;
+}
+
+.templates-intro { margin: 0 0 16px; color: var(--ink-soft); }
+.templates-intro p { margin: 0; }
+.templates-intro p + p { margin-top: 4px; }
+.templates-table {
+  width: 100%; max-width: 960px; table-layout: fixed; border-collapse: collapse;
+  background: var(--card); border: 1px solid var(--line);
+  font-size: 14px; line-height: 1.45;
+}
+.templates-table th, .templates-table td {
+  padding: 12px; border-bottom: 1px solid var(--line);
+  text-align: left; vertical-align: top; overflow-wrap: anywhere;
+}
+.templates-table thead { background: var(--paper); color: var(--ink-2); }
+.templates-table thead th:first-child { width: 40%; }
+.templates-table .template-price { width: 5em; text-align: right; font-variant-numeric: tabular-nums; }
+.templates-table .template-store { width: 6em; }
+.templates-table a { color: var(--ink-2); text-underline-offset: 0.2em; }
+
+@media (max-width: 480px) {
+  .bottom-nav-item { min-width: 0; padding-inline: 2px; font-size: 11px; overflow-wrap: anywhere; }
+  .bottom-nav-item[data-tab="templates"] { flex-grow: 1.4; }
+  .templates-table { font-size: 13px; }
+  .templates-table th, .templates-table td { padding: 8px 5px; }
+  .templates-table .template-price { width: 3.4em; }
+  .templates-table .template-store { width: 4.5em; }
 }
 
 /* ---------- 넓은 화면 ---------- */

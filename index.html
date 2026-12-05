@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/radar-sans.css">
-<link rel="stylesheet" href="style.css?v=feedback-fixes">
+<link rel="stylesheet" href="style.css?v=templates">
 </head>
 <body>
 <div class="app" id="radarApp" aria-busy="true">
@@ -265,6 +265,56 @@
     <p class="updated" id="updatedAt" data-ko="마지막 수집 시각을 불러오는 중입니다" data-en="Loading last collection time">마지막 수집 시각을 불러오는 중입니다</p>
   </main>
 
+  <main class="screen" id="screen-templates" aria-labelledby="templatesHeading" hidden>
+    <h2 class="section-title" id="templatesHeading" data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</h2>
+    <div class="templates-intro">
+      <p data-ko="영어 양식입니다. 해외 판매처(Gumroad)에서 판매합니다." data-en="These English-language templates are sold on Gumroad.">영어 양식입니다. 해외 판매처(Gumroad)에서 판매합니다.</p>
+      <p data-ko="12월 12일까지 코드 LAUNCH25로 25% 할인 (2·3·4호·묶음 대상)." data-en="Use code LAUNCH25 for 25% off the FAT record, scorecard, 8D template and bundle through December 12.">12월 12일까지 코드 LAUNCH25로 25% 할인 (2·3·4호·묶음 대상).</p>
+    </div>
+    <table class="templates-table" aria-labelledby="templatesHeading">
+      <thead>
+        <tr>
+          <th scope="col" data-ko="상품명" data-en="Product">상품명</th>
+          <th scope="col" data-ko="설명" data-en="Description">설명</th>
+          <th scope="col" class="template-price"><span data-ko="가격" data-en="Price">가격</span> <small>USD</small></th>
+          <th scope="col" class="template-store" data-ko="링크" data-en="Link">링크</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" lang="en">Semiconductor Equipment Assembly Quality Checklist v2</th>
+          <td data-ko="반도체 장비 조립 품질 점검표" data-en="Quality checks for semiconductor equipment assembly.">반도체 장비 조립 품질 점검표</td>
+          <td class="template-price">$24</td>
+          <td><a href="https://zonescape.gumroad.com/l/frghh?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Factory Acceptance Test (FAT) Record</th>
+          <td data-ko="장비 출하 전 인수시험 기록" data-en="Records acceptance tests before shipment.">장비 출하 전 인수시험 기록</td>
+          <td class="template-price">$19</td>
+          <td><a href="https://zonescape.gumroad.com/l/gwlixw?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Supplier Evaluation Scorecard</th>
+          <td data-ko="공급업체 평가 점수표" data-en="Scores supplier performance.">공급업체 평가 점수표</td>
+          <td class="template-price">$19</td>
+          <td><a href="https://zonescape.gumroad.com/l/waukii?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Customer Complaint &amp; 8D Corrective Action</th>
+          <td data-ko="고객 불만과 8D 시정조치 기록" data-en="Tracks customer complaints and 8D corrective actions.">고객 불만과 8D 시정조치 기록</td>
+          <td class="template-price">$19</td>
+          <td><a href="https://zonescape.gumroad.com/l/wqciy?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Quality Documents Bundle (4 templates)</th>
+          <td data-ko="위 품질관리 양식 4종 묶음" data-en="Bundle of the four quality templates above.">위 품질관리 양식 4종 묶음</td>
+          <td class="template-price">$39</td>
+          <td><a href="https://zonescape.gumroad.com/l/ykvqwq?src=bidsite">Gumroad</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
   <section class="site-legal" aria-labelledby="practicalResources">
     <strong id="practicalResources" data-ko="실무 자료" data-en="Practical resources">실무 자료</strong>
     <a href="https://kmong.com/gig/880897" data-ko="장비 입찰 주간 리포트 (크몽)" data-en="Weekly Equipment Tender Report (Kmong, Korean)">장비 입찰 주간 리포트 (크몽)</a>
@@ -300,6 +350,9 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
       <span data-ko="일정" data-en="Calendar">일정</span>
     </button>
+    <button type="button" class="bottom-nav-item" data-tab="templates" aria-controls="screen-templates">
+      <span data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</span>
+    </button>
     <button type="button" class="bottom-nav-item" data-tab="settings">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
       <span data-ko="설정" data-en="Settings">설정</span>
@@ -334,7 +387,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=english-titles"></script>
+<script src="app.js?v=templates"></script>
 <script src="feedback.js?v=direct1"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js?v=public-telegram"></script><script src="membership/header.js?v=wafer2"></script><script src="usage.js?v=traffic-source"></script></body>
 </html>
