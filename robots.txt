@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zones1206-ship-it.github.io/g2b-alert/sitemap.xml
