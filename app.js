@@ -2115,6 +2115,10 @@ function renderSourceHealth() {
   const delayed = Array.isArray(state.data.delayedSources) ? state.data.delayedSources : [];
   const messages = delayed.filter(({ source, count }) => source && Number.isInteger(count) && count > 0)
     .map(({ source, count }) => uiText(source + " 출처 " + count + "건 갱신 지연", source + " · " + count + " delayed notices"));
+  if (state.data.jetroCollectionPaused === true) {
+    messages.unshift(uiText("JETRO 신규 수집 일시 중단 · KKJ 일본 공고 수집 계속",
+      "New JETRO collections paused. KKJ continues to collect Japanese notices."));
+  }
   el.hidden = messages.length === 0;
   el.textContent = messages.join(" · ");
 }
