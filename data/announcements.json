@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T07:31:22+00:00",
+  "updatedAt": "2026-12-08T10:28:09+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -100,35 +100,36 @@
       }
     },
     {
-      "id": "jetro407637",
-      "title": "반도체 파라미터 분석기 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-14",
-      "postedDate": "2026-11-11",
+      "id": "mofcomff8080819e42905601a254c62d120d97",
+      "title": "광저우 화싱 제8.5세대 박막트랜지스터(TFT) 액정디스플레이(LCD) 소자 （TFT-LCD） 프로젝트 - 국제 입찰공고 (2)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "중국 광둥성",
+      "status": "진행중",
+      "dueDate": "2026-12-29",
+      "postedDate": "2026-12-08",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 아이치",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
+      "classificationStatus": "확정",
+      "org": "광저우 화싱광전 기술 유한공사",
+      "source": "중국국제초표망(MOFCOM)",
+      "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
-      "projectNo": "2026111100380001",
+      "projectNo": "4197-254CSOTGZT11/20",
       "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "계측",
-      "firstSeenAt": "2026-11-19T07:46:28+00:00",
-      "englishTitle": "Semiconductor Parameter Analyzer 1 Set",
+      "industry": "디스플레이",
+      "firstSeenAt": "2026-12-08T10:28:09+00:00",
+      "titlePinyinCount": 0,
+      "englishTitle": "Guangzhou CSOT Gen 8.5 thin-film transistor liquid crystal display (TFT-LCD) project - International invitation to bid (2)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "반도체 파라미터 분석기",
-            "englishName": "Semiconductor Parameter Analyzer"
+            "name": "고해상도 결함 검사기"
           }
-        ]
+        ],
+        "purchaseEnd": "2026-12-15"
       }
     },
     {
@@ -168,7 +169,7 @@
   ],
   "openDeadlines": {
     "2026-12-08": 2,
-    "2026-12-09": 5,
+    "2026-12-09": 6,
     "2026-12-10": 7,
     "2026-12-11": 4,
     "2026-12-14": 5,
@@ -177,15 +178,14 @@
     "2026-12-17": 1,
     "2026-12-18": 2,
     "2026-12-21": 4,
-    "2026-12-22": 1,
     "2026-12-24": 3,
-    "2026-12-29": 2,
+    "2026-12-29": 3,
     "2027-01-04": 1,
     "2027-01-20": 1
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-08T16:31:23+09:00",
+    "updatedAt": "2026-12-08T19:28:11+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128185",
