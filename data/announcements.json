@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T21:47:56+00:00",
+  "updatedAt": "2026-12-09T06:20:28+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -168,24 +168,37 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-09": 6,
+    "2026-12-09": 7,
     "2026-12-10": 7,
     "2026-12-11": 4,
     "2026-12-14": 5,
-    "2026-12-15": 14,
+    "2026-12-15": 19,
     "2026-12-16": 1,
     "2026-12-17": 1,
     "2026-12-18": 2,
     "2026-12-21": 4,
     "2026-12-24": 3,
+    "2026-12-25": 1,
     "2026-12-29": 4,
     "2027-01-04": 1,
     "2027-01-20": 1
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-09T06:47:58+09:00",
+    "updatedAt": "2026-12-09T15:20:30+09:00",
     "items": [
+      {
+        "id": "bizinfo-PBLN_000000000128311",
+        "title": "[인천] 2027년 인천시ㆍ한국생산기술연구원 반도체 R&D 협력지원사업 모집 공고",
+        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128311",
+        "postedDate": "2026-12-09",
+        "agency": "인천광역시",
+        "operator": "한국생산기술연구원",
+        "category": "기술",
+        "eligibility": "중소기업",
+        "applicationPeriod": "2026-12-08 ~ 2026-12-24",
+        "summary": "인천광역시와 한국생산기술연구원에서는 관내 반도체 분야 중소ㆍ중견기업을 대상으로 맞춤형 연구개발(R&D) 및 기술사업화 지원을 통해 반도체 후공정 소부장 산업의 경쟁력을 강화하고, 글로벌 공급망 진출 및 혁신ㆍ성장 생태계 조성을 도모하고자 「2027년 인천시ㆍ한국생산기술연구원 반도체 R&D 협력지원사업」을 추진하오니 관심 있는 기업의 많은 참여 바랍니다. ☞ 아래 조건을 모두 충족하는 기업 - 반도체 소재ㆍ부품 뿌리기업, 반도체 후공정(패키징) 기업, 반도체 장비 기업 중 하나에 해당하는 기업 -「중소기업기본법」 제2조에 따른 중소기업 또는 「중견기업법」 제2조제1호에 따른 중견기업 - 본사(연구소) 또는 공장이 인천광역시 내 소재한 기업 ☞ 참여기업 수요 기반 후공정 핵심기술 공동개발 및 개발 기술의 기업 현장 적용ㆍ확산 지원 - 반도체 후공정 특화 뿌리기술 R&D, 패키징 협력기업 연계형 소부장기업 발굴 및 검증 R&D 지원 ※ 자세한 지원내용 공고문 참조"
+      },
       {
         "id": "bizinfo-PBLN_000000000128185",
         "title": "2026년 4차 반도체 첨단패키징 실증센터 구축사업 수혜기업 모집 공고",
@@ -254,23 +267,6 @@
         "eligibilityEn": "At least two independent organisations from two or more countries must apply together, including one from Japan. A company must lead the Korean team. Korean companies must meet KIAT’s national rules, including the operating history and company research institute requirements.",
         "summary": "일본 기관과 공동으로 수행하는 연구개발 과제를 지원합니다. 반도체, 전자, 로봇 등이 지원 분야에 포함됩니다.",
         "summaryEn": "Supports joint R&D with Japanese partners. Topics include semiconductors, electronics and robotics."
-      },
-      {
-        "id": "eurostars-12",
-        "title": "유로스타 12차 중소기업 국제공동 연구개발 공모",
-        "url": "https://www.eurekanetwork.org/programmes-and-calls/eurostars/eurostars-call-12-for-projects-deadline-march-2027/",
-        "region": "international",
-        "titleEn": "Eurostars Call 12 for SME-led international R&D",
-        "source": "유레카 유로스타",
-        "sourceEn": "Eureka Eurostars",
-        "scope": "korean-participation",
-        "opensAt": "2026-12-17T00:00:00+01:00",
-        "deadlineAt": "2027-03-04T14:00:00+01:00",
-        "deadlineZone": "CET",
-        "eligibility": "혁신 중소기업이 주관하고, 서로 다른 유로스타 참여국의 독립 기관 2곳 이상이 참여해야 합니다. EU 회원국 또는 호라이즌 유럽 준회원국 기관이 최소 1곳 포함되어야 합니다. 한국 기업의 지원 자격은 KIAT 기준을 확인하세요.",
-        "eligibilityEn": "An innovative SME must lead. At least two independent organisations from two Eurostars countries must participate, including at least one organisation from an EU member state or Horizon Europe associated country. Check national funding eligibility with KIAT.",
-        "summary": "사업화를 목표로 제품·공정·서비스를 개발하는 국제공동 공모입니다. 반도체 장비와 제조 자동화 기술 개발도 제안할 수 있습니다.",
-        "summaryEn": "Supports international R&D to commercialise products, processes and services. Semiconductor equipment and manufacturing automation projects can be proposed."
       }
     ]
   }
