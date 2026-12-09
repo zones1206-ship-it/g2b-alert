@@ -1,41 +1,9 @@
 {
-  "updatedAt": "2026-12-09T06:20:28+00:00",
+  "updatedAt": "2026-12-09T17:33:56+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
-    {
-      "id": "jetro405739",
-      "title": "ALD 성막 장비용 가스 캐비닛 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-09",
-      "postedDate": "2026-10-21",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 도쿄",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026102100510001",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "원자층증착(ALD)",
-      "firstSeenAt": "2026-10-22T01:20:33+00:00",
-      "englishTitle": "Gas Cabinet Specifications for ALD Systems 1 Set",
-      "participation": {
-        "items": [
-          {
-            "name": "ALD 성막 장비용 가스 캐비닛",
-            "englishName": "Gas Cabinet Specifications for ALD Systems"
-          }
-        ]
-      }
-    },
     {
       "id": "jetro406480",
       "title": "반도체 소자 동특성 평가 장비 1식",
@@ -95,6 +63,38 @@
           {
             "name": "반자동 본더 장비",
             "englishName": "Automatic fine bonder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jetro407637",
+      "title": "반도체 파라미터 분석기 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-14",
+      "postedDate": "2026-11-11",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "국립대학법인 - 아이치",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026111100380001",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "계측",
+      "firstSeenAt": "2026-11-19T07:46:28+00:00",
+      "englishTitle": "Semiconductor Parameter Analyzer 1 Set",
+      "participation": {
+        "items": [
+          {
+            "name": "반도체 파라미터 분석기",
+            "englishName": "Semiconductor Parameter Analyzer"
           }
         ]
       }
@@ -168,16 +168,15 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-09": 7,
     "2026-12-10": 7,
     "2026-12-11": 4,
     "2026-12-14": 5,
-    "2026-12-15": 19,
+    "2026-12-15": 28,
     "2026-12-16": 1,
     "2026-12-17": 1,
     "2026-12-18": 2,
     "2026-12-21": 4,
-    "2026-12-24": 3,
+    "2026-12-24": 4,
     "2026-12-25": 1,
     "2026-12-29": 4,
     "2027-01-04": 1,
@@ -185,7 +184,7 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-09T15:20:30+09:00",
+    "updatedAt": "2026-12-10T02:33:58+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128311",
