@@ -1,7 +1,12 @@
 {
-  "updatedAt": "2026-12-10T00:39:03+00:00",
-  "collectionDelayed": false,
-  "delayedSources": [],
+  "updatedAt": "2026-12-10T10:10:45+00:00",
+  "collectionDelayed": true,
+  "delayedSources": [
+    {
+      "source": "DGIST",
+      "count": 1
+    }
+  ],
   "jetroCollectionPaused": true,
   "items": [
     {
@@ -168,11 +173,11 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-10": 7,
-    "2026-12-11": 4,
+    "2026-12-10": 8,
+    "2026-12-11": 5,
     "2026-12-14": 5,
-    "2026-12-15": 28,
-    "2026-12-16": 1,
+    "2026-12-15": 27,
+    "2026-12-16": 16,
     "2026-12-17": 1,
     "2026-12-18": 2,
     "2026-12-21": 4,
@@ -184,8 +189,20 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-10T09:39:05+09:00",
+    "updatedAt": "2026-12-10T19:10:47+09:00",
     "items": [
+      {
+        "id": "bizinfo-PBLN_000000000128338",
+        "title": "[경남] 2026년 5차 뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업 지원대상기업 모집 공고",
+        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128338",
+        "postedDate": "2026-12-10",
+        "agency": "경상남도",
+        "operator": "경남테크노파크",
+        "category": "기술",
+        "eligibility": "중소기업",
+        "applicationPeriod": "2026-12-10 ~ 2026-12-28",
+        "summary": "첨단 로봇기술 융합을 통한 뿌리산업 경쟁력 제고를 위해 경남테크노파크에서 수행 중인 “뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업”을 다음과 같이 모집 공고하오니, 많은 참여바랍니다. ☞ 공정연구 지원 및 로봇보급 지원 수요 기업 기준 뿌리 업종 경남 김해시ㆍ사천시 소재 중소기업 - (수요기업) 경남지역소재 중소기업으로 제조로봇기술을 적용하여 생산공정을 자동화하고자 희망하는 뿌리업종 기업 - (공급기업) 경남지역소재 중소기업으로 로봇 및 자동화 전문기업 ※ 반드시 수요기업과 공급기업이 컨소시엄을 구성하여 참여 ※ 자세한 지원대상 공고문 참조 ☞ 뿌리기업 맞춤형 로봇보급 지원 - 뿌리산업분야 제조산업에 생산공정을 개선하기 위하여 로봇기반 자동화 솔루션 설치 지원 ※ 자세한 지원내용 공고문 참조"
+      },
       {
         "id": "bizinfo-PBLN_000000000128311",
         "title": "[인천] 2027년 인천시ㆍ한국생산기술연구원 반도체 R&D 협력지원사업 모집 공고",
@@ -246,26 +263,6 @@
         "eligibilityEn": "A UK-registered SME must apply on its own and carry out the project in the UK. An invitation from an approved investor partner is required.",
         "summary": "차세대 전자소재와 반도체 관련 광대역갭 소재, 첨단 표면·코팅 소재 등의 연구개발과 사업화를 지원합니다.",
         "summaryEn": "Supports R&D and commercialisation of next-generation electronic materials, wide-bandgap semiconductor materials and advanced surface or coating technologies."
-      },
-      {
-        "id": "globalstars-japan-2026",
-        "title": "일본 글로벌스타 국제공동 기술개발 공모",
-        "url": "https://www.kiat.or.kr/front/board/boardContentsView.do?MenuId=b159c9dac684471b87256f1e25404f5e&board_id=90&contents_id=bb3b60e71514452a9351124a309f62af",
-        "region": "international",
-        "titleEn": "Globalstars Call with Japan for joint R&D",
-        "source": "한국산업기술진흥원",
-        "sourceEn": "KIAT",
-        "country": "일본",
-        "scope": "korean-participation",
-        "postedDate": "2026-10-12",
-        "deadlineAt": "2027-01-21T16:00:00+09:00",
-        "deadlineZone": "KST",
-        "deadlineNote": "영문 계획서 2027-01-20 · 국문 계획서 2027-01-21 16:00 KST",
-        "deadlineNoteEn": "English proposal: 2027-01-20 · Korean proposal: 2027-01-21 16:00 KST",
-        "eligibility": "일본 기관을 포함해 2개국 이상의 독립 기관 2곳 이상이 공동 신청합니다. 국내 주관기관은 기업이어야 하며, 국내 기업은 창업 1년 이상과 기업부설연구소 등 공고의 국내 자격 요건을 충족해야 합니다.",
-        "eligibilityEn": "At least two independent organisations from two or more countries must apply together, including one from Japan. A company must lead the Korean team. Korean companies must meet KIAT’s national rules, including the operating history and company research institute requirements.",
-        "summary": "일본 기관과 공동으로 수행하는 연구개발 과제를 지원합니다. 반도체, 전자, 로봇 등이 지원 분야에 포함됩니다.",
-        "summaryEn": "Supports joint R&D with Japanese partners. Topics include semiconductors, electronics and robotics."
       }
     ]
   }
