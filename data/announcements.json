@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T03:10:46+00:00",
+  "updatedAt": "2026-12-11T11:24:47+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -170,10 +170,10 @@
   ],
   "openDeadlines": {
     "2026-12-11": 4,
-    "2026-12-14": 6,
+    "2026-12-14": 7,
     "2026-12-15": 27,
     "2026-12-16": 16,
-    "2026-12-17": 2,
+    "2026-12-17": 6,
     "2026-12-18": 2,
     "2026-12-21": 4,
     "2026-12-24": 4,
@@ -185,8 +185,20 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-11T12:10:48+09:00",
+    "updatedAt": "2026-12-11T20:24:48+09:00",
     "items": [
+      {
+        "id": "bizinfo-PBLN_000000000128358",
+        "title": "2027년 로봇활용 제조혁신 지원사업 공고",
+        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128358",
+        "postedDate": "2026-12-11",
+        "agency": "중소벤처기업부",
+        "operator": "한국로봇산업진흥원",
+        "category": "기술",
+        "eligibility": "중소기업",
+        "applicationPeriod": "2026-12-11 ~ 2027-01-21",
+        "summary": "「2027년도 로봇활용 제조혁신 지원사업」을 다음과 같이 공고하오니, 동 사업 참여를 희망하는 기업은 다음 안내에 따라 신청하시기 바랍니다. ☞ 도입기업-공급기업 컨소시엄 - (도입기업) 국내 제조기업 중「중소기업기본법」에 따른 중소기업 및「중견기업 성장촉진 및 경쟁력 강화에 관한 특별법」에 따른 중견기업 - (공급기업) 로봇자동화시스템 솔루션 보유기업(로봇 SI기업)으로서 스마트공장 사업관리시스템의 ‘공급기업 Pool’에 등록된 기업 ☞ 제조공정의 로봇자동화시스템 도입, 엔지니어링 컨설팅 및 안전 컨설팅 등 패키지 지원 - 과제당 총 사업비의 50%(최대 2.5억원) 지원"
+      },
       {
         "id": "bizinfo-PBLN_000000000128338",
         "title": "[경남] 2026년 5차 뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업 지원대상기업 모집 공고",
@@ -241,24 +253,6 @@
         "eligibilityEn": "South Korea is a participating country. Check Korean funding eligibility and any separate application deadline with KIAT.",
         "summary": "첨단 제조공정과 지능형 생산 시스템 등을 개발하는 국제공동 연구개발 공모입니다.",
         "summaryEn": "An international R&D call covering advanced manufacturing processes, intelligent production systems and related areas."
-      },
-      {
-        "id": "innovate-uk-materials-2616",
-        "title": "영국 첨단소재 혁신 지원 1차 공모",
-        "url": "https://apply-for-innovation-funding.service.gov.uk/competition/2616/overview/d8e92206-e9dc-43d5-8d52-4fbfbd78339c",
-        "region": "international",
-        "titleEn": "UK National Materials Innovation Programme Investor Partnership 1",
-        "source": "Innovate UK",
-        "sourceEn": "Innovate UK",
-        "country": "영국",
-        "scope": "local-only",
-        "postedDate": "2026-11-02",
-        "deadlineAt": "2027-01-19T11:00:00+00:00",
-        "deadlineZone": "GMT",
-        "eligibility": "영국에 등록된 중소기업이 단독으로 신청하고 영국에서 프로젝트를 수행해야 합니다. 지정 투자 파트너의 신청 초대가 필요합니다.",
-        "eligibilityEn": "A UK-registered SME must apply on its own and carry out the project in the UK. An invitation from an approved investor partner is required.",
-        "summary": "차세대 전자소재와 반도체 관련 광대역갭 소재, 첨단 표면·코팅 소재 등의 연구개발과 사업화를 지원합니다.",
-        "summaryEn": "Supports R&D and commercialisation of next-generation electronic materials, wide-bandgap semiconductor materials and advanced surface or coating technologies."
       }
     ]
   }
