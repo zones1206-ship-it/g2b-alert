@@ -849,7 +849,7 @@ h1, h2, h3, h4,
 
   .home-grid { grid-template-columns: minmax(380px, 5fr) 7fr; gap: 20px; align-items: start; }
   .home-main { position: sticky; top: 96px; }
-  .result-groups, .results-head, .new-announce-bar, .notice-search { max-width: 860px; }
+  .result-groups, .results-head, .new-announce-bar { max-width: 860px; }
   .calendar-layout { grid-template-columns: minmax(360px, 440px) 1fr; align-items: start; }
 }
 
@@ -857,7 +857,7 @@ h1, h2, h3, h4,
   .app { max-width: 1364px; margin-inline: auto; }
   .screen, .filter-bar { max-width: 1280px; padding-inline: 20px; }
   .header-top-row { max-width: 1240px; }
-  .result-groups, .results-head, .new-announce-bar, .notice-search { max-width: none; }
+  .result-groups, .results-head, .new-announce-bar { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -974,31 +974,4 @@ h1, h2, h3, h4,
   border: 1px solid #7786a4;
   border-radius: .45rem;
   font: inherit;
-}
-
-/* 공고 목록 검색창 */
-.notice-search { margin: 4px 0 12px; }
-.notice-search input {
-  width: 100%; min-height: 44px; padding: 9px 12px; box-sizing: border-box;
-  border: 1px solid var(--line-strong); border-radius: 8px; background: white; color: var(--ink); font: inherit;
-}
-.notice-card summary { scroll-margin-top: 140px; }
-.stats-period[hidden] { display: none; }
-.guest-lock a { font-weight: 700; color: var(--ink); }
-
-/* 첫 화면 소개: 텔레그램 버튼이 부제 글자를 덮지 않도록 블록으로 내린다. */
-.guest-intro .ghost-btn {
-  display: inline-flex; align-items: center; justify-content: center; width: auto;
-  margin-top: 12px; padding: 8px 14px; min-height: 40px; box-sizing: border-box; text-decoration: none;
-}
-.guest-intro .ghost-btn[hidden] { display: none; }
-
-/* 휴대폰 비회원 첫 화면: 웨이퍼를 줄여 미리보기 공고가 첫 화면에 보이게 한다. */
-@media (max-width: 719px) {
-  .hero-guest { padding: 14px 16px 12px; }
-  .hero-guest .hero-count { font-size: 40px; }
-  .hero-guest .wafer-wrap { max-width: 150px; margin: 4px auto 2px; }
-  .hero-guest .probe { margin-top: 6px; min-height: 0; padding: 8px 12px; }
-  .guest-intro { margin-bottom: 10px; }
-  .guest-intro h2 { font-size: 17px; }
 }

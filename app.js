@@ -161,8 +161,6 @@ function equipmentHeadline(item, locale = state.locale) {
   const first = parts[0];
   if (!first) return "";
   const name = locale === "en" ? (first.englishName || first.originalName || first.name) : first.name;
-  // 영어판에서 영어 장비명이 없으면 한글 장비명 대신 영어 공고 제목을 쓰도록 비워 둔다.
-  if (locale === "en" && !isEnglishText(name)) return "";
   return name ? name + (parts.length > 1 ? (locale === "en" ? ` + ${parts.length - 1} more` : ` 외 ${parts.length - 1}종`) : "") : "";
 }
 
@@ -437,7 +435,6 @@ const state = {
   region: "all", // "all" | "domestic" | "overseas" — 홈 대시보드 지역 필터, 공고 탭에도 함께 적용됨
   fundingRegion: "all",
   fundingSearch: "",
-  noticeSearch: "",
   data: { updatedAt: null, items: [] },
 };
 
@@ -673,24 +670,16 @@ function renderKeywordGrid() {
 
 function renderCategoryChips() {
   const row = document.getElementById("categoryChipRow");
-  const allSelected = KEYWORDS.every((kw) => state.selected.has(kw));
-  row.innerHTML = `<button type="button" class="chip${allSelected ? " chip-active" : ""}" data-category="">${escapeHtml(t("all"))}</button>` +
-    KEYWORDS.map((kw) => {
-      const active = !allSelected && state.selected.has(kw);
-      return `<button type="button" class="chip${active ? " chip-active" : ""}" data-category="${kw}">${escapeHtml(label(kw))}</button>`;
-    }).join("");
+  row.innerHTML = KEYWORDS.map((kw) => {
+    const active = state.selected.has(kw);
+    return `<button type="button" class="chip${active ? " chip-active" : ""}" data-category="${kw}">${escapeHtml(label(kw))}</button>`;
+  }).join("");
 
   row.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const kw = chip.dataset.category;
-      const everything = KEYWORDS.every((value) => state.selected.has(value));
-      // "전체"를 누르거나, 마지막 하나 남은 분야를 다시 누르면 전체로 돌아간다.
-      // 전체 상태에서 분야를 누르면 그 분야만 남긴다.
-      if (!kw) state.selected = new Set(KEYWORDS);
-      else if (everything) state.selected = new Set([kw]);
-      else if (state.selected.has(kw)) state.selected.delete(kw);
+      if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
-      if (state.selected.size === 0) state.selected = new Set(KEYWORDS);
       saveSelection();
       writeViewHash();
       renderCategoryChips();
@@ -989,7 +978,7 @@ function renderCard(item, kw) {
       ${noticeAccess !== "member" ? `<div class="notice-detail">
         ${copyLink}
         <p>${uiText("무료 회원가입 후 품목별 수량, 문서 가격, 투찰 조건과 원문을 확인할 수 있습니다.", "Sign up free for quantities, document prices, bid requirements and the original notice.")}</p>
-        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 원문·참여 정보 보기", "Sign up free for the original notice and bid requirements")}</a>
+        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 참여 정보 보기", "Sign up free for bid requirements")}</a>
       </div>` : `<div class="notice-detail">
         ${copyLink}
         ${renderParticipation(item)}
@@ -1045,7 +1034,6 @@ const UNCLASSIFIED_LABEL = "기타 / 미분류";
 const DIRECT_AWARD_LABEL = "수의계약 예정 공시";
 const EXPIRED_LABEL = "마감 공고";
 const UNKNOWN_DEADLINE_LABEL = "마감일 미확인";
-const OPEN_LABEL = "진행 중 공고 · 마감 가까운 순";
 function primaryCategory(item) {
   const title = [item.title, item.originalTitle].filter(Boolean).join(" ");
   if (/AMOLED|(?:TFT[- ]?)?LCD|OLED|액정|液晶|(?:디스플레이|显示|顯示).{0,40}(?:생산라인|生产线|生產線|공장)|제\s*\d+\.\d+\s*세대|第\s*\d+\.\d+\s*代/i.test(title)) {
@@ -1062,7 +1050,6 @@ function noticeGroupLabel(kw) {
   if (kw === DIRECT_AWARD_LABEL) return uiText(kw, "Single-source award notices");
   if (kw === EXPIRED_LABEL) return uiText(kw, "Closed notices");
   if (kw === UNKNOWN_DEADLINE_LABEL) return uiText(kw, "Deadline unverified");
-  if (kw === OPEN_LABEL) return uiText(kw, "Open notices · closing soonest first");
   return label(kw);
 }
 
@@ -1243,35 +1230,20 @@ function noticeListGroups() {
     if (category !== UNCLASSIFIED_LABEL && !state.selected.has(category)) continue;
     const terminal = terminalNoticeLabel(item);
     const directAward = item.expectedAwardDate && !item.dueDate ? DIRECT_AWARD_LABEL : "";
-    const kw = terminal || directAward || (isValidOpen(item) ? OPEN_LABEL :
+    const kw = terminal || directAward || (isValidOpen(item) ? category :
       (hasClosedStatus(item) || (item.dueDate && Number.isFinite(daysUntil(item.dueDate))) ? EXPIRED_LABEL : UNKNOWN_DEADLINE_LABEL));
     if (!grouped.has(kw)) grouped.set(kw, []);
     grouped.get(kw).push(item);
   }
-  return [OPEN_LABEL, UNKNOWN_DEADLINE_LABEL, DIRECT_AWARD_LABEL, EXPIRED_LABEL, "낙찰·수주결과", "취소·철회"]
+  const categories = [...state.selected, UNCLASSIFIED_LABEL];
+  return [...categories, UNKNOWN_DEADLINE_LABEL, DIRECT_AWARD_LABEL, EXPIRED_LABEL, "낙찰·수주결과", "취소·철회"]
     .filter(kw => grouped.has(kw))
     .map(kw => ({ kw, items: grouped.get(kw).sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)) }));
 }
 
-function matchesNoticeSearch(item) {
-  const query = state.noticeSearch.trim().toLowerCase();
-  if (!query) return true;
-  const names = (item.participation?.items || []).flatMap((part) => [part.name, part.englishName]);
-  return [item.title, item.englishTitle, item.originalTitle, item.org, item.country, item.process, ...names]
-    .some((text) => typeof text === "string" && text.toLowerCase().includes(query));
-}
-
 function renderResults() {
   updateNewAnnounceBar(computeNewCount());
-  const search = document.getElementById("noticeSearch");
-  if (search && search.value !== state.noticeSearch) search.value = state.noticeSearch;
-  if (search) {
-    search.placeholder = uiText("장비명·공고 제목·기관 검색", "Search equipment, title or agency");
-    search.setAttribute("aria-label", uiText("공고 검색", "Search notices"));
-  }
-  const groups = noticeListGroups()
-    .map(({ kw, items }) => ({ kw, items: items.filter(matchesNoticeSearch) }))
-    .filter(({ items }) => items.length > 0);
+  const groups = noticeListGroups();
   const openCount = groups.reduce((count, {items}) => count + items.filter(isValidOpen).length, 0);
   const totalCount = groups.reduce((sum, group) => sum + group.items.length, 0);
   document.getElementById("totalCount").textContent = t("total", totalCount) + " · " +
@@ -1316,14 +1288,9 @@ function escapeHtml(str) {
 function formatUpdatedAt(iso) {
   if (!iso) return state.locale === "en" ? "No collection history" : "수집 기록 없음";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return state.locale === "en" ? "No collection history" : "수집 기록 없음";
-  // 보는 사람 컴퓨터 시간대와 상관없이 한국 시간으로 보여 준다.
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(d).map(({ type, value }) => [type, value]));
-  const stamp = `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
-  return state.locale === "en" ? `Last collected ${stamp} KST` : `마지막 수집 ${stamp} (한국 시간)`;
+  const pad = (n) => String(n).padStart(2, "0");
+  const prefix = state.locale === "en" ? "Last collected" : "마지막 수집";
+  return `${prefix} ${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 // ============================================================
@@ -1491,7 +1458,6 @@ function viewHash(id = currentNoticeId(), openIds = state.openNoticeIds) {
   if (state.dueSoonOnly) filters.set("due", "1");
   if (state.fundingRegion !== "all") filters.set("fundingRegion", state.fundingRegion);
   if (state.fundingSearch) filters.set("fundingSearch", state.fundingSearch);
-  if (state.noticeSearch) filters.set("q", state.noticeSearch);
   if (statsDays !== 7) filters.set("statsDays", statsDays);
   if (state.calendarMonth) filters.set("month", dateKey(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth(), 1));
   if (state.calendarSelectedDate) filters.set("date", state.calendarSelectedDate);
@@ -1534,7 +1500,6 @@ function restoreView() {
   const fundingRegion = filters.get("fundingRegion");
   state.fundingRegion = ["korea", "international"].includes(fundingRegion) ? fundingRegion : "all";
   state.fundingSearch = filters.get("fundingSearch") || "";
-  state.noticeSearch = (filters.get("q") || "").slice(0, 100);
   statsDays = filters.get("statsDays") === "30" ? 30 : 7;
   const month = filters.get("month");
   state.calendarMonth = /^\d{4}-(0[1-9]|1[0-2])-01$/.test(month || "") ? new Date(month + "T00:00:00") : null;
@@ -1824,31 +1789,6 @@ function renderHome() {
 
 }
 
-// 비회원은 공고가 5건만 내려오므로, 일정·통계 숫자는 수집기가 함께 주는
-// 날짜별 열린 공고 수(openDeadlines)를 기준으로 쓴다.
-function guestOpenDeadlines() {
-  if (noticeAccess !== "guest" || !state.data.openDeadlines) return null;
-  return Object.fromEntries(Object.entries(state.data.openDeadlines)
-    .filter(([dueDate, count]) => Number.isFinite(count) && count > 0 && daysUntil(dueDate) >= 0)
-    .sort(([a], [b]) => a.localeCompare(b)));
-}
-
-function guestOpenTotal() {
-  const deadlines = guestOpenDeadlines();
-  return deadlines ? Object.values(deadlines).reduce((sum, count) => sum + count, 0) : 0;
-}
-
-function guestSignupNote(ko, en) {
-  return `<p class="stats-trend-subtitle guest-lock">${uiText(ko, en)} <a href="membership/?mode=signup">${uiText("무료 회원가입", "Sign up free")}</a></p>`;
-}
-
-// 통계 화면 기준: 목록 화면의 "새 공고만/마감 임박만/공정/유형" 선택과 상관없이
-// 지금 열려 있는 공고 전체(지역·관심 조건만 반영).
-function statsBaseItems() {
-  return uniqueItems(state.data.items).filter((item) =>
-    isValidOpen(item) && !terminalNoticeLabel(item) && matchesInterests(item) && matchesRegion(item));
-}
-
 function computeCalendarDueMap() {
   const map = {};
   uniqueItems(state.data.items).forEach((item) => {
@@ -1864,7 +1804,6 @@ function dateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
 
 function renderCalendar() {
   const dueMap = computeCalendarDueMap();
-  const guestCounts = guestOpenDeadlines();
   const cursor = state.calendarMonth || new Date();
   state.calendarMonth = cursor;
   const year = cursor.getFullYear();
@@ -1882,10 +1821,9 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d += 1) {
     const key = dateKey(year, month, d);
     const dayItems = dueMap[key] || [];
-    const dayCount = guestCounts ? guestCounts[key] || 0 : dayItems.length;
     let urgency = "";
-    if (dayCount) {
-      const minD = guestCounts ? daysUntil(key) : Math.min(...dayItems.map((it) => daysUntil(it.dueDate)));
+    if (dayItems.length) {
+      const minD = Math.min(...dayItems.map((it) => daysUntil(it.dueDate)));
       if (minD <= 3) urgency = "cal-urgent";
       else if (minD <= 7) urgency = "cal-soon";
       else urgency = "cal-normal";
@@ -1895,7 +1833,7 @@ function renderCalendar() {
     cells.push(`
       <button type="button" class="cal-cell ${urgency} ${isToday} ${isSelected}" data-date="${key}">
         <span class="cal-day-num">${d}</span>
-        ${dayCount ? `<span class="cal-day-dot">${dayCount}</span>` : ""}
+        ${dayItems.length ? `<span class="cal-day-dot">${dayItems.length}</span>` : ""}
       </button>
     `);
   }
@@ -1916,20 +1854,6 @@ function renderCalendar() {
     return;
   }
   const dayItems = dueMap[state.calendarSelectedDate] || [];
-  if (guestCounts) {
-    const dayTotal = guestCounts[state.calendarSelectedDate] || 0;
-    listEl.innerHTML = `
-    <h3 class="dash-card-title">${uiText(`${state.calendarSelectedDate}에 마감되는 공고 ${dayTotal}건`, `${dayTotal} due on ${state.calendarSelectedDate}`)}</h3>
-    <div class="spotlight-list">
-      ${dayItems.map(renderSpotlightCard).join("")}
-    </div>
-    ${dayTotal > dayItems.length
-      ? guestSignupNote(`미리보기에는 ${dayItems.length}건만 보입니다. 이날 마감 ${dayTotal}건 전체는 가입 후 볼 수 있습니다.`,
-        `The preview shows ${dayItems.length}. Sign up to see all ${dayTotal} due that day.`)
-      : dayTotal ? "" : `<p class="empty-state">${uiText("이날 마감되는 공고가 없습니다.", "No notices are due on this date.")}</p>`}`;
-    observeNewNotices(listEl);
-    return;
-  }
   listEl.innerHTML = `
     <h3 class="dash-card-title">${uiText(`${state.calendarSelectedDate}에 마감되는 공고 ${dayItems.length}건`, `${dayItems.length} due on ${state.calendarSelectedDate}`)}</h3>
     <div class="spotlight-list">
@@ -1971,44 +1895,8 @@ function renderStatsTrend() {
     ${days.map(day => `<tr><th scope="row">${escapeHtml(day.label)}</th><td>${day.count}</td></tr>`).join("")}`;
 }
 
-function renderGuestStats(deadlines) {
-  const total = Object.values(deadlines).reduce((sum, count) => sum + count, 0);
-  const soon = Object.entries(deadlines).filter(([dueDate]) => daysUntil(dueDate) <= 7)
-    .reduce((sum, [, count]) => sum + count, 0);
-  document.getElementById("statsTrendSummary").textContent = uiText(
-    `지금 진행 중 공고 ${total}건 · 7일 안에 마감 ${soon}건 (날짜별 마감 수)`,
-    `${total} open notices · ${soon} close within 7 days (by deadline)`
-  );
-  const buckets = Object.entries(deadlines).slice(0, 10).map(([dueDate, count]) => ({
-    count, label: `${Number(dueDate.slice(5, 7))}/${Number(dueDate.slice(8, 10))}`,
-  }));
-  document.getElementById("statsTrendChart").innerHTML = buckets.length
-    ? renderBarChart(buckets, { width: 560, height: 170 })
-    : `<p class="stats-trend-subtitle">${uiText("진행 중인 공고가 없습니다.", "No open notices.")}</p>`;
-  document.getElementById("statsTrendRows").innerHTML = Object.entries(deadlines)
-    .map(([dueDate, count]) => `<tr><th scope="row">${escapeHtml(dueDate)}</th><td>${count}</td></tr>`).join("");
-  const note = guestSignupNote("분야·국내/해외·공고 종류별 숫자는 가입 후 전체 공고 기준으로 보여 드립니다.",
-    "Category, region and notice-type counts use the full list after you sign up.");
-  ["statsCategoryBars", "statsRegionBar", "statsNoticeType"].forEach((id) => {
-    document.getElementById(id).innerHTML = note;
-  });
-}
-
 function renderStats() {
-  const guestDeadlines = guestOpenDeadlines();
-  document.getElementById("statsPeriod").hidden = Boolean(guestDeadlines);
-  const trendTitle = document.querySelector(".stats-trend-card .dash-card-title");
-  if (trendTitle) {
-    const [ko, en] = guestDeadlines ? ["마감 일정", "Upcoming deadlines"] : ["새 공고 추이", "New notices over time"];
-    trendTitle.dataset.ko = ko;
-    trendTitle.dataset.en = en;
-    trendTitle.textContent = uiText(ko, en);
-  }
-  if (guestDeadlines) {
-    renderGuestStats(guestDeadlines);
-    return;
-  }
-  const all = statsBaseItems();
+  const all = getValidItems();
   renderStatsTrend();
 
   const byCategory = Object.fromEntries([...KEYWORDS, UNCLASSIFIED_LABEL].map(kw => [
@@ -2275,10 +2163,7 @@ function renderNoticeAccess() {
     ? uiText("최근 공고를 먼저 보여드립니다. 전체 목록을 다시 불러올 수 있습니다.", "Here are the recent notices. You can try loading the full list again.")
     : needsMembership
       ? uiText("이메일 인증과 가입 절차를 완료하면 전체 공고를 볼 수 있습니다.", "Finish email verification and registration to view all notices.")
-        : guestOpenTotal() > 0
-          ? uiText(`진행 중인 입찰 ${guestOpenTotal()}건 중 5건과 지원과제 5건을 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.`,
-            `Preview 5 of ${guestOpenTotal()} open tenders and 5 funding announcements. Sign up free for original tender links, bid requirements and the full list.`)
-          : uiText("진행 중인 입찰과 지원과제를 각각 5건까지 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.", "Preview up to five open tenders and five funding announcements. Sign up free for original tender links, bid requirements and the full list.");
+        : uiText("진행 중인 입찰과 최근 지원과제를 각각 5건까지 미리 볼 수 있습니다. 로그인하면 전체 목록이 열립니다.", "Preview up to five open tenders and five recent funding announcements. Log in for the full lists.");
   document.getElementById("noticeAccessSignup").hidden = retry || loading || needsMembership;
   document.getElementById("noticeAccessLogin").hidden = retry || loading;
   document.getElementById("noticeAccessRetry").hidden = !retry;
@@ -2383,11 +2268,6 @@ function init() {
       document.documentElement.style.setProperty("--bottom-nav-height", `${entry.target.getBoundingClientRect().height}px`);
     }).observe(document.querySelector(".bottom-nav"), { box: "border-box" });
   }
-  document.getElementById("noticeSearch")?.addEventListener("input", event => {
-    state.noticeSearch = event.target.value;
-    writeViewHash();
-    renderResults();
-  });
   document.getElementById("fundingSearch").addEventListener("input", event => {
     state.fundingSearch = event.target.value;
     writeViewHash();

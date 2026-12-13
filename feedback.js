@@ -35,14 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
     message.focus();
   });
   close.addEventListener('click', () => dialog.close());
-  // 가입 화면의 "문의" 링크(?feedback=1)로 들어오면 의견 창을 바로 연다.
-  const params = new URLSearchParams(location.search);
-  if (params.get('feedback') === '1') {
-    params.delete('feedback');
-    const query = params.toString();
-    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
-    setTimeout(() => document.querySelector('[data-feedback-open]')?.click(), 0);
-  }
   dialog.addEventListener('cancel', event => { if (submitting) event.preventDefault(); });
   dialog.addEventListener('close', () => { save(); opener?.focus(); });
   message.addEventListener('input', () => message.setCustomValidity(''));
