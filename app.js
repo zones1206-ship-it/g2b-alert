@@ -435,6 +435,7 @@ const state = {
   region: "all", // "all" | "domestic" | "overseas" — 홈 대시보드 지역 필터, 공고 탭에도 함께 적용됨
   fundingRegion: "all",
   fundingSearch: "",
+  noticeSearch: "",
   data: { updatedAt: null, items: [] },
 };
 
@@ -670,16 +671,24 @@ function renderKeywordGrid() {
 
 function renderCategoryChips() {
   const row = document.getElementById("categoryChipRow");
-  row.innerHTML = KEYWORDS.map((kw) => {
-    const active = state.selected.has(kw);
-    return `<button type="button" class="chip${active ? " chip-active" : ""}" data-category="${kw}">${escapeHtml(label(kw))}</button>`;
-  }).join("");
+  const allSelected = KEYWORDS.every((kw) => state.selected.has(kw));
+  row.innerHTML = `<button type="button" class="chip${allSelected ? " chip-active" : ""}" data-category="">${escapeHtml(t("all"))}</button>` +
+    KEYWORDS.map((kw) => {
+      const active = !allSelected && state.selected.has(kw);
+      return `<button type="button" class="chip${active ? " chip-active" : ""}" data-category="${kw}">${escapeHtml(label(kw))}</button>`;
+    }).join("");
 
   row.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const kw = chip.dataset.category;
-      if (state.selected.has(kw)) state.selected.delete(kw);
+      const everything = KEYWORDS.every((value) => state.selected.has(value));
+      // "전체"를 누르거나, 마지막 하나 남은 분야를 다시 누르면 전체로 돌아간다.
+      // 전체 상태에서 분야를 누르면 그 분야만 남긴다.
+      if (!kw) state.selected = new Set(KEYWORDS);
+      else if (everything) state.selected = new Set([kw]);
+      else if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
+      if (state.selected.size === 0) state.selected = new Set(KEYWORDS);
       saveSelection();
       writeViewHash();
       renderCategoryChips();
@@ -1034,6 +1043,7 @@ const UNCLASSIFIED_LABEL = "기타 / 미분류";
 const DIRECT_AWARD_LABEL = "수의계약 예정 공시";
 const EXPIRED_LABEL = "마감 공고";
 const UNKNOWN_DEADLINE_LABEL = "마감일 미확인";
+const OPEN_LABEL = "진행 중 공고 · 마감 가까운 순";
 function primaryCategory(item) {
   const title = [item.title, item.originalTitle].filter(Boolean).join(" ");
   if (/AMOLED|(?:TFT[- ]?)?LCD|OLED|액정|液晶|(?:디스플레이|显示|顯示).{0,40}(?:생산라인|生产线|生產線|공장)|제\s*\d+\.\d+\s*세대|第\s*\d+\.\d+\s*代/i.test(title)) {
@@ -1050,6 +1060,7 @@ function noticeGroupLabel(kw) {
   if (kw === DIRECT_AWARD_LABEL) return uiText(kw, "Single-source award notices");
   if (kw === EXPIRED_LABEL) return uiText(kw, "Closed notices");
   if (kw === UNKNOWN_DEADLINE_LABEL) return uiText(kw, "Deadline unverified");
+  if (kw === OPEN_LABEL) return uiText(kw, "Open notices · closing soonest first");
   return label(kw);
 }
 
@@ -1230,20 +1241,35 @@ function noticeListGroups() {
     if (category !== UNCLASSIFIED_LABEL && !state.selected.has(category)) continue;
     const terminal = terminalNoticeLabel(item);
     const directAward = item.expectedAwardDate && !item.dueDate ? DIRECT_AWARD_LABEL : "";
-    const kw = terminal || directAward || (isValidOpen(item) ? category :
+    const kw = terminal || directAward || (isValidOpen(item) ? OPEN_LABEL :
       (hasClosedStatus(item) || (item.dueDate && Number.isFinite(daysUntil(item.dueDate))) ? EXPIRED_LABEL : UNKNOWN_DEADLINE_LABEL));
     if (!grouped.has(kw)) grouped.set(kw, []);
     grouped.get(kw).push(item);
   }
-  const categories = [...state.selected, UNCLASSIFIED_LABEL];
-  return [...categories, UNKNOWN_DEADLINE_LABEL, DIRECT_AWARD_LABEL, EXPIRED_LABEL, "낙찰·수주결과", "취소·철회"]
+  return [OPEN_LABEL, UNKNOWN_DEADLINE_LABEL, DIRECT_AWARD_LABEL, EXPIRED_LABEL, "낙찰·수주결과", "취소·철회"]
     .filter(kw => grouped.has(kw))
     .map(kw => ({ kw, items: grouped.get(kw).sort((a, b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)) }));
 }
 
+function matchesNoticeSearch(item) {
+  const query = state.noticeSearch.trim().toLowerCase();
+  if (!query) return true;
+  const names = (item.participation?.items || []).flatMap((part) => [part.name, part.englishName]);
+  return [item.title, item.englishTitle, item.originalTitle, item.org, item.country, item.process, ...names]
+    .some((text) => typeof text === "string" && text.toLowerCase().includes(query));
+}
+
 function renderResults() {
   updateNewAnnounceBar(computeNewCount());
-  const groups = noticeListGroups();
+  const search = document.getElementById("noticeSearch");
+  if (search && search.value !== state.noticeSearch) search.value = state.noticeSearch;
+  if (search) {
+    search.placeholder = uiText("장비명·공고 제목·기관 검색", "Search equipment, title or agency");
+    search.setAttribute("aria-label", uiText("공고 검색", "Search notices"));
+  }
+  const groups = noticeListGroups()
+    .map(({ kw, items }) => ({ kw, items: items.filter(matchesNoticeSearch) }))
+    .filter(({ items }) => items.length > 0);
   const openCount = groups.reduce((count, {items}) => count + items.filter(isValidOpen).length, 0);
   const totalCount = groups.reduce((sum, group) => sum + group.items.length, 0);
   document.getElementById("totalCount").textContent = t("total", totalCount) + " · " +
@@ -1458,6 +1484,7 @@ function viewHash(id = currentNoticeId(), openIds = state.openNoticeIds) {
   if (state.dueSoonOnly) filters.set("due", "1");
   if (state.fundingRegion !== "all") filters.set("fundingRegion", state.fundingRegion);
   if (state.fundingSearch) filters.set("fundingSearch", state.fundingSearch);
+  if (state.noticeSearch) filters.set("q", state.noticeSearch);
   if (statsDays !== 7) filters.set("statsDays", statsDays);
   if (state.calendarMonth) filters.set("month", dateKey(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth(), 1));
   if (state.calendarSelectedDate) filters.set("date", state.calendarSelectedDate);
@@ -1500,6 +1527,7 @@ function restoreView() {
   const fundingRegion = filters.get("fundingRegion");
   state.fundingRegion = ["korea", "international"].includes(fundingRegion) ? fundingRegion : "all";
   state.fundingSearch = filters.get("fundingSearch") || "";
+  state.noticeSearch = (filters.get("q") || "").slice(0, 100);
   statsDays = filters.get("statsDays") === "30" ? 30 : 7;
   const month = filters.get("month");
   state.calendarMonth = /^\d{4}-(0[1-9]|1[0-2])-01$/.test(month || "") ? new Date(month + "T00:00:00") : null;
@@ -2268,6 +2296,11 @@ function init() {
       document.documentElement.style.setProperty("--bottom-nav-height", `${entry.target.getBoundingClientRect().height}px`);
     }).observe(document.querySelector(".bottom-nav"), { box: "border-box" });
   }
+  document.getElementById("noticeSearch")?.addEventListener("input", event => {
+    state.noticeSearch = event.target.value;
+    writeViewHash();
+    renderResults();
+  });
   document.getElementById("fundingSearch").addEventListener("input", event => {
     state.fundingSearch = event.target.value;
     writeViewHash();

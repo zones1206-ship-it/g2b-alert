@@ -975,3 +975,11 @@ h1, h2, h3, h4,
   border-radius: .45rem;
   font: inherit;
 }
+
+/* 공고 목록 검색창 */
+.notice-search { margin: 4px 0 12px; }
+.notice-search input {
+  width: 100%; min-height: 44px; padding: 9px 12px; box-sizing: border-box;
+  border: 1px solid var(--line-strong); border-radius: 8px; background: white; color: var(--ink); font: inherit;
+}
+.notice-card summary { scroll-margin-top: 140px; }
