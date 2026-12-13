@@ -983,3 +983,5 @@ h1, h2, h3, h4,
   border: 1px solid var(--line-strong); border-radius: 8px; background: white; color: var(--ink); font: inherit;
 }
 .notice-card summary { scroll-margin-top: 140px; }
+.stats-period[hidden] { display: none; }
+.guest-lock a { font-weight: 700; color: var(--ink); }

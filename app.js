@@ -987,7 +987,7 @@ function renderCard(item, kw) {
       ${noticeAccess !== "member" ? `<div class="notice-detail">
         ${copyLink}
         <p>${uiText("무료 회원가입 후 품목별 수량, 문서 가격, 투찰 조건과 원문을 확인할 수 있습니다.", "Sign up free for quantities, document prices, bid requirements and the original notice.")}</p>
-        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 참여 정보 보기", "Sign up free for bid requirements")}</a>
+        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 원문·참여 정보 보기", "Sign up free for the original notice and bid requirements")}</a>
       </div>` : `<div class="notice-detail">
         ${copyLink}
         ${renderParticipation(item)}
@@ -1817,6 +1817,31 @@ function renderHome() {
 
 }
 
+// 비회원은 공고가 5건만 내려오므로, 일정·통계 숫자는 수집기가 함께 주는
+// 날짜별 열린 공고 수(openDeadlines)를 기준으로 쓴다.
+function guestOpenDeadlines() {
+  if (noticeAccess !== "guest" || !state.data.openDeadlines) return null;
+  return Object.fromEntries(Object.entries(state.data.openDeadlines)
+    .filter(([dueDate, count]) => Number.isFinite(count) && count > 0 && daysUntil(dueDate) >= 0)
+    .sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function guestOpenTotal() {
+  const deadlines = guestOpenDeadlines();
+  return deadlines ? Object.values(deadlines).reduce((sum, count) => sum + count, 0) : 0;
+}
+
+function guestSignupNote(ko, en) {
+  return `<p class="stats-trend-subtitle guest-lock">${uiText(ko, en)} <a href="membership/?mode=signup">${uiText("무료 회원가입", "Sign up free")}</a></p>`;
+}
+
+// 통계 화면 기준: 목록 화면의 "새 공고만/마감 임박만/공정/유형" 선택과 상관없이
+// 지금 열려 있는 공고 전체(지역·관심 조건만 반영).
+function statsBaseItems() {
+  return uniqueItems(state.data.items).filter((item) =>
+    isValidOpen(item) && !terminalNoticeLabel(item) && matchesInterests(item) && matchesRegion(item));
+}
+
 function computeCalendarDueMap() {
   const map = {};
   uniqueItems(state.data.items).forEach((item) => {
@@ -1832,6 +1857,7 @@ function dateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
 
 function renderCalendar() {
   const dueMap = computeCalendarDueMap();
+  const guestCounts = guestOpenDeadlines();
   const cursor = state.calendarMonth || new Date();
   state.calendarMonth = cursor;
   const year = cursor.getFullYear();
@@ -1849,9 +1875,10 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d += 1) {
     const key = dateKey(year, month, d);
     const dayItems = dueMap[key] || [];
+    const dayCount = guestCounts ? guestCounts[key] || 0 : dayItems.length;
     let urgency = "";
-    if (dayItems.length) {
-      const minD = Math.min(...dayItems.map((it) => daysUntil(it.dueDate)));
+    if (dayCount) {
+      const minD = guestCounts ? daysUntil(key) : Math.min(...dayItems.map((it) => daysUntil(it.dueDate)));
       if (minD <= 3) urgency = "cal-urgent";
       else if (minD <= 7) urgency = "cal-soon";
       else urgency = "cal-normal";
@@ -1861,7 +1888,7 @@ function renderCalendar() {
     cells.push(`
       <button type="button" class="cal-cell ${urgency} ${isToday} ${isSelected}" data-date="${key}">
         <span class="cal-day-num">${d}</span>
-        ${dayItems.length ? `<span class="cal-day-dot">${dayItems.length}</span>` : ""}
+        ${dayCount ? `<span class="cal-day-dot">${dayCount}</span>` : ""}
       </button>
     `);
   }
@@ -1882,6 +1909,20 @@ function renderCalendar() {
     return;
   }
   const dayItems = dueMap[state.calendarSelectedDate] || [];
+  if (guestCounts) {
+    const dayTotal = guestCounts[state.calendarSelectedDate] || 0;
+    listEl.innerHTML = `
+    <h3 class="dash-card-title">${uiText(`${state.calendarSelectedDate}에 마감되는 공고 ${dayTotal}건`, `${dayTotal} due on ${state.calendarSelectedDate}`)}</h3>
+    <div class="spotlight-list">
+      ${dayItems.map(renderSpotlightCard).join("")}
+    </div>
+    ${dayTotal > dayItems.length
+      ? guestSignupNote(`미리보기에는 ${dayItems.length}건만 보입니다. 이날 마감 ${dayTotal}건 전체는 가입 후 볼 수 있습니다.`,
+        `The preview shows ${dayItems.length}. Sign up to see all ${dayTotal} due that day.`)
+      : dayTotal ? "" : `<p class="empty-state">${uiText("이날 마감되는 공고가 없습니다.", "No notices are due on this date.")}</p>`}`;
+    observeNewNotices(listEl);
+    return;
+  }
   listEl.innerHTML = `
     <h3 class="dash-card-title">${uiText(`${state.calendarSelectedDate}에 마감되는 공고 ${dayItems.length}건`, `${dayItems.length} due on ${state.calendarSelectedDate}`)}</h3>
     <div class="spotlight-list">
@@ -1923,8 +1964,44 @@ function renderStatsTrend() {
     ${days.map(day => `<tr><th scope="row">${escapeHtml(day.label)}</th><td>${day.count}</td></tr>`).join("")}`;
 }
 
+function renderGuestStats(deadlines) {
+  const total = Object.values(deadlines).reduce((sum, count) => sum + count, 0);
+  const soon = Object.entries(deadlines).filter(([dueDate]) => daysUntil(dueDate) <= 7)
+    .reduce((sum, [, count]) => sum + count, 0);
+  document.getElementById("statsTrendSummary").textContent = uiText(
+    `지금 진행 중 공고 ${total}건 · 7일 안에 마감 ${soon}건 (날짜별 마감 수)`,
+    `${total} open notices · ${soon} close within 7 days (by deadline)`
+  );
+  const buckets = Object.entries(deadlines).slice(0, 10).map(([dueDate, count]) => ({
+    count, label: `${Number(dueDate.slice(5, 7))}/${Number(dueDate.slice(8, 10))}`,
+  }));
+  document.getElementById("statsTrendChart").innerHTML = buckets.length
+    ? renderBarChart(buckets, { width: 340, height: 110 })
+    : `<p class="stats-trend-subtitle">${uiText("진행 중인 공고가 없습니다.", "No open notices.")}</p>`;
+  document.getElementById("statsTrendRows").innerHTML = Object.entries(deadlines)
+    .map(([dueDate, count]) => `<tr><th scope="row">${escapeHtml(dueDate)}</th><td>${count}</td></tr>`).join("");
+  const note = guestSignupNote("분야·국내/해외·공고 종류별 숫자는 가입 후 전체 공고 기준으로 보여 드립니다.",
+    "Category, region and notice-type counts use the full list after you sign up.");
+  ["statsCategoryBars", "statsRegionBar", "statsNoticeType"].forEach((id) => {
+    document.getElementById(id).innerHTML = note;
+  });
+}
+
 function renderStats() {
-  const all = getValidItems();
+  const guestDeadlines = guestOpenDeadlines();
+  document.getElementById("statsPeriod").hidden = Boolean(guestDeadlines);
+  const trendTitle = document.querySelector(".stats-trend-card .dash-card-title");
+  if (trendTitle) {
+    const [ko, en] = guestDeadlines ? ["마감 일정", "Upcoming deadlines"] : ["새 공고 추이", "New notices over time"];
+    trendTitle.dataset.ko = ko;
+    trendTitle.dataset.en = en;
+    trendTitle.textContent = uiText(ko, en);
+  }
+  if (guestDeadlines) {
+    renderGuestStats(guestDeadlines);
+    return;
+  }
+  const all = statsBaseItems();
   renderStatsTrend();
 
   const byCategory = Object.fromEntries([...KEYWORDS, UNCLASSIFIED_LABEL].map(kw => [
@@ -2191,7 +2268,10 @@ function renderNoticeAccess() {
     ? uiText("최근 공고를 먼저 보여드립니다. 전체 목록을 다시 불러올 수 있습니다.", "Here are the recent notices. You can try loading the full list again.")
     : needsMembership
       ? uiText("이메일 인증과 가입 절차를 완료하면 전체 공고를 볼 수 있습니다.", "Finish email verification and registration to view all notices.")
-        : uiText("진행 중인 입찰과 최근 지원과제를 각각 5건까지 미리 볼 수 있습니다. 로그인하면 전체 목록이 열립니다.", "Preview up to five open tenders and five recent funding announcements. Log in for the full lists.");
+        : guestOpenTotal() > 0
+          ? uiText(`진행 중인 입찰 ${guestOpenTotal()}건 중 5건과 지원과제 5건을 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.`,
+            `Preview 5 of ${guestOpenTotal()} open tenders and 5 funding announcements. Sign up free for original tender links, bid requirements and the full list.`)
+          : uiText("진행 중인 입찰과 지원과제를 각각 5건까지 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.", "Preview up to five open tenders and five funding announcements. Sign up free for original tender links, bid requirements and the full list.");
   document.getElementById("noticeAccessSignup").hidden = retry || loading || needsMembership;
   document.getElementById("noticeAccessLogin").hidden = retry || loading;
   document.getElementById("noticeAccessRetry").hidden = !retry;
