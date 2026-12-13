@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>장비 입찰 정보</title>
-<meta name="description" content="반도체·디스플레이·TGV 장비 입찰 공고를 매일 아침 모아 보여 주는 입찰 정보 서비스">
+<meta name="description" content="반도체·디스플레이·TGV 장비 입찰 공고를 하루 3번 모아 보여 주는 입찰 정보 서비스">
 <meta name="google-site-verification" content="gd0PZkgSCbBy-KQIxNn8FlfFjqmZoEybvCnqYNZXu-Q" />
 <meta name="theme-color" content="#0E2A3A">
 <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/radar-sans.css">
-<link rel="stylesheet" href="style.css?v=templates">
+<link rel="stylesheet" href="style.css?v=fix5-1213">
 </head>
 <body>
 <div class="app" id="radarApp" aria-busy="true">
@@ -32,7 +32,7 @@
         <img class="brand-icon" src="assets/logo.svg" width="34" height="34" alt="">
         <div class="brand-text">
           <h1 data-ko="장비 입찰 정보" data-en="Equipment tenders">장비 입찰 정보</h1>
-          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated daily">반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 아침 업데이트</p>
+          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated three times a day">반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트</p>
         </div>
       </div>
       <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/?mode=signup" data-signup-cta>회원가입 / 로그인</a></nav>
@@ -67,8 +67,8 @@
   <!-- Screen: 홈 -->
   <main class="screen" id="screen-home">
     <div class="guest-intro" id="homeGuestIntro" hidden>
-      <h2 data-ko="반도체·디스플레이 장비 입찰 공고를 매일 아침 한곳에서" data-en="Semiconductor and display equipment tenders in one place, every morning">반도체·디스플레이 장비 입찰 공고를 매일 아침 한곳에서</h2>
-      <p data-ko="대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순" data-en="Procurement notices from Taiwan, China, Japan and Korea, in Korean and ordered by deadline">대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순</p>
+      <h2 data-ko="반도체·디스플레이 장비 입찰 공고를 한곳에서" data-en="Semiconductor and display equipment tenders in one place">반도체·디스플레이 장비 입찰 공고를 한곳에서</h2>
+      <p data-ko="대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순" data-en="Procurement notices from Taiwan, China, Japan and Korea, ordered by deadline">대만·중국·일본·국내 조달 공고를 한국어로, 마감 임박 순</p>
       <a class="ghost-btn" data-public-telegram hidden data-ko="텔레그램으로 매일 받기" data-en="Get daily updates on Telegram">텔레그램으로 매일 받기</a>
     </div>
     <div class="home-grid">
@@ -127,6 +127,9 @@
     <div class="results-head">
       <h2 class="section-title" data-ko="공고 목록" data-en="Tender notices">공고 목록</h2>
       <span class="total-count" id="totalCount"></span>
+    </div>
+    <div class="notice-search">
+      <input type="search" id="noticeSearch" maxlength="100" autocomplete="off" placeholder="장비명·공고 제목·기관 검색" aria-label="공고 검색">
     </div>
     <button type="button" class="new-announce-bar" id="newAnnounceBar" hidden></button>
     <p class="empty-state" id="emptyState" tabindex="-1" hidden data-ko="조건에 맞는 공고가 없습니다." data-en="No notices match these filters.">조건에 맞는 공고가 없습니다.</p>
@@ -252,7 +255,7 @@
 
     <div class="settings-block">
       <h3 class="section-subtitle" data-ko="텔레그램 알림" data-en="Telegram alerts">텔레그램 알림</h3>
-      <p class="lead" data-ko="매일 아침 수집이 끝나면 새로 잡힌 장비 공고를 텔레그램으로 보냅니다." data-en="New equipment notices are sent to Telegram after the morning collection.">매일 아침 수집이 끝나면 새로 잡힌 장비 공고를 텔레그램으로 보냅니다.</p>
+      <p class="lead" data-ko="하루 한 번, 새로 잡힌 장비 공고를 텔레그램 채널로 보냅니다." data-en="New equipment notices are sent to the Telegram channel once a day.">하루 한 번, 새로 잡힌 장비 공고를 텔레그램 채널로 보냅니다.</p>
       <button type="button" class="primary-btn" id="telegramBtn" data-ko="텔레그램 채널 열기" data-en="Open Telegram channel">텔레그램 채널 열기</button>
       <p class="hint" id="telegramStatus" role="status" hidden data-ko="텔레그램 채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요." data-en="Could not open the Telegram channel. Please try again.">텔레그램 채널을 열 수 없습니다. 잠시 후 다시 시도해 주세요.</p>
       <p class="hint"><span data-ko="알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다" data-en="Alerts include new equipment notices from all categories.">알림은 분야와 관계없이 새 장비 공고를 모두 보냅니다</span></p>
@@ -268,8 +271,7 @@
   <main class="screen" id="screen-templates" aria-labelledby="templatesHeading" hidden>
     <h2 class="section-title" id="templatesHeading" data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</h2>
     <div class="templates-intro">
-      <p data-ko="영어 양식입니다. 해외 판매처(Gumroad)에서 판매합니다." data-en="These English-language templates are sold on Gumroad.">영어 양식입니다. 해외 판매처(Gumroad)에서 판매합니다.</p>
-      <p data-ko="12월 12일까지 코드 LAUNCH25로 25% 할인 (1·2·3·4호·묶음 대상)." data-en="Use code LAUNCH25 for 25% off the assembly checklist, FAT record, scorecard, 8D template and bundle through December 12.">12월 12일까지 코드 LAUNCH25로 25% 할인 (1·2·3·4호·묶음 대상).</p>
+      <p data-ko="영어로 된 양식과 자료입니다. 해외 판매처(Gumroad)에서 판매합니다." data-en="These English-language templates and guides are sold on Gumroad.">영어로 된 양식과 자료입니다. 해외 판매처(Gumroad)에서 판매합니다.</p>
     </div>
     <table class="templates-table" aria-labelledby="templatesHeading">
       <thead>
@@ -282,7 +284,13 @@
       </thead>
       <tbody>
         <tr>
-          <th scope="row" lang="en">Semiconductor Equipment Assembly Quality Checklist v2</th>
+          <th scope="row" lang="en">Installation &amp; Commissioning Checklist</th>
+          <td data-ko="장비 반입부터 인계까지 설치·시운전 점검표" data-en="Checks equipment from move-in to handover.">장비 반입부터 인계까지 설치·시운전 점검표</td>
+          <td class="template-price">$19</td>
+          <td><a href="https://zonescape.gumroad.com/l/dpmud?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Semiconductor Equipment Assembly Quality Checklist</th>
           <td data-ko="반도체 장비 조립 품질 점검표" data-en="Quality checks for semiconductor equipment assembly.">반도체 장비 조립 품질 점검표</td>
           <td class="template-price">$24</td>
           <td><a href="https://zonescape.gumroad.com/l/frghh?src=bidsite">Gumroad</a></td>
@@ -307,9 +315,39 @@
         </tr>
         <tr>
           <th scope="row" lang="en">Quality Documents Bundle (4 templates)</th>
-          <td data-ko="위 품질관리 양식 4종 묶음" data-en="Bundle of the four quality templates above.">위 품질관리 양식 4종 묶음</td>
+          <td data-ko="조립 점검표·FAT·공급업체 평가·8D 4종 묶음" data-en="Bundle of the assembly checklist, FAT record, supplier scorecard and 8D workbook.">조립 점검표·FAT·공급업체 평가·8D 4종 묶음</td>
           <td class="template-price">$39</td>
           <td><a href="https://zonescape.gumroad.com/l/ykvqwq?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Equipment Supplier RFQ Comparison Workbook</th>
+          <td data-ko="공급업체 견적(RFQ) 비교표" data-en="Compares supplier quotations side by side.">공급업체 견적(RFQ) 비교표</td>
+          <td class="template-price">$12</td>
+          <td><a href="https://zonescape.gumroad.com/l/hdeyz?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">A Practical Guide to Equipment Tenders in China</th>
+          <td data-ko="중국 장비 입찰 실무 가이드 (PDF)" data-en="A practical guide to equipment tenders in China (PDF).">중국 장비 입찰 실무 가이드 (PDF)</td>
+          <td class="template-price">$14</td>
+          <td><a href="https://zonescape.gumroad.com/l/vrjog?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Semiconductor &amp; Display Equipment Glossary</th>
+          <td data-ko="반도체·디스플레이 장비 용어집 (영·한·중·일)" data-en="Equipment terms in English, Korean, Chinese and Japanese.">반도체·디스플레이 장비 용어집 (영·한·중·일)</td>
+          <td class="template-price">$12</td>
+          <td><a href="https://zonescape.gumroad.com/l/isdpf?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Weekly Status Report Template</th>
+          <td data-ko="주간 업무 보고·할 일 관리표" data-en="Tracks tasks and prepares weekly reports.">주간 업무 보고·할 일 관리표</td>
+          <td class="template-price">$9.99</td>
+          <td><a href="https://zonescape.gumroad.com/l/rdxjlw?src=bidsite">Gumroad</a></td>
+        </tr>
+        <tr>
+          <th scope="row" lang="en">Nameplate Studio (free beta)</th>
+          <td data-ko="장비 명판 디자인 도구 (무료 체험판)" data-en="Free offline nameplate design tool (beta).">장비 명판 디자인 도구 (무료 체험판)</td>
+          <td class="template-price">$0+</td>
+          <td><a href="https://zonescape.gumroad.com/l/qiiiwk?src=bidsite">Gumroad</a></td>
         </tr>
       </tbody>
     </table>
@@ -322,7 +360,7 @@
   </section>
 
   <footer class="site-legal">
-    <span data-ko="하루 3회 수집(06:40·12:40·18:40경)" data-en="Collected three times daily (around 06:40, 12:40 and 18:40 KST)">하루 3회 수집(06:40·12:40·18:40경)</span>
+    <span data-ko="하루 3회 자동 수집" data-en="Collected automatically three times a day">하루 3회 자동 수집</span>
     <a href="membership/terms.html" data-ko="이용약관" data-en="Terms of use">이용약관</a>
     <a href="membership/privacy.html" data-ko="개인정보처리방침" data-en="Privacy policy">개인정보처리방침</a>
     <a href="https://www.kkj.go.jp/s/" data-ko="일본 조달 정보 제공 · KKJ 검색 API" data-en="Japanese procurement data via the KKJ Search API">일본 조달 정보 제공 · KKJ 검색 API</a>
@@ -387,7 +425,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=templates"></script>
-<script src="feedback.js?v=direct1"></script>
+<script src="app.js?v=fix5-1213"></script>
+<script src="feedback.js?v=fix5-1213"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js?v=public-telegram"></script><script src="membership/header.js?v=wafer2"></script><script src="usage.js?v=traffic-source"></script></body>
 </html>
