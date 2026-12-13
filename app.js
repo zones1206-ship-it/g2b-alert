@@ -161,6 +161,8 @@ function equipmentHeadline(item, locale = state.locale) {
   const first = parts[0];
   if (!first) return "";
   const name = locale === "en" ? (first.englishName || first.originalName || first.name) : first.name;
+  // 영어판에서 영어 장비명이 없으면 한글 장비명 대신 영어 공고 제목을 쓰도록 비워 둔다.
+  if (locale === "en" && !isEnglishText(name)) return "";
   return name ? name + (parts.length > 1 ? (locale === "en" ? ` + ${parts.length - 1} more` : ` 외 ${parts.length - 1}종`) : "") : "";
 }
 
