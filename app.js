@@ -1983,7 +1983,7 @@ function renderGuestStats(deadlines) {
     count, label: `${Number(dueDate.slice(5, 7))}/${Number(dueDate.slice(8, 10))}`,
   }));
   document.getElementById("statsTrendChart").innerHTML = buckets.length
-    ? renderBarChart(buckets, { width: 340, height: 110 })
+    ? renderBarChart(buckets, { width: 560, height: 170 })
     : `<p class="stats-trend-subtitle">${uiText("진행 중인 공고가 없습니다.", "No open notices.")}</p>`;
   document.getElementById("statsTrendRows").innerHTML = Object.entries(deadlines)
     .map(([dueDate, count]) => `<tr><th scope="row">${escapeHtml(dueDate)}</th><td>${count}</td></tr>`).join("");

@@ -849,7 +849,7 @@ h1, h2, h3, h4,
 
   .home-grid { grid-template-columns: minmax(380px, 5fr) 7fr; gap: 20px; align-items: start; }
   .home-main { position: sticky; top: 96px; }
-  .result-groups, .results-head, .new-announce-bar { max-width: 860px; }
+  .result-groups, .results-head, .new-announce-bar, .notice-search { max-width: 860px; }
   .calendar-layout { grid-template-columns: minmax(360px, 440px) 1fr; align-items: start; }
 }
 
@@ -857,7 +857,7 @@ h1, h2, h3, h4,
   .app { max-width: 1364px; margin-inline: auto; }
   .screen, .filter-bar { max-width: 1280px; padding-inline: 20px; }
   .header-top-row { max-width: 1240px; }
-  .result-groups, .results-head, .new-announce-bar { max-width: none; }
+  .result-groups, .results-head, .new-announce-bar, .notice-search { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
