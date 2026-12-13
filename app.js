@@ -1316,9 +1316,14 @@ function escapeHtml(str) {
 function formatUpdatedAt(iso) {
   if (!iso) return state.locale === "en" ? "No collection history" : "수집 기록 없음";
   const d = new Date(iso);
-  const pad = (n) => String(n).padStart(2, "0");
-  const prefix = state.locale === "en" ? "Last collected" : "마지막 수집";
-  return `${prefix} ${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (Number.isNaN(d.getTime())) return state.locale === "en" ? "No collection history" : "수집 기록 없음";
+  // 보는 사람 컴퓨터 시간대와 상관없이 한국 시간으로 보여 준다.
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(d).map(({ type, value }) => [type, value]));
+  const stamp = `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
+  return state.locale === "en" ? `Last collected ${stamp} KST` : `마지막 수집 ${stamp} (한국 시간)`;
 }
 
 // ============================================================
