@@ -1,73 +1,9 @@
 {
-  "updatedAt": "2026-12-14T09:58:11+00:00",
+  "updatedAt": "2026-12-14T20:15:01+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
-    {
-      "id": "jetro407637",
-      "title": "반도체 파라미터 분석기 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-14",
-      "postedDate": "2026-11-11",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 아이치",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026111100380001",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "계측",
-      "firstSeenAt": "2026-11-19T07:46:28+00:00",
-      "englishTitle": "Semiconductor Parameter Analyzer 1 Set",
-      "participation": {
-        "items": [
-          {
-            "name": "반도체 파라미터 분석기",
-            "englishName": "Semiconductor Parameter Analyzer"
-          }
-        ]
-      }
-    },
-    {
-      "id": "jetro407655",
-      "title": "자율 제어형 초고진공 스퍼터링 증착 장비 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-14",
-      "postedDate": "2026-11-11",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 미야기",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026111100580001",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "스퍼터링",
-      "firstSeenAt": "2026-11-19T07:46:28+00:00",
-      "englishTitle": "Autonomous Ultrahigh Vacuum Sputtering Growth System 1 Set",
-      "participation": {
-        "items": [
-          {
-            "name": "자율 제어형 초고진공 스퍼터링 증착 장비",
-            "englishName": "Autonomous Ultrahigh Vacuum Sputtering Growth System"
-          }
-        ]
-      }
-    },
     {
       "id": "tedbf70d0e2-8b92-4084-b262-1ff77b5ddf28-LOT-7033",
       "title": "웨이퍼 프로버 장비",
@@ -93,6 +29,102 @@
           {
             "name": "웨이퍼 프로버 장비",
             "englishName": "Wafer probing equipment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jetro407291",
+      "title": "금선 볼 본더 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-15",
+      "postedDate": "2026-11-04",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026110400220001",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "본딩",
+      "firstSeenAt": "2026-11-19T07:46:28+00:00",
+      "englishTitle": "Gold Ball-Bonder 1 set",
+      "participation": {
+        "items": [
+          {
+            "name": "금선 볼 본더",
+            "englishName": "Gold Ball-Bonder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jetro407292",
+      "title": "초음파 구리 슬리브·굵은 와이어 본더 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-15",
+      "postedDate": "2026-11-04",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026110400220002",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "본딩",
+      "firstSeenAt": "2026-11-19T07:46:28+00:00",
+      "englishTitle": "Ultrasonic Copper Sleeve and Heavy-Wire Bonder 1 set",
+      "participation": {
+        "items": [
+          {
+            "name": "초음파 구리 슬리브·굵은 와이어 본더",
+            "englishName": "Ultrasonic Copper Sleeve and Heavy-Wire Bonder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jetro406305",
+      "title": "반도체 웨이퍼/칩 접합 장비 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2026-12-21",
+      "postedDate": "2026-10-27",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "국립대학법인 - 구마모토",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026102700210001",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "본딩",
+      "firstSeenAt": "2026-10-28T00:58:10+00:00",
+      "englishTitle": "Semiconductor wafer/chip bonding system 1 Set",
+      "participation": {
+        "items": [
+          {
+            "name": "반도체 웨이퍼/칩 접합 장비",
+            "englishName": "Semiconductor wafer/chip bonding system"
           }
         ]
       }
@@ -129,44 +161,9 @@
         ],
         "purchaseEnd": "2026-12-15"
       }
-    },
-    {
-      "id": "ebnew711006091",
-      "title": "옌둥 과학기술 습식 세정 장비 구매 국제 입찰공고 (2)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "베이징",
-      "status": "진행중",
-      "dueDate": "2026-12-29",
-      "postedDate": "2026-12-07",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": "확정",
-      "org": "베이징 옌둥 마이크로전자 과학기술 유한공사",
-      "source": "중국 비롄왕(EBNEW)",
-      "sourceCode": "EBNEW",
-      "noticeType": "정식입찰",
-      "projectNo": "0610-2642IH012306",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "세정",
-      "firstSeenAt": "2026-12-07T14:21:41+00:00",
-      "titlePinyinCount": 0,
-      "englishTitle": "Yandong Technology wet cleaning equipment procurement - International invitation to bid (2)",
-      "englishTitleSource": "machine",
-      "participation": {
-        "items": [
-          {
-            "name": "습식 세정 장비"
-          }
-        ],
-        "purchaseEnd": "2026-12-14"
-      }
     }
   ],
   "openDeadlines": {
-    "2026-12-14": 7,
     "2026-12-15": 27,
     "2026-12-16": 17,
     "2026-12-17": 6,
@@ -182,7 +179,7 @@
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-14T18:58:13+09:00",
+    "updatedAt": "2026-12-15T05:15:03+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
