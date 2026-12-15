@@ -1,100 +1,73 @@
 {
-  "updatedAt": "2026-12-15T07:17:02+00:00",
+  "updatedAt": "2026-12-15T15:56:13+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
     {
-      "id": "tedbf70d0e2-8b92-4084-b262-1ff77b5ddf28-LOT-7033",
-      "title": "웨이퍼 프로버 장비",
-      "country": "오스트리아",
-      "countryCode": "AT",
-      "dueDate": "2026-12-15",
-      "postedDate": "2026-11-16",
+      "id": "mofcomff8080819e42905601a212173fd1089b",
+      "title": "제6세대 플렉시블 액티브 매트릭스 유기발광 디스플레이 소자 （AMOLED） 생산라인 프로젝트 - 국제 입찰공고 (1)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "중국 안후이성",
+      "status": "진행중",
+      "dueDate": "2026-12-16",
+      "postedDate": "2026-11-25",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "org": "빈 공과대학교",
-      "source": "EU 전자입찰공보(TED)",
-      "sourceCode": "TED",
+      "classificationStatus": "확정",
+      "org": "허페이 웨이신눠(Visionox) 과학기술 유한공사",
+      "source": "중국국제초표망(MOFCOM)",
+      "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
-      "projectNo": "792944-2026",
+      "projectNo": "4197-214VISIONOX3/219",
       "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "계측",
-      "firstSeenAt": "2026-11-28T03:46:09+00:00",
-      "englishTitle": "Wafer probing equipment",
+      "industry": "디스플레이",
+      "firstSeenAt": "2026-11-26T04:01:32+00:00",
+      "titlePinyinCount": 0,
+      "englishTitle": "Gen six flexible active-matrix organic light-emitting display (AMOLED) production line project - International invitation to bid (1)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "웨이퍼 프로버 장비",
-            "englishName": "Wafer probing equipment"
+            "name": "스퍼터링 장비"
           }
-        ]
+        ],
+        "purchaseEnd": "2026-12-02"
       }
     },
     {
-      "id": "jetro407291",
-      "title": "금선 볼 본더 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-15",
-      "postedDate": "2026-11-04",
+      "id": "mofcomff8080819e42905601a1f851f676730f",
+      "title": "BOE(징둥팡) 제8.6세대 AMOLED 생산라인 프로젝트 - 국제입찰 정정·변경 공고 (2)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "중국 쓰촨성",
+      "status": "진행중",
+      "dueDate": "2026-12-17",
+      "postedDate": "2026-11-20",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "classificationStatus": null,
-      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
+      "classificationStatus": "확정",
+      "org": "청두 BOE(징둥팡) 디스플레이 기술 유한공사",
+      "source": "중국국제초표망(MOFCOM)",
+      "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
-      "projectNo": "2026110400220001",
+      "projectNo": "4197-244BOECDDT01/400",
       "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "본딩",
-      "firstSeenAt": "2026-11-19T07:46:28+00:00",
-      "englishTitle": "Gold Ball-Bonder 1 set",
+      "industry": "디스플레이",
+      "firstSeenAt": "2026-11-23T02:13:50+00:00",
+      "titlePinyinCount": 0,
+      "englishTitle": "BOE Gen 8.6 AMOLED production line project - International tender clarification or amendment (2)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "금선 볼 본더",
-            "englishName": "Gold Ball-Bonder"
+            "name": "건식 식각기 개조"
           }
-        ]
-      }
-    },
-    {
-      "id": "jetro407292",
-      "title": "초음파 구리 슬리브·굵은 와이어 본더 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-15",
-      "postedDate": "2026-11-04",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026110400220002",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "본딩",
-      "firstSeenAt": "2026-11-19T07:46:28+00:00",
-      "englishTitle": "Ultrasonic Copper Sleeve and Heavy-Wire Bonder 1 set",
-      "participation": {
-        "items": [
-          {
-            "name": "초음파 구리 슬리브·굵은 와이어 본더",
-            "englishName": "Ultrasonic Copper Sleeve and Heavy-Wire Bonder"
-          }
-        ]
+        ],
+        "purchaseEnd": "2026-11-23"
       }
     },
     {
@@ -130,57 +103,84 @@
       }
     },
     {
-      "id": "mofcomff8080819e42905601a254c62d120d97",
-      "title": "광저우 화싱 제8.5세대 박막트랜지스터(TFT) 액정디스플레이(LCD) 소자 （TFT-LCD） 프로젝트 - 국제 입찰공고 (2)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "중국 광둥성",
-      "status": "진행중",
-      "dueDate": "2026-12-29",
-      "postedDate": "2026-12-08",
+      "id": "ted5742cffc-5b85-4e16-b430-0c02416f4518-LOT-0001",
+      "title": "원자층증착(ALD) 장비",
+      "country": "독일",
+      "countryCode": "DE",
+      "dueDate": "2027-01-04",
+      "postedDate": "2026-11-26",
       "keywords": [
-        "디스플레이 장비"
+        "반도체 장비"
       ],
-      "classificationStatus": "확정",
-      "org": "광저우 화싱광전 기술 유한공사",
-      "source": "중국국제초표망(MOFCOM)",
-      "sourceCode": "MOFCOM",
+      "org": "쾰른대학교 제64부 구매팀",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
       "noticeType": "정식입찰",
-      "projectNo": "4197-254CSOTGZT11/20",
+      "projectNo": "821217-2026",
       "equipmentStatus": "장비",
-      "industry": "디스플레이",
-      "firstSeenAt": "2026-12-08T10:28:09+00:00",
-      "titlePinyinCount": 0,
-      "englishTitle": "Guangzhou CSOT Gen 8.5 thin-film transistor liquid crystal display (TFT-LCD) project - International invitation to bid (2)",
-      "englishTitleSource": "machine",
+      "industry": "반도체",
+      "process": "원자층증착(ALD)",
+      "firstSeenAt": "2026-11-28T03:46:09+00:00",
+      "englishTitle": "Atomic layer deposition equipment",
       "participation": {
         "items": [
           {
-            "name": "고해상도 결함 검사기"
+            "name": "원자층증착(ALD) 장비",
+            "englishName": "Atomic layer deposition equipment"
           }
-        ],
-        "purchaseEnd": "2026-12-15"
+        ]
+      }
+    },
+    {
+      "id": "jetro409238",
+      "title": "초전도 및 금속 박막 처리를 위한 클러스터 형 건식 식각 장비 1식",
+      "country": "일본",
+      "countryCode": "JP",
+      "region": null,
+      "status": null,
+      "dueDate": "2027-01-20",
+      "postedDate": "2026-11-26",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "classificationStatus": null,
+      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
+      "source": "JETRO (일본)",
+      "sourceCode": "JETRO",
+      "noticeType": "정식입찰",
+      "projectNo": "2026112600250001",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "건식 식각",
+      "firstSeenAt": "2026-11-26T04:01:32+00:00",
+      "englishTitle": "Cluster-type dry etching system for superconducting and metallic thin films processing 1 set",
+      "participation": {
+        "items": [
+          {
+            "name": "초전도 및 금속 박막 처리를 위한 클러스터 형 건식 식각 장비",
+            "englishName": "Cluster-type dry etching system for superconducting and metallic thin films processing"
+          }
+        ]
       }
     }
   ],
   "openDeadlines": {
-    "2026-12-15": 27,
     "2026-12-16": 19,
     "2026-12-17": 6,
     "2026-12-18": 2,
-    "2026-12-21": 4,
+    "2026-12-21": 5,
     "2026-12-22": 6,
     "2026-12-24": 4,
     "2026-12-25": 1,
     "2026-12-29": 3,
     "2026-12-31": 1,
     "2027-01-04": 1,
-    "2027-01-05": 2,
+    "2027-01-05": 3,
     "2027-01-20": 1
   },
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-15T16:17:04+09:00",
+    "updatedAt": "2026-12-16T00:56:15+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
