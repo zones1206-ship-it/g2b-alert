@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>장비 낙찰 결과</title>
+
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/radar-sans.css">
+<link rel="stylesheet" href="style.css?v=fix5-1213">
+<link rel="stylesheet" href="navigation.css">
+<link rel="stylesheet" href="awards.css">
+</head>
+<body class="award-page">
+<div class="app" id="radarApp" >
+
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="brand">
+        <img class="brand-icon" src="assets/logo.svg" width="34" height="34" alt="">
+        <div class="brand-text">
+          <h1 data-ko="장비 입찰 정보" data-en="Equipment tenders">장비 입찰 정보</h1>
+          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated three times a day">반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트</p>
+        </div>
+      </div>
+      <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/?mode=signup" data-signup-cta>회원가입 / 로그인</a></nav>
+      <button type="button" class="ghost-btn" data-feedback-open data-ko="의견 보내기" data-en="Send feedback">의견 보내기</button>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" class="language-btn" data-locale="ko" aria-pressed="true">한국어</button>
+        <button type="button" class="language-btn" data-locale="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+
+  </header>
+
+  <main id="awards">
+    <div class="heading"><div><h2></h2><div id="subtitle"></div></div><div id="stamp"></div></div>
+    <div class="panel" id="summary"></div>
+    <section class="panel results">
+      <div id="tabs"></div>
+      <div id="tools">
+        <div id="period"></div>
+        <div id="filters"></div>
+        <input id="query" type="search">
+        <button id="conditions" type="button"></button>
+      </div>
+      <dialog id="sheet"><form method="dialog"><button id="done"></button></form></dialog>
+      <div id="listing" aria-live="polite"></div>
+    </section>
+    <div id="notes"></div>
+    <button class="ghost-btn" data-feedback-open data-ko="의견 보내기" data-en="Send feedback">의견 보내기</button>
+  </main>
+  <nav class="bottom-nav" aria-label="화면 이동" data-aria-label-ko="화면 이동" data-aria-label-en="Main navigation">
+    <button type="button" class="bottom-nav-item" data-tab="home">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 17.5 6.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+      <span data-ko="홈" data-en="Home">홈</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tenders">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
+      <span data-ko="공고" data-en="Notices">공고</span>
+    </button>
+    <a class="bottom-nav-item award-link active" aria-current="page" href="awards.html"><span data-ko="낙찰 결과" data-en="Awards">낙찰 결과</span></a>
+    <button type="button" class="bottom-nav-item" data-tab="funding">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-8-4-8 4ZM6 10v7m6-7v7m6-7v7M4 21h16"/></svg>
+      <span data-ko="국가 지원 과제" data-en="Government funding">국가 지원 과제</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="stats">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/><path d="M3 20h18"/></svg>
+      <span data-ko="통계" data-en="Analytics">통계</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="calendar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
+      <span data-ko="일정" data-en="Calendar">일정</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="templates">
+      <span class="wide-name" data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</span>
+      <span class="short-name" data-ko="양식" data-en="Templates">양식</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+      <span data-ko="설정" data-en="Settings">설정</span>
+    </button>
+    <button class="more-toggle" type="button" popovertarget="moreNav" data-ko="더보기" data-en="More">더보기</button>
+    <div popover id="moreNav">
+      <a href="index.html#/calendar" data-ko="일정" data-en="Calendar">일정</a>
+      <a href="index.html#/funding" data-ko="국가 지원 과제" data-en="Government funding">국가 지원 과제</a>
+      <a href="index.html#/stats" data-ko="통계" data-en="Analytics">통계</a>
+      <a href="index.html#/settings" data-ko="설정" data-en="Settings">설정</a>
+    </div>
+  </nav>
+
+</div>
+
+<dialog id="feedbackDialog" aria-labelledby="feedbackTitle">
+  <form id="feedbackForm">
+    <div class="feedback-heading">
+      <h2 id="feedbackTitle" data-ko="의견 보내기" data-en="Send feedback">의견 보내기</h2>
+      <button type="button" id="feedbackClose" class="ghost-btn" data-ko="닫기" data-en="Close">닫기</button>
+    </div>
+    <p data-ko="불편한 점이나 필요한 기능을 알려주세요. 로그인 없이 이용할 수 있습니다." data-en="Tell us about a problem or a feature you need. No sign-in required.">불편한 점이나 필요한 기능을 알려주세요. 로그인 없이 이용할 수 있습니다.</p>
+    <p id="feedbackNotice" hidden></p>
+    <label for="feedbackCategory" data-ko="의견 유형" data-en="Feedback type">의견 유형</label>
+    <select id="feedbackCategory">
+      <option value="issue" data-ko="오류·불편사항" data-en="Problem or inconvenience">오류·불편사항</option>
+      <option value="source" data-ko="필요한 공고·수집처" data-en="Notice or source request">필요한 공고·수집처</option>
+      <option value="feature" data-ko="기능 제안" data-en="Feature suggestion">기능 제안</option>
+      <option value="other" data-ko="기타 의견" data-en="Other feedback">기타 의견</option>
+    </select>
+    <label for="feedbackMessage" data-ko="내용 (필수, 최대 1,000자)" data-en="Message (required, up to 1,000 characters)">내용 (필수, 최대 1,000자)</label>
+    <textarea id="feedbackMessage" rows="6" required maxlength="1000"></textarea>
+    <label for="feedbackReply" data-ko="답변받을 이메일 (선택)" data-en="Reply email (optional)">답변받을 이메일 (선택)</label>
+    <input id="feedbackReply" type="email" maxlength="254" autocomplete="email">
+    <p class="feedback-help" data-ko="보낸 내용과 입력한 답변 이메일은 운영자에게만 전달됩니다." data-en="Your message and any reply email you enter go only to the operator.">보낸 내용과 입력한 답변 이메일은 운영자에게만 전달됩니다.</p>
+    <div class="feedback-actions">
+      <button type="submit" id="feedbackSend" class="primary-btn" data-ko="보내기" data-en="Send">보내기</button>
+    </div>
+    <p id="feedbackStatus" role="status" class="feedback-help"></p>
+  </form>
+</dialog>
+<script src="awards.js"></script>
+<script src="feedback.js?v=fix5-1213"></script>
+<script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js?v=public-telegram"></script><script src="membership/header.js?v=wafer2"></script></body>
+</html>

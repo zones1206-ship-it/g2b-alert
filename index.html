@@ -21,7 +21,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="preload" href="assets/fonts/radar-sans-ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/radar-sans.css">
-<link rel="stylesheet" href="style.css?v=fix5-1213">
+<link rel="stylesheet" href="style.css?v=fix5-1214-v2">
+<link rel="stylesheet" href="navigation.css">
 </head>
 <body>
 <div class="app" id="radarApp" aria-busy="true">
@@ -32,7 +33,7 @@
         <img class="brand-icon" src="assets/logo.svg" width="34" height="34" alt="">
         <div class="brand-text">
           <h1 data-ko="장비 입찰 정보" data-en="Equipment tenders">장비 입찰 정보</h1>
-          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트" data-en="Semiconductor, display and TGV equipment tenders, updated three times a day">반도체 · 디스플레이 · TGV 장비 입찰 공고, 하루 3번 업데이트</p>
+          <p class="brand-sub" data-ko="반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 06:37 · 12:37 · 18:37 수집 예정 (한국 시간)" data-en="Semiconductor, display and TGV equipment tenders, scheduled daily at 06:37, 12:37 and 18:37 KST">반도체 · 디스플레이 · TGV 장비 입찰 공고, 매일 06:37 · 12:37 · 18:37 수집 예정 (한국 시간)</p>
         </div>
       </div>
       <nav id="membershipMenu" aria-label="회원 메뉴"><a class="logout-link" href="membership/?mode=signup" data-signup-cta>회원가입 / 로그인</a></nav>
@@ -221,6 +222,7 @@
           <span id="calMonthLabel" class="calendar-month-label"></span>
           <button type="button" class="icon-btn" id="calNextBtn" aria-label="다음 달" data-aria-label-ko="다음 달" data-aria-label-en="Next month">›</button>
         </div>
+        <p class="calendar-hint" id="calendarTotals"></p>
         <div class="calendar-weekdays">
           <span data-ko="일" data-en="Sun">일</span><span data-ko="월" data-en="Mon">월</span><span data-ko="화" data-en="Tue">화</span><span data-ko="수" data-en="Wed">수</span><span data-ko="목" data-en="Thu">목</span><span data-ko="금" data-en="Fri">금</span><span data-ko="토" data-en="Sat">토</span>
         </div>
@@ -360,7 +362,7 @@
   </section>
 
   <footer class="site-legal">
-    <span data-ko="하루 3회 자동 수집" data-en="Collected automatically three times a day">하루 3회 자동 수집</span>
+    <span data-ko="매일 06:37 · 12:37 · 18:37 수집 예정 (한국 시간)" data-en="Scheduled daily at 06:37, 12:37 and 18:37 KST">매일 06:37 · 12:37 · 18:37 수집 예정 (한국 시간)</span>
     <a href="membership/terms.html" data-ko="이용약관" data-en="Terms of use">이용약관</a>
     <a href="membership/privacy.html" data-ko="개인정보처리방침" data-en="Privacy policy">개인정보처리방침</a>
     <a href="https://www.kkj.go.jp/s/" data-ko="일본 조달 정보 제공 · KKJ 검색 API" data-en="Japanese procurement data via the KKJ Search API">일본 조달 정보 제공 · KKJ 검색 API</a>
@@ -376,9 +378,10 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
       <span data-ko="공고" data-en="Notices">공고</span>
     </button>
+    <a class="bottom-nav-item award-link" href="awards.html"><span data-ko="낙찰 결과" data-en="Awards">낙찰 결과</span></a>
     <button type="button" class="bottom-nav-item" data-tab="funding">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-8-4-8 4ZM6 10v7m6-7v7m6-7v7M4 21h16"/></svg>
-      <span data-ko="국가 지원 과제" data-en="Government funding">국가 지원 과제</span>
+      <span data-ko="지원 과제" data-en="Government funding">지원 과제</span>
     </button>
     <button type="button" class="bottom-nav-item" data-tab="stats">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/><path d="M3 20h18"/></svg>
@@ -389,12 +392,20 @@
       <span data-ko="일정" data-en="Calendar">일정</span>
     </button>
     <button type="button" class="bottom-nav-item" data-tab="templates" aria-controls="screen-templates">
-      <span data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</span>
+      <span class="wide-name" data-ko="실무 양식 (Templates)" data-en="Templates">실무 양식 (Templates)</span>
+      <span class="short-name" data-ko="실무 양식" data-en="Templates">실무 양식</span>
     </button>
     <button type="button" class="bottom-nav-item" data-tab="settings">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
       <span data-ko="설정" data-en="Settings">설정</span>
     </button>
+    <button class="more-toggle" type="button" popovertarget="moreNav" data-ko="더보기" data-en="More">더보기</button>
+    <div popover id="moreNav">
+      <a href="index.html#/calendar" data-ko="일정" data-en="Calendar">일정</a>
+      <a href="index.html#/funding" data-ko="국가 지원 과제" data-en="Government funding">국가 지원 과제</a>
+      <a href="index.html#/stats" data-ko="통계" data-en="Analytics">통계</a>
+      <a href="index.html#/settings" data-ko="설정" data-en="Settings">설정</a>
+    </div>
   </nav>
 
 </div>
@@ -425,7 +436,7 @@
     <p id="feedbackStatus" role="status" class="feedback-help"></p>
   </form>
 </dialog>
-<script src="app.js?v=fix5-1213"></script>
-<script src="feedback.js?v=fix5-1213"></script>
+<script src="app.js?v=fix5-1214-v2"></script>
+<script src="feedback.js?v=fix5-1214-v2"></script>
 <script src="membership/vendor/supabase-2.119.2.js"></script><script src="membership/config.js?v=public-telegram"></script><script src="membership/header.js?v=wafer2"></script><script src="usage.js?v=traffic-source"></script></body>
 </html>

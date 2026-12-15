@@ -7,6 +7,9 @@ const KEYWORDS = [
   "TGV 장비",
 ];
 
+const UNCLASSIFIED_LABEL = "기타 / 미분류";
+const CATEGORIES = [...KEYWORDS, UNCLASSIFIED_LABEL];
+
 const KEYWORD_ICONS = {
   "반도체 장비": "M9 2h6v2h-6zM9 20h6v2h-6zM2 9h2v6H2zM20 9h2v6h-2zM6 6h12v12H6z M9.5 9.5h5v5h-5z",
   "디스플레이 장비": "M3 4h18v13H3zM8 21h8M12 17v4",
@@ -72,6 +75,7 @@ const EN_LABELS = {
   "스웨덴": "Sweden", "유럽": "Europe",
   "반도체 장비": "Semiconductor equipment", "디스플레이 장비": "Display equipment", "TGV 장비": "TGV equipment",
   "기타 / 미분류": "Other / unclassified", "국내": "Korea", "중국": "China", "일본": "Japan", "대만": "Taiwan", "영국": "United Kingdom",
+  "견적요청": "Request for quotation", "유형 미지정": "Unspecified type",
   "정식입찰": "Formal tender", "사전규격": "Pre-specification", "프로젝트 정보": "Project lead",
   "자료 제출 요청": "Request for materials",
   "공급사 모집": "Supplier recruitment", "수출상담회": "Export consultation", "구매상담회": "Buyer consultation",
@@ -179,7 +183,7 @@ function purchaseBadge(item) {
   const timed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(purchaseEnd) && offset;
   const closed = timed ? Date.now() >= Date.parse(purchaseEnd + offset) : days < 0;
   const label = closed ? uiText("문서 구매 종료", "Document purchase closed")
-    : `${uiText("문서", "Docs")} ${days <= 0 ? "D-Day" : `D-${days}`}`;
+    : `${uiText("문서 구매 마감", "Purchase deadline")} ${days <= 0 ? "D-Day" : `D-${days}`}`;
   return `<span class="dday-badge document-badge">${label}</span>`;
 }
 
@@ -409,7 +413,12 @@ const NOTICE_TYPE_LABELS = {
 };
 
 const MATERIAL_REQUEST = "자료 제출 요청";
-const TYPE_FILTERS = ["전체", "사전규격", MATERIAL_REQUEST, "정식입찰", "프로젝트 정보", "공급사 모집", "수출상담회", "구매상담회", "낙찰·수주결과", "취소·철회"];
+const UNKNOWN_TYPE = "유형 미지정";
+function filterType(item) {
+  return item.noticeType || UNKNOWN_TYPE;
+}
+
+const TYPE_FILTERS = ["전체", "견적요청", UNKNOWN_TYPE, "사전규격", MATERIAL_REQUEST, "정식입찰", "프로젝트 정보", "공급사 모집", "수출상담회", "구매상담회", "낙찰·수주결과", "취소·철회"];
 
 // Local SVG flags render consistently on Windows as well as mobile devices.
 const COUNTRY_FLAGS = {
@@ -629,16 +638,23 @@ function getValidItems() {
   return noticeListGroups().flatMap(({items}) => items.filter(isValidOpen));
 }
 
+function selectedCategories(values, legacy) {
+  // 이전 버전의 전체 선택과 미분류 전용 링크(빈 배열)를 복원한다.
+  if (legacy) values = [...values, UNCLASSIFIED_LABEL];
+  return new Set(values.filter(value => CATEGORIES.includes(value)));
+}
+
 function loadSelection() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return new Set(JSON.parse(raw));
+    if (raw) return selectedCategories(JSON.parse(raw), !localStorage.getItem(STORAGE_KEY + "-v2"));
   } catch (e) {}
-  return new Set(KEYWORDS);
+  return new Set(CATEGORIES);
 }
 
 function saveSelection() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
+  localStorage.setItem(STORAGE_KEY + "-v2", "1");
 }
 
 function iconSvg(keyword, size = 18) {
@@ -648,7 +664,7 @@ function iconSvg(keyword, size = 18) {
 
 function renderKeywordGrid() {
   const grid = document.getElementById("keywordGrid");
-  grid.innerHTML = KEYWORDS.map((kw) => {
+  grid.innerHTML = CATEGORIES.map((kw) => {
     const selected = state.selected.has(kw);
     return `
       <button type="button" class="keyword-card${selected ? " selected" : ""}" data-keyword="${kw}">
@@ -673,9 +689,9 @@ function renderKeywordGrid() {
 
 function renderCategoryChips() {
   const row = document.getElementById("categoryChipRow");
-  const allSelected = KEYWORDS.every((kw) => state.selected.has(kw));
+  const allSelected = CATEGORIES.every((kw) => state.selected.has(kw));
   row.innerHTML = `<button type="button" class="chip${allSelected ? " chip-active" : ""}" data-category="">${escapeHtml(t("all"))}</button>` +
-    KEYWORDS.map((kw) => {
+    CATEGORIES.filter(kw => state.data.items.some(item => isValidOpen(item) && primaryCategory(item) === kw)).map((kw) => {
       const active = !allSelected && state.selected.has(kw);
       return `<button type="button" class="chip${active ? " chip-active" : ""}" data-category="${kw}">${escapeHtml(label(kw))}</button>`;
     }).join("");
@@ -683,14 +699,14 @@ function renderCategoryChips() {
   row.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const kw = chip.dataset.category;
-      const everything = KEYWORDS.every((value) => state.selected.has(value));
+      const everything = CATEGORIES.every((value) => state.selected.has(value));
       // "전체"를 누르거나, 마지막 하나 남은 분야를 다시 누르면 전체로 돌아간다.
       // 전체 상태에서 분야를 누르면 그 분야만 남긴다.
-      if (!kw) state.selected = new Set(KEYWORDS);
+      if (!kw) state.selected = new Set(CATEGORIES);
       else if (everything) state.selected = new Set([kw]);
       else if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
-      if (state.selected.size === 0) state.selected = new Set(KEYWORDS);
+      if (state.selected.size === 0) state.selected = new Set(CATEGORIES);
       saveSelection();
       writeViewHash();
       renderCategoryChips();
@@ -733,7 +749,8 @@ function renderProcessChips() {
 function renderTypeChips() {
   const row = document.getElementById("typeChipRow");
   const noneSelected = state.selectedNoticeTypes.size === 0;
-  row.innerHTML = TYPE_FILTERS.map((type) => {
+  row.innerHTML = TYPE_FILTERS.filter(type => type === "전체" ||
+    state.data.items.some(item => isValidOpen(item) && filterType(item) === type)).map((type) => {
     const active = type === "전체" ? noneSelected : state.selectedNoticeTypes.has(type);
     return `<button type="button" class="chip chip-outline${active ? " chip-active" : ""}" data-type="${type}">${escapeHtml(type === "전체" ? t("all") : label(type))}</button>`;
   }).join("");
@@ -769,13 +786,13 @@ function daysUntil(dateStr, referenceDate) {
   return Math.round((due - today) / 86400000);
 }
 
-function ddayBadge(dateStr) {
+function ddayBadge(dateStr, purpose = "") {
   if (!dateStr) return `<span class="dday-badge dday-gray">${t("deadlineUnknown")}</span>`;
   const d = daysUntil(dateStr);
   if (!Number.isFinite(d)) return `<span class="dday-badge dday-gray">${t("deadlineUnknown")}</span>`;
   if (d < 0) return `<span class="dday-badge dday-gray">${t("closed")}</span>`;
   // 숫자형(D-3)은 그대로 두되, 영어 "D-DAY"만 한국어로 바꾼다.
-  const label = d === 0 ? t("dueToday") : `D-${d}`;
+  const label = purpose + (d === 0 ? "D-Day" : `D-${d}`);
   let cls = "dday-blue";
   if (d === 0) cls = "dday-today";
   else if (d <= 3) cls = "dday-red";
@@ -798,12 +815,19 @@ function displayStatus(item) {
   return state.locale === "en" ? t("preDeadline") : (item.status || t("preDeadline"));
 }
 
+// 장비 번호와 품명이 붙은 긴 괄호 앞에는 표시용 공백을 둔다.
+function cardTitle(text) {
+  return escapeHtml((text || "").replace(/(\S)\((?=[^()\s]{10,}\))/gu, "$1 ("));
+}
+
 function noticeDeadlineBadge(item) {
   const terminal = terminalNoticeLabel(item);
   if (terminal) return `<span class="dday-badge dday-gray">${label(terminal)}</span>`;
   if (item.expectedAwardDate && !item.dueDate) return `<span class="dday-badge dday-gray">${uiText("수의계약 예정 공시", "Single-source award notice")}</span>`;
   if (hasClosedStatus(item)) return `<span class="dday-badge dday-gray">${t("closed")}</span>`;
-  return ddayBadge(item.dueDate);
+  const purpose = item.noticeType === MATERIAL_REQUEST ? uiText("자료 제출 ", "Materials due ")
+    : uiText("입찰 마감 ", "Bids due ");
+  return ddayBadge(item.dueDate, purpose);
 }
 
 function topTags(item) {
@@ -944,6 +968,13 @@ function renderNoticeFacts(item) {
     .join('<span aria-hidden="true"> · </span>');
 }
 
+function renderSourceLink(item, url) {
+  return `<a class="notice-detail-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+    ${detailLinkLabel(item)}
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+  </a>`;
+}
+
 function renderCard(item, kw) {
   const field = (ko, en) => state.locale === "en" ? en : ko;
   const { title, lot } = compactNoticeTitle(item);
@@ -972,7 +1003,7 @@ function renderCard(item, kw) {
       <summary class="notice-summary">
         <span class="notice-icon">${iconSvg(kw, 18)}</span>
         <span class="notice-body">
-          <span class="notice-title">${escapeHtml(equipment || title)}</span>
+          <span class="notice-title">${cardTitle(equipment || title)}</span>
           ${equipment && title !== equipment ? `<span class="notice-project">${escapeHtml(title)}</span>` : ""}
           ${renderEnglishTitleStatus(item)}
           ${renderOriginalTitle(item)}
@@ -988,8 +1019,10 @@ function renderCard(item, kw) {
       </summary>
       ${noticeAccess !== "member" ? `<div class="notice-detail">
         ${copyLink}
-        <p>${uiText("무료 회원가입 후 품목별 수량, 문서 가격, 투찰 조건과 원문을 확인할 수 있습니다.", "Sign up free for quantities, document prices, bid requirements and the original notice.")}</p>
-        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 원문·참여 정보 보기", "Sign up free for the original notice and bid requirements")}</a>
+        ${state.data.publicSourceLinks && item.originalUrl
+          ? renderSourceLink(item, item.originalUrl)
+          : `<p>${uiText("무료 회원가입 후 품목별 수량, 문서 가격, 투찰 조건과 원문을 확인할 수 있습니다.", "Sign up free for quantities, document prices, bid requirements and the original notice.")}</p>
+        <a class="primary-btn" data-signup-cta href="${escapeHtml(signup)}">${uiText("무료 회원가입하고 원문·참여 정보 보기", "Sign up free for the original notice and bid requirements")}</a>`}
       </div>` : `<div class="notice-detail">
         ${copyLink}
         ${renderParticipation(item)}
@@ -1030,10 +1063,7 @@ function renderCard(item, kw) {
         </div>`}
         ${renderAttachments(item)}
         <button type="button" class="ghost-btn notice-feedback" data-feedback-open data-feedback-id="${escapeHtml(item.id)}" data-feedback-title="${escapeHtml(displayTitle(item))}">${uiText("정보 오류 신고", "Report incorrect information")}</button>
-        <a class="notice-detail-link" href="${escapeHtml(item.originalUrl || item.url || "#")}" target="_blank" rel="noopener">
-          ${detailLinkLabel(item)}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </a>
+        ${renderSourceLink(item, item.originalUrl || item.url || "#")}
       </div>`}
     </details>`;
 }
@@ -1041,7 +1071,6 @@ function renderCard(item, kw) {
 // 수집기가 분야를 하나도 확정하지 못한 공고(classificationStatus:
 // "미분류/검토 필요"). 분류 로직 자체는 건드리지 않고, 화면에서만 별도
 // 그룹으로 노출한다.
-const UNCLASSIFIED_LABEL = "기타 / 미분류";
 const DIRECT_AWARD_LABEL = "수의계약 예정 공시";
 const EXPIRED_LABEL = "마감 공고";
 const UNKNOWN_DEADLINE_LABEL = "마감일 미확인";
@@ -1064,10 +1093,6 @@ function noticeGroupLabel(kw) {
   if (kw === UNKNOWN_DEADLINE_LABEL) return uiText(kw, "Deadline unverified");
   if (kw === OPEN_LABEL) return uiText(kw, "Open notices · closing soonest first");
   return label(kw);
-}
-
-function isUnclassified(item) {
-  return primaryCategory(item) === UNCLASSIFIED_LABEL;
 }
 
 function matchesProcess(item) {
@@ -1110,10 +1135,10 @@ function renderEmptyFilters(empty) {
 
   const filters = [];
   const addFilter = (name, value, clear) => filters.push({ name, value, clear });
-  if (state.selected.size !== KEYWORDS.length) {
+  if (state.selected.size !== CATEGORIES.length) {
     addFilter(uiText("분야", "Category"), [...state.selected].map(label).join(", ") ||
       uiText("선택 없음", "None selected"), () => {
-      state.selected = new Set(KEYWORDS);
+      state.selected = new Set(CATEGORIES);
       saveSelection();
     });
   }
@@ -1197,7 +1222,7 @@ function getSavedInterests(memberId) {
 // 같은 기준으로 걸러지도록 한 곳에 모아둔다.
 function passesCommonFilters(item) {
   if (!matchesInterests(item)) return false;
-  if (state.selectedNoticeTypes.size > 0 && !state.selectedNoticeTypes.has(item.noticeType)) return false;
+  if (state.selectedNoticeTypes.size > 0 && !state.selectedNoticeTypes.has(filterType(item))) return false;
   if (!matchesProcess(item)) return false;
   if (state.showOnlyNew && !isNewItem(item)) return false;
   if (state.dueSoonOnly) {
@@ -1211,8 +1236,8 @@ function passesCommonFilters(item) {
 function computeNewCount() {
   // 분야가 겹쳐도 공고 ID 기준으로 한 번만 센다. 기존 정보유형/지역 필터 유지.
   return uniqueItems(state.data.items.filter((item) =>
-    (isUnclassified(item) || state.selected.has(primaryCategory(item))) &&
-    (state.selectedNoticeTypes.size === 0 || state.selectedNoticeTypes.has(item.noticeType)) &&
+    state.selected.has(primaryCategory(item)) &&
+    (state.selectedNoticeTypes.size === 0 || state.selectedNoticeTypes.has(filterType(item))) &&
     matchesProcess(item) &&
     matchesRegion(item) &&
     isNewItem(item)
@@ -1240,7 +1265,7 @@ function noticeListGroups() {
   const grouped = new Map();
   for (const item of uniqueItems(state.data.items).filter(passesCommonFilters)) {
     const category = primaryCategory(item);
-    if (category !== UNCLASSIFIED_LABEL && !state.selected.has(category)) continue;
+    if (!state.selected.has(category)) continue;
     const terminal = terminalNoticeLabel(item);
     const directAward = item.expectedAwardDate && !item.dueDate ? DIRECT_AWARD_LABEL : "";
     const kw = terminal || directAward || (isValidOpen(item) ? OPEN_LABEL :
@@ -1323,7 +1348,7 @@ function formatUpdatedAt(iso) {
     hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(d).map(({ type, value }) => [type, value]));
   const stamp = `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
-  return state.locale === "en" ? `Last collected ${stamp} KST` : `마지막 수집 ${stamp} (한국 시간)`;
+  return state.locale === "en" ? `Last collected ${stamp} KST` : `마지막 수집 기록 ${stamp} (한국 시간)`;
 }
 
 // ============================================================
@@ -1352,7 +1377,7 @@ function computeHomeStats() {
   const dueSoon = valid.filter((item) => item.dueDate && daysUntil(item.dueDate) >= 0 && daysUntil(item.dueDate) <= 7);
 
   const byCategory = {};
-  [...KEYWORDS, UNCLASSIFIED_LABEL].forEach((kw) => { byCategory[kw] = 0; });
+  CATEGORIES.forEach((kw) => { byCategory[kw] = 0; });
   valid.forEach((item) => { byCategory[primaryCategory(item)] += 1; });
 
   const unknownDeadline = noticeListGroups().find(({kw}) => kw === UNKNOWN_DEADLINE_LABEL)?.items.length || 0;
@@ -1396,12 +1421,12 @@ function renderBarChart(buckets, opts = {}) {
     const showEveryLabel = buckets.length <= 10;
     return `
       ${b.count > 0 ? `<rect x="${x.toFixed(1)}" y="${y}" width="${barWidth.toFixed(1)}" height="${Math.max(barHeight, 1)}" rx="3" fill="${i === buckets.length - 1 ? "var(--trend-today)" : "var(--si-bright)"}"></rect>` : ""}
-      <text x="${(x + barWidth / 2).toFixed(1)}" y="${b.count ? y - 4 : height - bottomPad - 1}" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">${b.count}</text>
-      ${showEveryLabel ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" font-size="12" fill="var(--muted)" text-anchor="middle">${escapeHtml(b.label)}</text>` : ""}
+      <text x="${(x + barWidth / 2).toFixed(1)}" y="${b.count ? y - 4 : height - bottomPad - 1}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="middle">${b.count}</text>
+      ${showEveryLabel ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" font-size="13" fill="var(--muted)" text-anchor="middle">${escapeHtml(b.label)}</text>` : ""}
     `;
   }).join("");
   const summary = buckets.map(({ label, count }) => `${label} ${t("count", count)}`).join(", ");
-  return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${escapeHtml(summary)}">${bars}</svg>`;
+  return `<svg style="min-width:${width}px" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${escapeHtml(summary)}">${bars}</svg>`;
 }
 
 // 국내/해외처럼 2개 값 비교는 도넛보다 가로 비율 바가 더 즉각적으로 읽힌다.
@@ -1454,7 +1479,7 @@ function renderSpotlightCard(item) {
         ${item.noticeType === MATERIAL_REQUEST ? `<span class="notice-type-badge notice-type-prespec">${label(MATERIAL_REQUEST)}</span>` : ""}
         ${purchaseBadge(item)}${noticeDeadlineBadge(item)}
       </span>
-      <span class="spotlight-title">${escapeHtml(equipment || title)}</span>
+      <span class="spotlight-title">${cardTitle(equipment || title)}</span>
       ${projectLine ? `<span class="notice-project">${escapeHtml(projectLine)}</span>` : ""}
       ${renderEnglishTitleStatus(item)}
       ${renderOriginalTitle(item)}
@@ -1483,6 +1508,7 @@ function viewHash(id = currentNoticeId(), openIds = state.openNoticeIds) {
       if (openId !== id) filters.append("open", openId);
     }
   }
+  filters.set("categoriesV2", "1");
   filters.set("categories", JSON.stringify([...state.selected]));
   for (const process of state.selectedProcesses) filters.append("process", process);
   for (const type of state.selectedNoticeTypes) filters.append("type", type);
@@ -1523,7 +1549,7 @@ function restoreView() {
   state.selected = loadSelection();
   try {
     const categories = JSON.parse(filters.get("categories"));
-    if (Array.isArray(categories)) state.selected = new Set(categories.filter(value => KEYWORDS.includes(value)));
+    if (Array.isArray(categories)) state.selected = selectedCategories(categories, !filters.has("categoriesV2"));
   } catch {}
   state.selectedProcesses = new Set(filters.getAll("process").filter(Boolean));
   state.selectedNoticeTypes = new Set(filters.getAll("type").filter(value => value !== "전체" && TYPE_FILTERS.includes(value)));
@@ -1803,7 +1829,7 @@ function renderHome() {
 
   document.getElementById("homeTrendChart").innerHTML = renderBarChart(computeNewTrend(7));
 
-  const categories = [...KEYWORDS, UNCLASSIFIED_LABEL];
+  const categories = CATEGORIES;
   const zeroCategories = categories.filter(kw => !stats.byCategory[kw]);
   document.getElementById("categoryStatsRow").innerHTML = categories.filter(kw => stats.byCategory[kw]).map((kw) => `
     <button type="button" class="stat-mini-card" data-goto-category="${escapeHtml(kw)}">
@@ -1814,7 +1840,7 @@ function renderHome() {
     .map(kw => escapeHtml(`${noticeGroupLabel(kw)} ${t("count", 0)}`)).join(" · ")}</p>` : "");
   document.querySelectorAll("[data-goto-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.selected = new Set(KEYWORDS.includes(btn.dataset.gotoCategory) ? [btn.dataset.gotoCategory] : []);
+      state.selected = new Set([btn.dataset.gotoCategory]);
       saveSelection();
       showTab("tenders");
     });
@@ -1871,6 +1897,16 @@ function renderCalendar() {
   const month = cursor.getMonth();
 
   document.getElementById("calMonthLabel").textContent = new Intl.DateTimeFormat(state.locale, { year: "numeric", month: "long" }).format(cursor);
+
+  const summary = document.getElementById("calendarTotals");
+  const prefix = dateKey(year, month, 1).slice(0, 7);
+  const dates = guestCounts ? Object.entries(guestCounts) : statsBaseItems().map(item => [item.dueDate, 1]);
+  const total = dates.reduce((sum, [, count]) => sum + count, 0);
+  const current = dates.reduce((sum, [date, count]) => sum + (date.startsWith(prefix) ? count : 0), 0);
+  summary.textContent = uiText(
+    `진행 중 ${total}건 · 이달 마감 ${current}건 · 다른 달 마감 ${total - current}건`,
+    `${total} open · ${current} due this month · ${total - current} in other months`
+  );
 
   const firstDay = new Date(year, month, 1);
   const startWeekday = firstDay.getDay();
@@ -1979,17 +2015,35 @@ function renderGuestStats(deadlines) {
     `지금 진행 중 공고 ${total}건 · 7일 안에 마감 ${soon}건 (날짜별 마감 수)`,
     `${total} open notices · ${soon} close within 7 days (by deadline)`
   );
-  const buckets = Object.entries(deadlines).slice(0, 10).map(([dueDate, count]) => ({
+  const buckets = Object.entries(deadlines).map(([dueDate, count]) => ({
     count, label: `${Number(dueDate.slice(5, 7))}/${Number(dueDate.slice(8, 10))}`,
   }));
+  const max = Math.max(1, ...buckets.map(bucket => bucket.count));
   document.getElementById("statsTrendChart").innerHTML = buckets.length
-    ? renderBarChart(buckets, { width: 560, height: 170 })
+    ? `<div class="deadline-chart">${buckets.map(({label, count}) =>
+      `<div><b>${count}</b><i style="height:${Math.max(2, Math.round(count / max * 88))}px"></i>${escapeHtml(label)}</div>`
+    ).join("")}</div>`
     : `<p class="stats-trend-subtitle">${uiText("진행 중인 공고가 없습니다.", "No open notices.")}</p>`;
   document.getElementById("statsTrendRows").innerHTML = Object.entries(deadlines)
     .map(([dueDate, count]) => `<tr><th scope="row">${escapeHtml(dueDate)}</th><td>${count}</td></tr>`).join("");
-  const note = guestSignupNote("분야·국내/해외·공고 종류별 숫자는 가입 후 전체 공고 기준으로 보여 드립니다.",
-    "Category, region and notice-type counts use the full list after you sign up.");
-  ["statsCategoryBars", "statsRegionBar", "statsNoticeType"].forEach((id) => {
+  const stats = state.data.openStats;
+  if (stats && total) {
+    let domestic = 0, recent = 0;
+    for (const due of Object.keys(deadlines)) {
+      domestic += stats[due].domestic;
+      for (const [day, count] of Object.entries(stats[due].discovered)) {
+        const age = -daysUntil(day);
+        if (age >= 0 && age < 7) recent += count;
+      }
+    }
+    document.getElementById("statsTrendSummary").textContent += uiText(
+      ` · 최근 7일 새 공고 ${recent}건`, ` · ${recent} new in the last 7 days`);
+    document.getElementById("statsRegionBar").innerHTML = renderRegionBar(domestic, total - domestic);
+  }
+  if (!stats || !total) document.getElementById("statsRegionBar").textContent = "—";
+  const note = guestSignupNote("분야·공고 종류별 숫자는 가입 후 전체 공고 기준으로 보여 드립니다.",
+    "Category and notice-type counts use the full list after you sign up.");
+  ["statsCategoryBars", "statsNoticeType"].forEach((id) => {
     document.getElementById(id).innerHTML = note;
   });
 }
@@ -1997,6 +2051,8 @@ function renderGuestStats(deadlines) {
 function renderStats() {
   const guestDeadlines = guestOpenDeadlines();
   document.getElementById("statsPeriod").hidden = Boolean(guestDeadlines);
+  const countHeading = document.querySelector(".stats-trend-table th:last-child");
+  if (countHeading) countHeading.textContent = guestDeadlines ? uiText("마감 공고", "Closing notices") : uiText("새 공고", "New notices");
   const trendTitle = document.querySelector(".stats-trend-card .dash-card-title");
   if (trendTitle) {
     const [ko, en] = guestDeadlines ? ["마감 일정", "Upcoming deadlines"] : ["새 공고 추이", "New notices over time"];
@@ -2011,7 +2067,7 @@ function renderStats() {
   const all = statsBaseItems();
   renderStatsTrend();
 
-  const byCategory = Object.fromEntries([...KEYWORDS, UNCLASSIFIED_LABEL].map(kw => [
+  const byCategory = Object.fromEntries(CATEGORIES.map(kw => [
     noticeGroupLabel(kw),
     all.filter(item => primaryCategory(item) === kw).length,
   ]));
@@ -2024,7 +2080,7 @@ function renderStats() {
 
   const noticeTypeCounts = {};
   all.forEach((item) => {
-    const type = label(item.noticeType) || uiText("미상", "Unknown");
+    const type = label(filterType(item));
     noticeTypeCounts[type] = (noticeTypeCounts[type] || 0) + 1;
   });
   document.getElementById("statsNoticeType").innerHTML = renderBarList(noticeTypeCounts);
@@ -2175,6 +2231,7 @@ function showTab(tab, navigate = true) {
     btn.classList.toggle("active", btn.dataset.tab === tab);
   });
 
+  document.querySelector(".more-toggle")?.classList.toggle("active", ["calendar", "funding", "stats", "settings"].includes(tab));
   if (tab === "tenders") {
     renderCategoryChips();
     renderProcessChips();
@@ -2253,6 +2310,18 @@ let activeNoticeMember = null;
 let noticeLoadVersion = 0;
 let previewPromise;
 
+function previewAccessMessage() {
+  const total = guestOpenTotal();
+  const intro = total > 0
+    ? uiText(`진행 중인 입찰 ${total}건 중 5건과 지원과제 5건을 미리 볼 수 있습니다.`,
+      `Preview 5 of ${total} open tenders and 5 funding announcements.`)
+    : uiText("진행 중인 입찰과 지원과제를 각각 5건까지 미리 볼 수 있습니다.", "Preview up to five open tenders and five funding announcements.");
+  const access = state.data.publicSourceLinks
+    ? uiText("미리보기에서 입찰 원문을 열 수 있습니다. 참여 조건과 전체 목록은 무료 회원가입 후 열립니다.", "Open original tender links in the preview. Sign up free for bid requirements and the full list.")
+    : uiText("입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.", "Sign up free for original tender links, bid requirements and the full list.");
+  return `${intro} ${access}`;
+}
+
 function renderNoticeAccess() {
   const strip = document.getElementById("noticeAccess");
   if (!strip) return;
@@ -2275,10 +2344,7 @@ function renderNoticeAccess() {
     ? uiText("최근 공고를 먼저 보여드립니다. 전체 목록을 다시 불러올 수 있습니다.", "Here are the recent notices. You can try loading the full list again.")
     : needsMembership
       ? uiText("이메일 인증과 가입 절차를 완료하면 전체 공고를 볼 수 있습니다.", "Finish email verification and registration to view all notices.")
-        : guestOpenTotal() > 0
-          ? uiText(`진행 중인 입찰 ${guestOpenTotal()}건 중 5건과 지원과제 5건을 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.`,
-            `Preview 5 of ${guestOpenTotal()} open tenders and 5 funding announcements. Sign up free for original tender links, bid requirements and the full list.`)
-          : uiText("진행 중인 입찰과 지원과제를 각각 5건까지 미리 볼 수 있습니다. 입찰 공고의 원문 링크와 참여 조건, 전체 목록은 무료 회원가입 후 열립니다.", "Preview up to five open tenders and five funding announcements. Sign up free for original tender links, bid requirements and the full list.");
+      : previewAccessMessage();
   document.getElementById("noticeAccessSignup").hidden = retry || loading || needsMembership;
   document.getElementById("noticeAccessLogin").hidden = retry || loading;
   document.getElementById("noticeAccessRetry").hidden = !retry;
@@ -2461,7 +2527,7 @@ function init() {
   });
 
   document.querySelectorAll(".bottom-nav-item").forEach((btn) => {
-    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    if (btn.dataset.tab) btn.addEventListener("click", () => showTab(btn.dataset.tab));
   });
 
   document.querySelectorAll(".region-chip").forEach((chip) => {
@@ -2572,6 +2638,7 @@ function init() {
     document.querySelector("#waferProbe button")?.focus();
   });
 
+  document.getElementById("moreNav")?.addEventListener("click", e => e.currentTarget.hidePopover());
   window.addEventListener("hashchange", restoreView);
 }
 

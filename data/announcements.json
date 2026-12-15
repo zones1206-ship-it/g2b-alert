@@ -26,6 +26,7 @@
       "industry": "디스플레이",
       "firstSeenAt": "2026-11-26T04:01:32+00:00",
       "titlePinyinCount": 0,
+      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202611/ff8080819e42905601a212173fd1089b.html",
       "englishTitle": "Gen six flexible active-matrix organic light-emitting display (AMOLED) production line project - International invitation to bid (1)",
       "englishTitleSource": "machine",
       "participation": {
@@ -59,6 +60,7 @@
       "industry": "디스플레이",
       "firstSeenAt": "2026-11-23T02:13:50+00:00",
       "titlePinyinCount": 0,
+      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202611/ff8080819e42905601a1f851f676730f.html",
       "englishTitle": "BOE Gen 8.6 AMOLED production line project - International tender clarification or amendment (2)",
       "englishTitleSource": "machine",
       "participation": {
@@ -92,6 +94,7 @@
       "industry": "반도체",
       "process": "본딩",
       "firstSeenAt": "2026-10-28T00:58:10+00:00",
+      "originalUrl": "https://www.jetro.go.jp/en/database/procurement/national/articles/406305/2026102700210001.html",
       "englishTitle": "Semiconductor wafer/chip bonding system 1 Set",
       "participation": {
         "items": [
@@ -121,6 +124,7 @@
       "industry": "반도체",
       "process": "원자층증착(ALD)",
       "firstSeenAt": "2026-11-28T03:46:09+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/821217-2026",
       "englishTitle": "Atomic layer deposition equipment",
       "participation": {
         "items": [
@@ -153,6 +157,7 @@
       "industry": "반도체",
       "process": "건식 식각",
       "firstSeenAt": "2026-11-26T04:01:32+00:00",
+      "originalUrl": "https://www.jetro.go.jp/en/database/procurement/national/articles/409238/2026112600250001.html",
       "englishTitle": "Cluster-type dry etching system for superconducting and metallic thin films processing 1 set",
       "participation": {
         "items": [
@@ -178,6 +183,95 @@
     "2027-01-05": 3,
     "2027-01-20": 1
   },
+  "openStats": {
+    "2026-12-16": {
+      "domestic": 17,
+      "discovered": {
+        "2026-11-26": 1,
+        "2026-12-14": 1,
+        "2026-12-09": 1,
+        "2026-12-10": 14,
+        "2026-12-15": 2
+      }
+    },
+    "2026-12-17": {
+      "domestic": 5,
+      "discovered": {
+        "2026-11-23": 1,
+        "2026-12-11": 5
+      }
+    },
+    "2026-12-18": {
+      "domestic": 0,
+      "discovered": {
+        "2026-11-27": 1,
+        "2026-12-08": 1
+      }
+    },
+    "2026-12-21": {
+      "domestic": 3,
+      "discovered": {
+        "2026-12-08": 3,
+        "2026-10-28": 1,
+        "2026-12-16": 1
+      }
+    },
+    "2026-12-22": {
+      "domestic": 6,
+      "discovered": {
+        "2026-12-14": 6
+      }
+    },
+    "2026-12-24": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-03": 1,
+        "2026-12-10": 1,
+        "2026-12-04": 1,
+        "2026-12-08": 1
+      }
+    },
+    "2026-12-25": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-09": 1
+      }
+    },
+    "2026-12-29": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-07": 1,
+        "2026-12-09": 1,
+        "2026-12-08": 1
+      }
+    },
+    "2026-12-31": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-11": 1
+      }
+    },
+    "2027-01-04": {
+      "domestic": 0,
+      "discovered": {
+        "2026-11-28": 1
+      }
+    },
+    "2027-01-05": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-16": 1,
+        "2026-12-15": 2
+      }
+    },
+    "2027-01-20": {
+      "domestic": 0,
+      "discovered": {
+        "2026-11-26": 1
+      }
+    }
+  },
+  "publicSourceLinks": true,
   "access": "preview",
   "funding": {
     "updatedAt": "2026-12-16T00:56:15+09:00",

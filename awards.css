@@ -1,0 +1,111 @@
+.award-page, .award-page .app { background:#EEF3F2; color:#0E2A3A; max-width:none; }
+.award-page .app-header { padding:0 56px; display:grid; align-items:center; height:72px; background:white; }
+.award-page .header-top-row { width:100%; max-width:none; flex-wrap:nowrap; align-items:center; }
+.award-page .header-top-row > [data-feedback-open] { display:none; }
+.award-page .language-btn, .award-page .logout-link { font-size:13px; white-space:nowrap; }
+.award-page [data-signup-cta], .award-page #membershipMenu a { background:#0D2939; color:white; padding:8px 14px; border-radius:10px; text-decoration:none; }
+#awards { margin:26px 56px; min-width:0; font-size:14px; font-variant-numeric:tabular-nums; }
+.heading, #paging, .pair { display:flex; justify-content:space-between; gap:10px; }
+.heading { align-items:end; }
+#awards h2 { font-size:22px; margin:0 0 3px; }
+#subtitle { color:#3F5E67; }
+#stamp { color:#5A6E73; font-size:13px; }
+#stamp span { display:inline-block; background:white; padding:1px 7px; margin-right:8px; border:1px dashed #8A9A9E; border-radius:7px; }
+.panel { background:white; border:1px solid #E1E7E6; border-radius:18px; margin-top:20px; }
+#summary { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; padding:18px 0; color:#4A5F65; }
+#summary div+div { border-left:1px solid #E8ECEC; }
+#summary strong { font-size:34px; color:#0E2A3A; line-height:1.25; }
+#summary span { font-size:16px; margin-left:4px; }
+.results { padding:6px 26px 18px; }
+#awards :is(button,input,select), #period, #filters label { font:inherit; border:1px solid #C9D3D2; background:white; color:#0E2A3A; padding:7px 16px; border-radius:10px; min-width:0; }
+#awards button, #awards select { cursor:pointer; white-space:nowrap; }
+#tabs, #period, #tools, #filters { display:flex; }
+#tabs { gap:28px; border-bottom:1px solid #E1E7E6; font-size:16px; }
+#tabs button { border:0; padding:14px 2px 10px; border-radius:0; }
+#tabs button[aria-pressed=true] { border-bottom:3px solid #0D2939; font-weight:bold; }
+#tools { margin:16px 0 14px; flex-wrap:wrap; gap:10px; }
+#period { padding:3px; }
+#period button { border:none; padding:5px 13px; border-radius:6px; flex:1; }
+#period button[aria-pressed=true] { background:#0D2939; color:white; font-weight:bold; }
+#filters { gap:10px; }
+#filters label { padding:0 9px; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+#filters label.selected { border-color:#0D2939; }
+#filters select { padding:0; border:0; color:#5A6E73; field-sizing:content; }
+#query { margin-left:auto; width:250px; }
+#query::placeholder { color:#8A9A9E; }
+#conditions { display:none; }
+#listing table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; }
+#listing th { background:#F5F8F7; color:#5A6E73; font-size:13px; height:42px; border-block:1px solid #E1E7E6; font-weight:500; }
+#listing td, #listing th { padding:0 10px; text-align:inherit; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+#listing td { border-bottom:1px solid #E8ECEC; height:46px; }
+#listing td:nth-child(2), .card b { font-size:15px; font-weight:700; }
+#listing td:is(:first-child,:nth-child(3)), #paging, #notes, .empty, .pair span { color:#4A5F65; }
+#listing .number { text-align:right; }
+#listing .deadline { padding-left:28px; }
+#listing .rate { font-weight:bold; }
+#listing .source { text-align:center; }
+#listing a { color:#2F6B66; text-decoration:underline; }
+.tag { background:#EEF1F1; color:#4A5F65; font-size:13px; padding:1px 8px; border-radius:5px; }
+#paging { margin-top:14px; align-items:center; }
+#paging button { margin-left:6px; }
+.empty { text-align:center; padding:54px 0 50px; font-size:15px; border-bottom:1px solid #E8ECEC; }
+.empty button { display:block; margin:16px auto 0; }
+#notes { margin-top:18px; line-height:1.9; }
+#awards > button { display:block; margin:26px auto; width:auto; }
+@media(min-width:1000px) and (max-width:1250px){
+  #awards { margin-inline:20px; }
+  .results { padding-inline:12px; }
+}
+@media(max-width:999px){
+  .award-page .app-header { height:56px; padding:0 14px; }
+  .award-page .brand-sub, .award-page .language-btn.active { display:none; }
+  .award-page .brand { flex:1; width:auto; min-width:0; }
+  .award-page .brand h1 { font-size:16px; }
+  .award-page .brand-icon { width:26px; height:26px; }
+  .award-page #membershipMenu a { padding:6px 8px; }
+  .award-page .header-top-row { gap:6px; }
+  #awards { margin:14px 16px 90px; }
+  #awards h2 { font-size:16px; }
+  .heading { display:block; }
+  #stamp { margin-top:5px; }
+  .panel { margin-top:12px; border-radius:16px; }
+  #summary { padding:12px 0; text-align:left; font-size:13px; }
+  #summary div { padding-left:12px; }
+  #summary strong { font-size:22px; }
+  #summary span, #notes { font-size:13px; }
+  .results { padding:0 16px 14px; }
+  #tabs { font-size:15px; gap:22px; }
+  #tools { gap:8px; margin:12px 0 0; }
+  #period { width:100%; }
+  #period button { padding-inline:2px; }
+  #awards #query { width:0; flex:1; padding-inline:10px; }
+  #conditions { display:block; }
+  #sheet { width:100%; max-width:none; inset:auto 0 0; margin:0; border:none; border-radius:18px 18px 0 0; padding:20px; }
+  #sheet[open] { animation:slide-in .18s ease-out; }
+  #sheet form { margin-top:12px; text-align:right; }
+  #filters { flex-direction:column; }
+  #filters label { justify-content:space-between; padding:12px; }
+  .empty { white-space:pre-line; word-break:keep-all; text-wrap:balance; }
+  .card { border-bottom:1px solid #E8ECEC; padding:12px 0; }
+  #awards .card button { width:100%; border:0; padding:0; text-align:left; display:block; }
+  .card b, .pair > * { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pair > :last-child { max-width:72%; flex-shrink:0; }
+  .card button .pair { margin-top:4px; }
+  .detail { background:#F5F8F7; border-radius:10px; padding:9px 12px; margin-top:8px; font-size:13px; line-height:1.75; }
+  #paging { justify-content:center; }
+  #notes { line-height:1.85; }
+}
+@keyframes slide-in { from { transform:translateY(100%); } }
+@media(prefers-reduced-motion:reduce){ #sheet[open] { animation:none; } }
+
+.award-page #membershipMenu { margin-left:auto; }
+.award-page .language-switch { margin-left:0; }
+@media(min-width:1000px){
+  .award-page .app { background:linear-gradient(to right, white var(--nav-width), #EEF3F2 var(--nav-width)); }
+}
+
+html[lang=en] #listing td:has(.tag) { padding-inline:2px; }
+html[lang=en] .tag { padding-inline:3px; }
+@media(max-width:450px){
+  html[lang=en] .award-page .brand h1 { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
