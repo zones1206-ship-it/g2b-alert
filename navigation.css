@@ -1,6 +1,5 @@
-.bottom-nav-item, .more-toggle { font-size:13px; justify-content:center; text-decoration:none; }
+.bottom-nav-item, .more-toggle { font-size:13px; line-height:18px; justify-content:center; text-decoration:none; }
 .bottom-nav-item.active::before { background:#0D2939; }
-.award-link { padding:12px 0 11px; min-height:0; white-space:nowrap; }
 .bottom-nav .active { font-weight:700; color:#0D2939; }
 .more-toggle { display:none; }
 #moreNav { margin:auto 12px 64px auto; border:1px solid #E1E7E6; border-radius:16px; padding:8px; }
@@ -13,11 +12,9 @@
   .bottom-nav-item { min-height:0; padding-inline:0; }
 }
 @media(max-width:999px){
-  .bottom-nav { position:fixed; inset:auto 0 0; display:grid; grid-template-columns:repeat(5,1fr); }
-  .bottom-nav [data-tab]:is([data-tab=funding],[data-tab=stats],[data-tab=settings],[data-tab=calendar]), .bottom-nav svg { display:none; }
-  .more-toggle { display:block; border:none; background:white; color:#4A5F65; position:relative; }
+  .bottom-nav { position:fixed; inset:auto 0 0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .bottom-nav [data-tab]:is([data-tab=funding],[data-tab=stats],[data-tab=settings],[data-tab=calendar]) { display:none; }
+  .more-toggle { display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0 8px; font-weight:600; border:none; background:white; color:#4A5F65; position:relative; }
   .more-toggle.active::before { content:""; position:absolute; inset:0 20% auto; height:3px; background:#0D2939; }
   .bottom-nav-item span { white-space:nowrap; }
-  .wide-name { display:none; }
 }
-@media(min-width:1000px){ .short-name { display:none; } }
