@@ -109,3 +109,24 @@ html[lang=en] .tag { padding-inline:3px; }
 @media(max-width:450px){
   html[lang=en] .award-page .brand h1 { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }
+
+#counts { text-align:center; font-size:14px; font-weight:600; margin:10px 0 -7px; color:#3f5e67; white-space:pre-wrap; }
+#filters { flex-wrap:wrap; gap:6px; }
+#filters label { min-height:36px; }
+#filters label.selected { background:#eef7f4; }
+#filters label.selected select { background:transparent; }
+#listing small { display:block; font-size:12px; color:#526c74; font-weight:400; margin:3px 0; line-height:1.4; }
+.state { display:inline-block; font-size:12px; font-weight:700; padding:2px 6px; border-radius:4px; margin:0 4px 3px 0; white-space:nowrap; }
+.final { color:#106157; background:#e2f4ed; }
+.review { color:#874600; background:#fff1d6; }
+.unsold { color:#5a5962; background:#eeeef2; }
+#listing td { padding:10px 7px; line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
+#listing td:nth-child(2) { word-break:keep-all; }
+#listing tr:hover td { background:#f7fbfa; }
+#listing .card b, #listing .pair > * { white-space:normal; overflow-wrap:anywhere; }
+#listing .card .pair { align-items:center; }
+#listing .card .pair b { text-align:right; }
+#listing .card .pair > :last-child { max-width:62%; }
+@media(min-width:1000px) and (max-width:1160px){
+  #listing td, #listing th { padding-inline:4px; font-size:13px; }
+}
