@@ -454,6 +454,12 @@ h1, h2, h3, h4,
 .guest-signup .primary-btn { width: 100%; font-size: 14px; white-space: nowrap; text-decoration: none; }
 .guest-signup ul { margin: 10px 0 0; padding-inline-start: 20px; color: var(--ink-soft); font-size: 14px; }
 .guest-signup li + li { margin-top: 3px; }
+.account-details {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px;
+  margin: 12px 0 18px; font-size: 14px;
+}
+.account-details dt { color: var(--muted); }
+.account-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .account-delete { display: inline-block; border: 1px solid var(--line-strong); }
 [hidden].primary-btn, [hidden].ghost-btn, .region-filter[hidden], .kpi-mini-row[hidden] { display: none; }
 

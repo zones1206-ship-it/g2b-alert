@@ -10,9 +10,26 @@
   });
   window.g2bMemberClient=client;
   let user=null,admin=false,revision=0;
+  function maskedEmail(email){
+    if(typeof email!=='string' || !/^[^@\s]+@[^@\s]+$/.test(email))return '—';
+    const [local,domain]=email.split('@');
+    return Array.from(local).slice(0,2).join('')+'***@'+domain;
+  }
+  function linkedProviders(providers,en){
+    const names=[
+      ['google',en?'Google':'구글'], ['kakao',en?'Kakao':'카카오'],
+      ['custom:naver',en?'Naver':'네이버'], ['email',en?'Email':'이메일'],
+    ];
+    const linked=new Set(Array.isArray(providers)?providers:[]);
+    return names.filter(([id])=>linked.has(id)).map(([,name])=>name).join(' · ') || '—';
+  }
   function render(){
     const en=document.documentElement.lang==='en';
-    if(settings)settings.hidden=!user;
+    if(settings){
+      settings.hidden=!user;
+      document.getElementById('accountEmail').textContent=user?maskedEmail(user.email):'';
+      document.getElementById('accountProviders').textContent=user?linkedProviders(user.app_metadata?.providers,en):'';
+    }
     menu.replaceChildren();
     function link(text,url){const a=document.createElement('a');a.textContent=text;a.href=url;a.className='logout-link';menu.append(a);}
     if(user){
@@ -25,7 +42,7 @@
       menu.lastElementChild.dataset.signupCta='';
     }
   }
-  client.auth.onAuthStateChange((_event,session)=>{const current=++revision;admin=false;if(!session){user=null;render();return;}setTimeout(async()=>{try{const {data,error}=await client.auth.getUser();if(current!==revision)return;user=error?null:data?.user;render();if(user){const result=await client.rpc('is_usage_admin');if(current!==revision)return;admin=!result.error&&result.data===true;render();}}catch{if(current===revision){user=null;admin=false;render();}}},0);});
+  client.auth.onAuthStateChange((_event,session)=>{const current=++revision;admin=false;if(!session || user?.id!==session.user?.id){user=null;render();}if(!session)return;setTimeout(async()=>{try{const {data,error}=await client.auth.getUser();if(current!==revision)return;user=error?null:data?.user;render();if(user){const result=await client.rpc('is_usage_admin');if(current!==revision)return;admin=!result.error&&result.data===true;render();}}catch{if(current===revision){user=null;admin=false;render();}}},0);});
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   render();
 })();
