@@ -1,77 +1,9 @@
 {
-  "updatedAt": "2026-12-16T10:00:15+00:00",
+  "updatedAt": "2026-12-16T11:20:32+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
-    {
-      "id": "mofcomff8080819e42905601a212173fd1089b",
-      "title": "제6세대 플렉시블 액티브 매트릭스 유기발광 디스플레이 소자 （AMOLED） 생산라인 프로젝트 - 국제 입찰공고 (1)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "중국 안후이성",
-      "status": "진행중",
-      "dueDate": "2026-12-16",
-      "postedDate": "2026-11-25",
-      "keywords": [
-        "디스플레이 장비"
-      ],
-      "classificationStatus": "확정",
-      "org": "허페이 웨이신눠(Visionox) 과학기술 유한공사",
-      "source": "중국국제초표망(MOFCOM)",
-      "sourceCode": "MOFCOM",
-      "noticeType": "정식입찰",
-      "projectNo": "4197-214VISIONOX3/219",
-      "equipmentStatus": "장비",
-      "industry": "디스플레이",
-      "firstSeenAt": "2026-11-26T04:01:32+00:00",
-      "titlePinyinCount": 0,
-      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202611/ff8080819e42905601a212173fd1089b.html",
-      "englishTitle": "Sixth-generation flexible AMOLED production line project - International invitation to bid (1)",
-      "englishTitleSource": "machine",
-      "participation": {
-        "items": [
-          {
-            "name": "스퍼터링 장비"
-          }
-        ],
-        "purchaseEnd": "2026-12-02"
-      }
-    },
-    {
-      "id": "mofcomff8080819e42905601a1f851f676730f",
-      "title": "BOE(징둥팡) 제8.6세대 AMOLED 생산라인 프로젝트 - 국제입찰 정정·변경 공고 (2)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "중국 쓰촨성",
-      "status": "진행중",
-      "dueDate": "2026-12-17",
-      "postedDate": "2026-11-20",
-      "keywords": [
-        "디스플레이 장비"
-      ],
-      "classificationStatus": "확정",
-      "org": "청두 BOE(징둥팡) 디스플레이 기술 유한공사",
-      "source": "중국국제초표망(MOFCOM)",
-      "sourceCode": "MOFCOM",
-      "noticeType": "정식입찰",
-      "projectNo": "4197-244BOECDDT01/400",
-      "equipmentStatus": "장비",
-      "industry": "디스플레이",
-      "firstSeenAt": "2026-11-23T02:13:50+00:00",
-      "titlePinyinCount": 0,
-      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202611/ff8080819e42905601a1f851f676730f.html",
-      "englishTitle": "BOE Gen 8.6 AMOLED production line project - International tender clarification or amendment (2)",
-      "englishTitleSource": "machine",
-      "participation": {
-        "items": [
-          {
-            "name": "건식 식각기 개조"
-          }
-        ],
-        "purchaseEnd": "2026-11-23"
-      }
-    },
     {
       "id": "jetro406305",
       "title": "반도체 웨이퍼/칩 접합 장비 1식",
@@ -106,10 +38,72 @@
       }
     },
     {
+      "id": "ted4d86067a-d516-41b3-9200-da49346d1f05-LOT-0001",
+      "title": "물리기상증착(PVD) 장비",
+      "country": "체코",
+      "countryCode": "CZ",
+      "status": "진행중",
+      "dueDate": "2026-12-22",
+      "postedDate": "2026-11-24",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "org": "Vysoké učení technické v Brně",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
+      "noticeType": "정식입찰",
+      "projectNo": "814401-2026",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "물리기상증착(PVD)",
+      "firstSeenAt": "2026-12-16T11:20:32+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/814401-2026",
+      "englishTitle": "PVD system",
+      "participation": {
+        "items": [
+          {
+            "name": "물리기상증착(PVD) 장비",
+            "englishName": "PVD system"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ted6c9f579b-4bf6-475a-9f4d-c389fd614aba-LOT-0001",
+      "title": "웨이퍼 레벨 번인 시험기",
+      "country": "벨기에",
+      "countryCode": "BE",
+      "status": "진행중",
+      "dueDate": "2027-01-04",
+      "postedDate": "2026-11-24",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "org": "Universiteit Gent",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
+      "noticeType": "정식입찰",
+      "projectNo": "815652-2026",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "firstSeenAt": "2026-12-16T11:20:32+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/815652-2026",
+      "englishTitle": "Wafer level burn-in system",
+      "participation": {
+        "items": [
+          {
+            "name": "웨이퍼 레벨 번인 시험기",
+            "englishName": "Wafer level burn-in system"
+          }
+        ]
+      }
+    },
+    {
       "id": "ted5742cffc-5b85-4e16-b430-0c02416f4518-LOT-0001",
       "title": "원자층증착(ALD) 장비",
       "country": "독일",
       "countryCode": "DE",
+      "status": "진행중",
       "dueDate": "2027-01-04",
       "postedDate": "2026-11-26",
       "keywords": [
@@ -136,34 +130,32 @@
       }
     },
     {
-      "id": "jetro409238",
-      "title": "초전도 및 금속 박막 처리를 위한 클러스터 형 건식 식각 장비 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2027-01-20",
-      "postedDate": "2026-11-26",
+      "id": "teddfd8bee1-e099-49f8-a8c8-5f24602be5b7-LOT-0000",
+      "title": "리소그래피 시스템",
+      "country": "핀란드",
+      "countryCode": "FI",
+      "status": "진행중",
+      "dueDate": "2027-01-07",
+      "postedDate": "2026-12-02",
       "keywords": [
         "반도체 장비"
       ],
-      "classificationStatus": null,
-      "org": "일본 산업기술종합연구소(AIST) - 이바라키",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
+      "org": "Aalto University Foundation sr",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
       "noticeType": "정식입찰",
-      "projectNo": "2026112600250001",
+      "projectNo": "838829-2026",
       "equipmentStatus": "장비",
       "industry": "반도체",
-      "process": "건식 식각",
-      "firstSeenAt": "2026-11-26T04:01:32+00:00",
-      "originalUrl": "https://www.jetro.go.jp/en/database/procurement/national/articles/409238/2026112600250001.html",
-      "englishTitle": "Cluster-type dry etching system for superconducting and metallic thin films processing 1 set",
+      "process": "노광",
+      "firstSeenAt": "2026-12-16T11:20:32+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/838829-2026",
+      "englishTitle": "Electron beam imaging, metrology, and lithography system",
       "participation": {
         "items": [
           {
-            "name": "초전도 및 금속 박막 처리를 위한 클러스터 형 건식 식각 장비",
-            "englishName": "Cluster-type dry etching system for superconducting and metallic thin films processing"
+            "name": "리소그래피 시스템",
+            "englishName": "Lithography system"
           }
         ]
       }
@@ -174,13 +166,17 @@
     "2026-12-17": 6,
     "2026-12-18": 2,
     "2026-12-21": 5,
-    "2026-12-22": 6,
+    "2026-12-22": 7,
     "2026-12-24": 4,
     "2026-12-25": 1,
     "2026-12-29": 3,
     "2026-12-31": 1,
-    "2027-01-04": 1,
+    "2027-01-04": 2,
     "2027-01-05": 5,
+    "2027-01-07": 2,
+    "2027-01-08": 1,
+    "2027-01-15": 2,
+    "2027-01-18": 1,
     "2027-01-20": 1
   },
   "openStats": {
@@ -219,6 +215,7 @@
     "2026-12-22": {
       "domestic": 6,
       "discovered": {
+        "2026-12-16": 1,
         "2026-12-14": 6
       }
     },
@@ -254,7 +251,8 @@
     "2027-01-04": {
       "domestic": 0,
       "discovered": {
-        "2026-11-28": 1
+        "2026-11-28": 1,
+        "2026-12-16": 1
       }
     },
     "2027-01-05": {
@@ -262,6 +260,30 @@
       "discovered": {
         "2026-12-16": 3,
         "2026-12-15": 2
+      }
+    },
+    "2027-01-07": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-16": 2
+      }
+    },
+    "2027-01-08": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-16": 1
+      }
+    },
+    "2027-01-15": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-16": 2
+      }
+    },
+    "2027-01-18": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-16": 1
       }
     },
     "2027-01-20": {
@@ -274,7 +296,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-16T19:13:21+09:00",
+    "updatedAt": "2026-12-16T20:32:06+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
