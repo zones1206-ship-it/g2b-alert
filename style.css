@@ -828,7 +828,7 @@ h1, h2, h3, h4,
   .language-switch { margin-left: 0; }
   .hero-top { align-items: flex-start; min-width: 0; }
   .hero-top > * { min-width: 0; }
-  .hero-split { max-width: 46%; word-break: normal; }
+  .hero-split { flex: none; white-space: nowrap; }
   .wafer-wrap { width: 100%; }
   .process-filter-row { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-bottom: 3px; }
   .filter-row .chip { flex-shrink: 0; }

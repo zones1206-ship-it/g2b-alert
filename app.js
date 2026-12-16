@@ -129,7 +129,7 @@ function englishNoticeTitle(item) {
 function renderEnglishTitleStatus(item) {
   if (state.locale !== "en") return "";
   const title = englishNoticeTitle(item);
-  if (!title) return '<span class="notice-title-status">English title pending</span>';
+  if (!title) return "";
   if (item.englishTitleSource === "machine" && title === item.englishTitle) {
     return '<span class="notice-title-status">Machine translated</span>';
   }
@@ -138,15 +138,20 @@ function renderEnglishTitleStatus(item) {
 
 function baseDisplayTitle(item) {
   if (state.locale === "en") {
-    return englishNoticeTitle(item)
-      || item.koreanTitle || item.translatedTitle || item.title || item.originalTitle
-      || item.originalJapaneseTitle || "Notice title unavailable";
+    return englishNoticeTitle(item) || "English title pending";
   }
   return item.title || item.originalTitle || "";
 }
 
 function renderOriginalTitle(item) {
   if (state.locale !== "en" || (item.englishTitleSource !== "machine" && isEnglishText(item.englishTitle))) return "";
+  if (!englishNoticeTitle(item)) {
+    const source = [item.koreanTitle, item.title, item.translatedTitle, item.originalTitle, item.originalJapaneseTitle];
+    const korean = source.find(value => /\p{Script=Hangul}/u.test(value));
+    const text = korean || source.find(Boolean);
+    if (!text) return "";
+    return `<span class="notice-original-title">${korean ? "Korean title" : "Source title"} · ${escapeHtml(text)}</span>`;
+  }
   const original = item.originalJapaneseTitle || item.originalTitle;
   if (!original || original.trim() === baseDisplayTitle(item).trim()) return "";
   return `<span class="notice-original-title">${uiText("원문 제목", "Original title")} · ${escapeHtml(original)}</span>`;
@@ -921,7 +926,7 @@ function renderNoticeHistory(item) {
     if (!["https:", "http:"].includes(url.protocol)) return "";
     const labelText = [sourceBadgeLabel(version), version.postedDate, displayTitle(version)].join(" · ");
     const deadline = version.dueDate ? ` · ${t("deadline")} ${version.dueDate}` : "";
-    return `<li><a href="${escapeHtml(url.href.replace(/"/g, "%22"))}" target="_blank" rel="noopener">${escapeHtml(labelText + deadline)}</a>${renderEnglishTitleStatus(version)}</li>`;
+    return `<li><a href="${escapeHtml(url.href.replace(/"/g, "%22"))}" target="_blank" rel="noopener">${escapeHtml(labelText + deadline)}</a>${renderEnglishTitleStatus(version)}${renderOriginalTitle(version)}</li>`;
   }).join("");
   return rows ? `<details class="detail-section notice-history"><summary>${uiText("이전 공고 및 다른 출처", "Earlier notices and other sources")}</summary><ul class="attachment-list">${rows}</ul></details>` : "";
 }
@@ -1698,6 +1703,7 @@ function probeDie(noticeId) {
   probe.innerHTML = `
     <div class="probe-body">
       <p class="probe-title">${escapeHtml(displayTitle(item))}</p>
+      ${renderOriginalTitle(item)}
       ${renderEnglishTitleStatus(item)}
       <p class="probe-meta">${escapeHtml(label(item.country) || t("countryUnknown"))} · ${escapeHtml(due)}${left}</p>
     </div>
@@ -1745,8 +1751,8 @@ function renderHome() {
       ${showMemberDashboard ? `<p class="hero-split">
         ${uiText("국내", "Korea")}<b>${stats.domestic}</b><br>
         ${uiText("해외", "International")}<b>${stats.overseas}</b><br>
-        ${uiText("이번 주 새 공고", "New this week")}<b class="up">+${stats.newThisWeek}</b><br>
-        ${uiText("마감일 미확인", "Deadline unverified")}<b>${stats.unknownDeadline}</b>
+        ${uiText("7일 신규", "New 7d")}<b class="up">+${stats.newThisWeek}</b><br>
+        ${uiText("마감 미확인", "Unverified")}<b>${stats.unknownDeadline}</b>
       </p>` : ""}
     </div>
     <div class="wafer-wrap">
