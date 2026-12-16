@@ -51,6 +51,7 @@ function loadLocale() {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (saved === "en" || saved === "ko") return saved;
   } catch (e) {}
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).get("lang") === "en") return "en";
   return typeof navigator !== "undefined" && !navigator.language.toLowerCase().startsWith("ko") ? "en" : "ko";
 }
 
