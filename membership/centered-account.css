@@ -19,7 +19,9 @@ main{display:block;max-width:460px;min-height:0;margin:0 auto 30px;padding:0;bor
 .account-card[data-entry=signup] .social-buttons{flex-direction:column;gap:14px}
 .account-card[data-entry=signup] .social-buttons button.social-icon{position:relative;flex:auto;min-height:52px;flex-direction:row;justify-content:center;gap:12px;width:100%;border:1px solid #cfd7e1;border-radius:7px;font-size:15px;background:#fff}
 .account-card[data-entry=signup] .social-buttons button.social-icon.kakao{background:#fee500;border-color:#fee500;color:#191919}
-.account-card[data-entry=signup] .social-buttons button.social-icon.naver{background:#03c75a;border-color:#03c75a;color:#fff}
+.account-card[data-entry=signup] .social-buttons button.social-icon.naver{background:#03a94d;border-color:#03a94d;color:#fff;gap:8px}
+.account-card[data-entry=signin] .social-icon.naver{background:radial-gradient(circle at 50% 24px,#03a94d 23.5px,transparent 24px)}
+.account-card[data-entry=signin] .social-icon.naver svg{width:20px;height:20px;margin:14px;color:#fff;overflow:visible}
 .account-card[data-entry=signup] .social-icon img{width:26px;height:26px}
 .social-buttons button.social-icon{position:relative}
 .social-buttons button:disabled{opacity:.48;cursor:not-allowed}

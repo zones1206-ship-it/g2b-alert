@@ -4,8 +4,8 @@ window.MEMBERSHIP_CONFIG = Object.freeze({
   publishableKey: 'sb_publishable_98wOEJWzKgqI-8XDBNG3yQ_fEmSbNTF',
   // Registration is open. Verified members can load the complete notice feed.
   registrationReady: true,
-  // Google is published; Kakao login is enabled. NAVER awaits public review.
-  socialProviders: Object.freeze({google: true, kakao: true, 'custom:naver': false}),
+  // Google is published; Kakao login is enabled. NAVER permits registered testers during review preparation.
+  socialProviders: Object.freeze({google: true, kakao: true, 'custom:naver': true}),
   policyVersion: '2026-11-28',
   termsUrl: 'https://zones1206-ship-it.github.io/g2b-alert/membership/terms.html',
   privacyUrl: 'https://zones1206-ship-it.github.io/g2b-alert/membership/privacy.html',

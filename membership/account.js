@@ -41,6 +41,7 @@
     signedIn: ['로그인됐습니다.', 'You are logged in.'], signedOut: ['로그아웃됐습니다.', 'You are logged out.'],
     updated: ['비밀번호를 변경했습니다.', 'Your password has been changed.'],
     busy: ['요청을 처리 중입니다.', 'A request is already in progress.'],
+    naverPending: ['네이버 로그인은 준비 중입니다. 구글·카카오로 로그인해 주세요', 'NAVER login is not available yet. Please use Google or Kakao.'],
     linkRequired: ['기존 가입 방법으로 로그인한 뒤 ‘현재 계정에 네이버 연결’을 눌러주세요.', 'Sign in with your existing method, then choose “Link NAVER to this account”.'],
     identityExists: ['이 네이버 계정은 다른 회원 계정에 연결되어 있습니다. 기존 계정으로 로그인하거나 운영팀에 문의해주세요.', 'This NAVER account is linked to another member. Sign in to that account or contact support.'],
   };
@@ -50,13 +51,28 @@
     $('status').textContent = key ? t(key) : '';
     $('status').dataset.error = String(error);
   }
+  const naverAttempt = recent.attempt() === 'custom:naver';
+  const callbackError = window.MemberAuth.callbackError(location.search, location.hash);
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const tokenReturn = fragment.has('access_token') || fragment.has('refresh_token');
+  const codeReturn = new URLSearchParams(location.search).has('code');
+  function failedReturn(reason) {
+    recent.cancel();
+    signupIntent.clear();
+    history.replaceState(null, '', location.pathname);
+    mode = 'signin';
+    status(naverAttempt ? 'naverPending' : reason, true);
+    view();
+  }
+  // Remove provider errors before the SDK parses the callback.
+  if (callbackError) history.replaceState(null, '', location.pathname);
   let auth, controller, signupCode, lifecycle;
   try {
     if (!config.url.startsWith('https://') || !config.publishableKey.startsWith('sb_publishable_')) throw new Error();
     const callback = new URL('./', location.href);
     callback.search = ''; callback.hash = '';
     const client = window.supabase.createClient(config.url, config.publishableKey, {
-      auth: {flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true},
+      auth: {flowType: tokenReturn && naverAttempt ? 'implicit' : 'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true},
     });
     auth = client.auth; lifecycle = window.MemberLifecycle.create(client, config.policyVersion, window.UsageAttribution?.readSessionSource);
     controller = window.MemberAuth.createController(auth, config, callback.href); signupCode = window.SignupCode.mount(auth, $("accountForm"), () => $("email").value, () => locale);
@@ -216,7 +232,10 @@
     recent.begin(button.dataset.provider);
     if(mode==='signup')signupIntent.begin();else signupIntent.clear();
     const result = await controller.social(button.dataset.provider);
-    if(result.error){recent.cancel();signupIntent.clear();}
+    if(result.error){
+      recent.cancel();signupIntent.clear();
+      if(button.dataset.provider === 'custom:naver') result.error = 'naverPending';
+    }
     sending = false; status(result.error || result.message, Boolean(result.error)); view();
   }));
   document.querySelectorAll('[data-locale]').forEach(button => button.addEventListener('click', () => {
@@ -273,7 +292,7 @@
             member = !error ? data?.user || null : null;
             // Navigate only after server verification; keep recovery and failed
             // identity-linking flows on this page. Never put tokens in the URL.
-            if (member && mode !== 'update' && !window.MemberAuth.callbackError(location.search, location.hash) && !lastStatus.match(/^(identityExists|linkRequired)$/)) {
+            if (member && mode !== 'update' && !lastStatus.match(/^(identityExists|linkRequired|naverPending)$/)) {
               continueToNotices();
               return;
             }
@@ -282,12 +301,13 @@
         }, 0);
       }
     });
-    const callbackError = window.MemberAuth.callbackError(location.search, location.hash);
-    if (callbackError) {
-      recent.cancel();
-      signupIntent.clear();
-      history.replaceState(null, '', location.pathname); status(callbackError, true);
+    if (!callbackError && (tokenReturn || codeReturn)) {
+      auth.initialize().then(({error}) => {
+        history.replaceState(null, '', location.pathname);
+        if (error) failedReturn('connection');
+      }).catch(() => failedReturn('connection'));
     }
   }
+  if (callbackError) failedReturn(callbackError);
+  else if (!auth && (tokenReturn || codeReturn)) failedReturn('connection');
 })();
-

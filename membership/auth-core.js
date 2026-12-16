@@ -25,7 +25,7 @@
   function callbackError(search, hash) {
     const query = new URLSearchParams(search), fragment = new URLSearchParams(hash.replace(/^#/, ''));
     const get = key => fragment.get(key) || query.get(key) || '';
-    if (!get('error')) return null;
+    if (!get('error') && !get('error_code') && !get('error_description')) return null;
     const description = get('error_description');
     if (get('error_code') === 'identity_already_exists') return 'identityExists';
     if (description.includes('already belongs')) return 'linkRequired';
