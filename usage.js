@@ -55,7 +55,12 @@
     return session ? sessionSource(session) : null;
   }
 
-  function createTracker({storage, send, sendVisit=send, sendSignupClick, uuid, now=Date.now, utmSource='direct'}) {
+  function excluded(storage, browser) {
+    if(browser?.webdriver || /playwright|headless|webdriver/i.test(browser?.userAgent || ''))return true;
+    try { return storage?.getItem('g2b-usage-excluded') === '1'; } catch { return false; }
+  }
+
+  function createTracker({storage,browser, send, sendVisit=send, sendSignupClick, uuid, now=Date.now, utmSource='direct'}) {
     let memory=null;
     const pending=new Set(), done=new Set();
     function session(){
@@ -69,6 +74,7 @@
       memory=value;return value;
     }
     async function record(event='', dispatch=sendVisit){
+      if(excluded(storage,browser))return;
       const value=session(), {id}=value, key=id+':'+event;
       if(done.has(key)||pending.has(key))return;
       pending.add(key);
@@ -86,10 +92,19 @@
   const client=root.g2bMemberClient;
   if(!client || !root.crypto?.randomUUID)return;
   async function send(rpc, args){
+    // The recording RPCs also check auth.uid() in the same transaction.
+    const session=await client.auth.getSession();
+    if(session.error)throw session.error;
+    if(session.data.session){
+      const admin=await client.rpc('is_usage_admin');
+      if(admin.error)throw admin.error;
+      if(admin.data===true)return;
+    }
+    if(excluded(storage,root.navigator))return;
     const {error}=await client.rpc(rpc,args);if(error)throw error;
   }
   const tracker=createTracker({
-    storage,uuid:()=>crypto.randomUUID(),
+    storage,browser:root.navigator,uuid:()=>crypto.randomUUID(),
     utmSource:getUtmSource(root.location.search,document.referrer,root.location.origin),
     send:(session_id,notice_id)=>send('record_usage',{session_id,notice_id}),
     sendVisit:async(session_id,_,utm_source)=>{

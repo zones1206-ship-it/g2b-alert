@@ -178,6 +178,7 @@
   $('login').textContent=t('로그인 화면으로','Go to login');$('login').hidden=state!=='denied';
   $('status').textContent=state==='loading'?t('관리자 권한 확인 중…','Checking administrator access…'):state==='denied'?t('관리자 계정으로 로그인해야 통계를 볼 수 있습니다.','Sign in with an administrator account to view statistics.'):state==='error'?t('통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.','Could not load statistics. Please reload this page.'):t('관리자 전용 · 한국 시간 기준','Administrators only · Korea Standard Time');
   $('stats').hidden=state!=='ready';if(state!=='ready'||!data)return;
+  renderDevice();
   $('membersTitle').textContent=t('회원 현황','Member overview');
   $('membersNote').textContent=t('관리자 계정은 고객 집계에서 제외합니다. 시험 계정은 고객 수에 포함될 수 있습니다. 로그인 인원은 오늘 마지막으로 로그인한 서로 다른 계정 수입니다.','Administrator accounts are excluded from customer totals. Test accounts may be included. Today’s sign-ins count distinct accounts whose most recent sign-in was today.');
   [['memberEmail','이메일','Email'],['memberKind','구분','Type'],['memberCreated','가입일','Joined'],['memberLogin','최근 로그인','Last sign-in']].forEach(([id,ko,english])=>$(id).textContent=t(ko,english));
@@ -197,13 +198,29 @@
   $('period').textContent=t('집계 시작: ','Counting since: ')+(data.startedAt||'—')+t(' · 오늘: ',' · Today: ')+data.today;
   $('rangeSummary').textContent=t(`선택 기간 방문 ${data.periodVisits}회 / 공고 조회 ${data.periodViews}회`,`Selected range: ${data.periodVisits} visits / ${data.periodViews} notice views`);
   $('rangeNote').textContent=data.from+' ~ '+data.to+t(' · 주별은 월요일부터, 월별은 매월 1일부터 묶습니다. 선택 범위 안의 기록만 합산합니다. ¹ 오늘이 범위 밖이면 0입니다.',' · Weeks start on Monday, months on the first. Only activity within the selected range is included. ¹ Today is zero when outside the range.');
-  $('definition').textContent=t('방문은 브라우저의 30분 세션당 1회, 공고 조회는 같은 세션에서 상세 내용을 처음 열 때 1회입니다. 관리자로 로그인한 상태에서는 방문과 조회를 집계하지 않습니다. 이전에 집계된 수치는 그대로 표시됩니다.','Each 30-minute browser session counts as one visit, and opening a notice for the first time in that session counts as one view. Activity while signed in as an administrator is excluded. Previously recorded totals are preserved.');
+  $('definition').textContent=t('방문은 브라우저의 30분 세션당 1회, 공고 조회는 같은 세션에서 상세 내용을 처음 열 때 1회입니다. 관리자로 로그인한 상태에서는 방문·조회·가입 클릭을 집계하지 않습니다.','Each 30-minute browser session counts as one visit, and opening a notice for the first time in that session counts as one view. Activity while signed in as an administrator is excluded.');
   $('notices').replaceChildren();
   for(const item of data.notices){const tr=document.createElement('tr'),td=document.createElement('td'),a=document.createElement('a'),notice=titles.get(item.notice_id);a.href='../#n='+encodeURIComponent(item.notice_id);a.textContent=notice?(en?(notice.englishTitle||notice.originalTitle||notice.title):(notice.translatedTitle||notice.title)):item.notice_id;td.append(a);tr.append(td);for(const number of [item.today,item.total]){const cell=document.createElement('td');cell.textContent=Number(number).toLocaleString();tr.append(cell);}$('notices').append(tr);}
   if(!data.notices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=t('아직 공고 조회 기록이 없습니다.','No notice views recorded yet.');tr.append(td);$('notices').append(tr);}
   renderAcquisition();
   draw();
  }
+ const deviceKey='g2b-usage-excluded';
+ function renderDevice(failed=false){
+  $('legacyNote').textContent=t('12/16 이전 기록엔 관리자 방문 일부 포함','Records before Dec 16 may include administrator visits.');
+  let excluded=false;
+  try{excluded=localStorage.getItem(deviceKey)==='1';}catch{failed=true;}
+  $('excludeDevice').disabled=excluded;
+  $('excludeDevice').textContent=excluded?t('이 기기 통계 제외 중','This browser is excluded'):t('이 기기 통계에서 빼기','Exclude this device');
+  $('deviceStatus').textContent=failed?t('브라우저 저장 권한을 확인한 뒤 다시 시도하세요.','Allow browser storage and try again.')
+   :excluded?t('로그아웃해도 이 브라우저의 방문·조회·가입 클릭은 집계하지 않습니다.','Visits, views and signup clicks stay excluded after sign-out.')
+   :t('PC와 휴대폰에서 사용하는 브라우저마다 한 번씩 설정하세요.','Set once per browser on your computer and phone.');
+ }
+ $('excludeDevice').onclick=()=>{
+  try{localStorage.setItem(deviceKey,'1');renderDevice(localStorage.getItem(deviceKey)!=='1');}
+  catch{renderDevice(true);}
+ };
+ window.addEventListener('storage',event=>{if(event.key===deviceKey||event.key===null)renderDevice();});
  async function load(){
   const from=$('from').value,to=$('to').value,days=(Date.parse(to)-Date.parse(from))/86400000;
   if(!from||!to||!Number.isFinite(days)||days<0||days>366){$('rangeError').textContent=t('시작일과 종료일을 확인해 주세요. 한 번에 최대 1년 범위로 조회할 수 있습니다.','Choose a valid date range of up to one year.');return;}
