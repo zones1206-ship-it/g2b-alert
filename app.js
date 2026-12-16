@@ -16,7 +16,6 @@ const KEYWORD_ICONS = {
   "TGV 장비": "M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z M9 12l2 2 4-4",
 };
 
-const STORAGE_KEY = "g2b-alert-selected-keywords";
 const LOCALE_STORAGE_KEY = "g2b-alert-locale";
 const PROCESS_UNKNOWN = "__unknown__";
 
@@ -438,7 +437,7 @@ const state = {
   tab: "home",
   openNoticeIds: new Set(),
   locale: loadLocale(),
-  selected: loadSelection(),
+  selected: new Set(CATEGORIES),
   selectedNoticeTypes: new Set(), // 비어있으면 "전체"(모든 정보 유형 표시)
   selectedProcesses: new Set(), // 비어있으면 모든 공정 표시
   showOnlyNew: false, // true면 NEW(48시간 이내 최초발견) 공고만 표시
@@ -644,19 +643,6 @@ function selectedCategories(values, legacy) {
   return new Set(values.filter(value => CATEGORIES.includes(value)));
 }
 
-function loadSelection() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return selectedCategories(JSON.parse(raw), !localStorage.getItem(STORAGE_KEY + "-v2"));
-  } catch (e) {}
-  return new Set(CATEGORIES);
-}
-
-function saveSelection() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
-  localStorage.setItem(STORAGE_KEY + "-v2", "1");
-}
-
 function iconSvg(keyword, size = 18) {
   const d = KEYWORD_ICONS[keyword] || "M4 4h16v16H4z";
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -680,7 +666,6 @@ function renderKeywordGrid() {
       const kw = card.dataset.keyword;
       if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
-      saveSelection();
       writeViewHash();
       card.classList.toggle("selected");
     });
@@ -707,7 +692,6 @@ function renderCategoryChips() {
       else if (state.selected.has(kw)) state.selected.delete(kw);
       else state.selected.add(kw);
       if (state.selected.size === 0) state.selected = new Set(CATEGORIES);
-      saveSelection();
       writeViewHash();
       renderCategoryChips();
       renderKeywordGrid();
@@ -1139,7 +1123,6 @@ function renderEmptyFilters(empty) {
     addFilter(uiText("분야", "Category"), [...state.selected].map(label).join(", ") ||
       uiText("선택 없음", "None selected"), () => {
       state.selected = new Set(CATEGORIES);
-      saveSelection();
     });
   }
   for (const process of state.selectedProcesses) {
@@ -1546,7 +1529,7 @@ function writeViewHash(push = false) {
 function restoreView() {
   const { tab, id, filters } = readViewHash(location.hash);
   state.openNoticeIds = id ? new Set([...filters.getAll("open").filter(value => value && value !== id), id]) : new Set();
-  state.selected = loadSelection();
+  state.selected = new Set(CATEGORIES);
   try {
     const categories = JSON.parse(filters.get("categories"));
     if (Array.isArray(categories)) state.selected = selectedCategories(categories, !filters.has("categoriesV2"));
@@ -1841,7 +1824,6 @@ function renderHome() {
   document.querySelectorAll("[data-goto-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.selected = new Set([btn.dataset.gotoCategory]);
-      saveSelection();
       showTab("tenders");
     });
   });
