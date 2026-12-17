@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T10:46:08+00:00",
+  "updatedAt": "2026-12-17T16:19:07+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -162,7 +162,6 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-17": 6,
     "2026-12-18": 2,
     "2026-12-21": 5,
     "2026-12-22": 7,
@@ -182,13 +181,6 @@
     "2027-01-20": 1
   },
   "openStats": {
-    "2026-12-17": {
-      "domestic": 5,
-      "discovered": {
-        "2026-11-23": 1,
-        "2026-12-11": 5
-      }
-    },
     "2026-12-18": {
       "domestic": 0,
       "discovered": {
@@ -308,7 +300,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-17T19:56:15+09:00",
+    "updatedAt": "2026-12-18T01:29:29+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
