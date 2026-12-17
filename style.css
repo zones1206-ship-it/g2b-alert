@@ -385,6 +385,7 @@ h1, h2, h3, h4,
 .kpi-mini-value small { font-size: 14px; font-weight: 600; margin-left: 2px; }
 .kpi-mini-sub { font-size: 13px; color: var(--si); font-weight: 600; }
 .kpi-mini-warn .kpi-mini-value { color: var(--hot); }
+.kpi-note { grid-column: 1 / -1; color: var(--ink-soft); font-size: 13px; line-height: 1.5; word-break: keep-all; }
 .kpi-mini-warn .kpi-mini-sub { color: var(--hot); }
 
 /* 공통 카드 */

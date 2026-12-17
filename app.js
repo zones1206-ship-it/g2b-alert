@@ -598,6 +598,21 @@ function latestNoticeVersions(items) {
   }
 
   const replacements = new Map();
+  // KANC 제2026-45호 and the G2B amendment cover the same single unit.
+  const agency = items.find(item => item.sourceCode === "KANC" && item.id === "cid5801");
+  const amendment = items.find(item => item.sourceCode === "G2B" && item.id === "g2bR26BK01883533");
+  if (agency && amendment && [agency, amendment].every(item =>
+    item.org?.replace(/^재단법인\s*/, "") === "한국나노기술원" &&
+    /8인치클러스터스퍼터\)?1대/.test(item.title?.replace(/\s/g, "")) &&
+    item.postedDate === "2026-12-08" && item.dueDate === "2026-12-21" &&
+    !hasClosedStatus(item))) {
+    replacements.set(agency.id, null);
+    replacements.set(amendment.id, {
+      ...amendment,
+      attachments: [...(amendment.attachments || []), ...(agency.attachments || [])],
+      noticeHistory: [agency],
+    });
+  }
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const versions = [...group].sort((a, b) => b.postedDate.localeCompare(a.postedDate) ||
@@ -1804,13 +1819,14 @@ function renderHome() {
     <button type="button" class="kpi-mini-card" id="kpiNewCard">
       <span class="kpi-mini-label">${uiText("새 진행 공고", "New open notices")}</span>
       <span class="kpi-mini-value">${stats.newCount}<small>${uiText("건", "")}</small></span>
-      <span class="kpi-mini-sub">${uiText("최근 48시간 · 오늘", "Last 48 hours · today")} +${stats.newToday}</span>
+      <span class="kpi-mini-sub">${uiText("최근 48시간", "Last 48 hours")}<br>${uiText("최근 24시간 신규", "New in last 24 hours")} +${stats.newToday}</span>
     </button>
     <button type="button" class="kpi-mini-card kpi-mini-warn" id="kpiDueSoonCard">
       <span class="kpi-mini-label">${uiText("곧 마감", "Closing soon")}</span>
       <span class="kpi-mini-value">${stats.dueSoon.length}<small>${uiText("건", "")}</small></span>
       <span class="kpi-mini-sub">${uiText("7일 안에 마감", "Due within 7 days")}</span>
     </button>
+    <small class="kpi-note">${uiText("두 조건에 모두 해당하거나 어느 쪽에도 해당하지 않는 공고가 있어 합계가 전체와 다를 수 있어요.", "Some notices fall into both groups or neither, so the counts may not add up to the total.")}</small>
   `;
   document.getElementById("kpiNewCard").addEventListener("click", () => {
     state.showOnlyNew = true;
