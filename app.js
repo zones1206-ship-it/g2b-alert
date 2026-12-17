@@ -382,7 +382,7 @@ const SOURCE_BADGE_LABELS = {
 };
 
 function sourceFullName(item) {
-  if (["BOAMP", "TENDERNED", "DS00979"].includes(item.sourceCode)) return item.source;
+  if (["BOAMP", "TENDERNED"].includes(item.sourceCode)) return item.source;
   const code = item.sourceCode;
   if (state.locale === "en") return code || (isEnglishText(item.source) ? item.source : "Unknown source");
   const ko = SOURCE_NAMES_KO[code];
@@ -1014,9 +1014,7 @@ function renderNoticeFacts(item) {
 }
 
 function renderSourceLink(item, url) {
-  const credit = item.sourceCode === "DS00979"
-    ? `<p><a href="https://financesone.worldbank.org/procurement-notice/DS00979">World Bank Group ? DS00979</a> ? <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ? ${uiText("??? ?????????.", "Titles translated and abridged.")}</p>`
-    : item.sourceCode === "BOAMP"
+  const credit = item.sourceCode === "BOAMP"
       ? `<p>DILA ? BOAMP ? Licence Ouverte 2.0 ? ${escapeHtml(item.postedDate)}</p>` : "";
   return `<a class="notice-detail-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
     ${detailLinkLabel(item)}
