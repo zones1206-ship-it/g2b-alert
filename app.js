@@ -66,7 +66,7 @@ function uiText(ko, en) {
 
 const EN_LABELS = {
   "반도체": "Semiconductor", "디스플레이": "Display", "베트남": "Vietnam", "인도": "India",
-  "미국": "United States", "독일": "Germany", "태국": "Thailand", "인도네시아": "Indonesia",
+  "사전 계약 공지": "Advance contract award notice", "캐나다": "Canada", "미국": "United States", "독일": "Germany", "태국": "Thailand", "인도네시아": "Indonesia",
   "말레이시아": "Malaysia", "멕시코": "Mexico", "브라질": "Brazil", "러시아": "Russia",
   "싱가포르": "Singapore", "필리핀": "Philippines",
   "오스트리아": "Austria", "벨기에": "Belgium", "체코": "Czechia", "덴마크": "Denmark",
@@ -412,6 +412,7 @@ const SOURCE_LINK_LABELS = {
 };
 
 const NOTICE_TYPE_LABELS = {
+  "사전 계약 공지": { label: "사전 계약 공지", cls: "notice-type-prespec" },
   "사전규격": { label: "사전규격", cls: "notice-type-prespec" },
   "자료 제출 요청": { label: "자료 제출 요청", cls: "notice-type-prespec" },
   "정식입찰": { label: "정식입찰", cls: "notice-type-formal" },
@@ -429,11 +430,11 @@ function filterType(item) {
   return item.noticeType || UNKNOWN_TYPE;
 }
 
-const TYPE_FILTERS = ["전체", "견적요청", UNKNOWN_TYPE, "사전규격", MATERIAL_REQUEST, "정식입찰", "프로젝트 정보", "공급사 모집", "수출상담회", "구매상담회", "낙찰·수주결과", "취소·철회"];
+const TYPE_FILTERS = ["전체", "견적요청", UNKNOWN_TYPE, "사전 계약 공지", "사전규격", MATERIAL_REQUEST, "정식입찰", "프로젝트 정보", "공급사 모집", "수출상담회", "구매상담회", "낙찰·수주결과", "취소·철회"];
 
 // Local SVG flags render consistently on Windows as well as mobile devices.
 const COUNTRY_FLAGS = {
-  "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us",
+  "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us", "캐나다": "ca",
   "일본": "jp", "영국": "gb", "독일": "de", "대만": "tw", "태국": "th", "인도네시아": "id",
   "말레이시아": "my", "멕시코": "mx", "브라질": "br", "러시아": "ru",
   "싱가포르": "sg", "필리핀": "ph", "오스트리아": "at",
