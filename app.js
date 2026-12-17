@@ -69,6 +69,8 @@ const EN_LABELS = {
   "사전 계약 공지": "Advance contract award notice", "캐나다": "Canada", "미국": "United States", "독일": "Germany", "태국": "Thailand", "인도네시아": "Indonesia",
   "말레이시아": "Malaysia", "멕시코": "Mexico", "브라질": "Brazil", "러시아": "Russia",
   "싱가포르": "Singapore", "필리핀": "Philippines",
+  "캄보디아": "Cambodia", "호주": "Australia", "튀르키예": "Türkiye",
+  "아랍에미리트": "United Arab Emirates", "사우디아라비아": "Saudi Arabia",
   "오스트리아": "Austria", "벨기에": "Belgium", "체코": "Czechia", "덴마크": "Denmark",
   "스페인": "Spain", "핀란드": "Finland", "프랑스": "France", "아일랜드": "Ireland",
   "이탈리아": "Italy", "네덜란드": "Netherlands", "폴란드": "Poland", "포르투갈": "Portugal",
@@ -434,16 +436,46 @@ const TYPE_FILTERS = ["전체", "견적요청", UNKNOWN_TYPE, "사전 계약 공
 
 // Local SVG flags render consistently on Windows as well as mobile devices.
 const COUNTRY_FLAGS = {
-  "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us", "캐나다": "ca",
-  "일본": "jp", "영국": "gb", "독일": "de", "대만": "tw", "태국": "th", "인도네시아": "id",
-  "말레이시아": "my", "멕시코": "mx", "브라질": "br", "러시아": "ru",
-  "싱가포르": "sg", "필리핀": "ph", "오스트리아": "at",
+  "국내": "kr", "중국": "cn", "베트남": "vn", "인도": "in", "미국": "us",
+  "캐나다": "ca", "일본": "jp", "영국": "gb", "독일": "de", "대만": "tw",
+  "태국": "th", "인도네시아": "id", "말레이시아": "my", "멕시코": "mx", "브라질": "br",
+  "러시아": "ru", "싱가포르": "sg", "필리핀": "ph", "오스트리아": "at", "벨기에": "be",
+  "체코": "cz", "덴마크": "dk", "스페인": "es", "핀란드": "fi", "프랑스": "fr",
+  "아일랜드": "ie", "이탈리아": "it", "네덜란드": "nl", "폴란드": "pl", "포르투갈": "pt",
+  "스웨덴": "se", "불가리아": "bg", "크로아티아": "hr", "키프로스": "cy", "에스토니아": "ee",
+  "그리스": "gr", "헝가리": "hu", "라트비아": "lv", "리투아니아": "lt", "룩셈부르크": "lu",
+  "몰타": "mt", "루마니아": "ro", "슬로바키아": "sk", "슬로베니아": "si", "노르웨이": "no",
+  "아이슬란드": "is", "리히텐슈타인": "li", "스위스": "ch", "캄보디아": "kh", "호주": "au",
+  "튀르키예": "tr", "아랍에미리트": "ae", "사우디아라비아": "sa",
 };
+const countryByCode = new Map();
+const codeByName = new Map();
+for (const [name, code] of Object.entries(COUNTRY_FLAGS)) {
+  countryByCode.set(code, name);
+  codeByName.set(name, code);
+  codeByName.set(EN_LABELS[name]?.toLowerCase(), code);
+}
+for (const alias of ["한국", "대한민국", "south korea"]) codeByName.set(alias, "kr");
+codeByName.set("사우디", "sa");
+const missingFlags = new Set();
+
+function countryInfo(item) {
+  const raw = String(item.country || "").trim();
+  const key = String(item.countryCode || "").trim().toLowerCase();
+  const code = countryByCode.has(key) ? key : codeByName.get(raw.toLowerCase());
+  const name = countryByCode.get(code);
+  const missing = key || raw;
+  if ((!code || (key && key !== code)) && missing && !missingFlags.has(missing)) {
+    missingFlags.add(missing);
+    console.warn("Unmapped country flag", key, raw);
+  }
+  return {code, text: name === "국내" ? uiText("한국", "Korea") : label(name || raw) || key.toUpperCase() || t("countryUnknown")};
+}
+
 function countryMarkup(item) {
-  const code=COUNTRY_FLAGS[item.country];
-  const image=code?`<img class="country-flag" src="assets/flags/${code}.svg" width="20" height="15" alt="" aria-hidden="true">`:'';
-  const countryName = item.country === "국내" ? uiText("한국", "Korea") : label(item.country);
-  return image + escapeHtml(countryName || t("countryUnknown"));
+  const {code, text} = countryInfo(item);
+  const image = code ? `<img class="country-flag" src="assets/flags/${code}.svg" width="20" height="15" alt="" aria-hidden="true">` : "";
+  return image + escapeHtml(text);
 }
 
 const state = {
@@ -1045,7 +1077,7 @@ function renderCard(item, kw) {
             ${detailRow(field("공정", "Process"), label(item.process))}
             ${equipment ? detailRow(field("장비명", "Equipment"), equipment, String)
               : detailRow(field("장비명", "Equipment"), item.equipmentName)}
-            ${detailRow(field("국가", "Country"), label(item.country))}
+            <div class="notice-detail-row"><dt>${field("국가", "Country")}</dt><dd>${countryMarkup(item)}</dd></div>
             ${detailRow(field("지역", "Region"), item.region)}
             ${detailRow(field("출처", "Source"), item.source)}
             ${delayed ? detailRow(field("갱신 상태", "Update status"), field("갱신 지연", "Update delayed")) : ""}
@@ -1146,7 +1178,7 @@ function renderEmptyFilters(empty) {
   if (!empty) return;
 
   const filters = [];
-  const addFilter = (name, value, clear) => filters.push({ name, value, clear });
+  const addFilter = (name, value, clear, flag) => filters.push({ name, value, clear, flag });
   if (state.selected.size !== CATEGORIES.length) {
     addFilter(uiText("분야", "Category"), [...state.selected].map(label).join(", ") ||
       uiText("선택 없음", "None selected"), () => {
@@ -1177,11 +1209,18 @@ function renderEmptyFilters(empty) {
   if (noticeAccess === "member") appendInterestFilters(addFilter);
 
   row.hidden = filters.length === 0;
-  for (const { name, value, clear } of filters) {
+  for (const { name, value, clear, flag } of filters) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chip chip-active";
     button.textContent = [name, value, uiText("해제", "Remove")].filter(Boolean).join(" · ");
+    if (flag) {
+      const img = document.createElement("img");
+      img.className = "country-flag";
+      img.alt = "";
+      img.src = `assets/flags/${flag}.svg`;
+      button.prepend(img);
+    }
     button.addEventListener("click", () => {
       if (clear() === false) return;
       writeViewHash();
@@ -1201,7 +1240,8 @@ function appendInterestFilters(addFilter) {
     addFilter(uiText("관심 장비", "Equipment interest"), savedInterests.equipment, () => clearInterest("equipment"));
   }
   if (savedInterests.country) {
-    addFilter(uiText("관심 국가", "Country interest"), label(country) || savedInterests.country, () => clearInterest("country"));
+    const {code, text} = countryInfo({country, countryCode: savedInterests.country});
+    addFilter(uiText("관심 국가", "Country interest"), text, () => clearInterest("country"), code);
   }
 }
 
@@ -1210,9 +1250,9 @@ function renderInterests() {
   form.hidden = noticeAccess !== "member";
   if (form.hidden) return;
   const countries = new Map(state.data.items.filter(item => item.countryCode && item.country)
-    .map(({countryCode, country}) => [countryCode, label(country)]));
+    .map(({countryCode, country}) => [countryCode, countryInfo({country, countryCode}).text]));
   if (savedInterests.country && !countries.has(savedInterests.country)) {
-    countries.set(savedInterests.country, savedInterests.country);
+    countries.set(savedInterests.country, countryInfo({countryCode: savedInterests.country}).text);
   }
   const options = [...countries].sort((a, b) => a[1].localeCompare(b[1], state.locale));
   document.getElementById("interestCountry").replaceChildren(
@@ -1727,7 +1767,7 @@ function probeDie(noticeId) {
       <p class="probe-title">${escapeHtml(displayTitle(item))}</p>
       ${renderOriginalTitle(item)}
       ${renderEnglishTitleStatus(item)}
-      <p class="probe-meta">${escapeHtml(label(item.country) || t("countryUnknown"))} · ${escapeHtml(due)}${left}</p>
+      <p class="probe-meta">${countryMarkup(item)} · ${escapeHtml(due)}${left}</p>
     </div>
     <button type="button" class="probe-open" data-open-notice="${escapeHtml(item.id)}">${uiText("공고 열기", "Open notice")}</button>`;
 }
@@ -2121,7 +2161,7 @@ function renderFundingCard(item, open) {
   const title = english ? item.titleEn : item.title;
   const summary = english ? item.summaryEn : item.summary;
   const countryName = international ? item.country : "국내";
-  const country = countryName ? countryMarkup({country: countryName}) : uiText("국제공동", "International");
+  const country = countryName ? countryMarkup(international ? item : {country: countryName}) : uiText("국제공동", "International");
   const scope = item.scope === "local-only"
     ? uiText(`${countryName} 등록 기업 대상`, `${label(countryName)}-registered businesses only`)
     : international ? uiText("한국 기업 참여 가능", "Korean companies can participate") : "";
@@ -2656,5 +2696,5 @@ function init() {
 
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 if (typeof module === "object" && module.exports) {
-  module.exports = { normalizeNoticeForDisplay, latestNoticeVersions, uniqueItems, isValidOpen, isGuestPreviewTender, isGuestKoreanTitle, equipmentHeadline, englishNoticeTitle };
+  module.exports = { COUNTRY_FLAGS, normalizeNoticeForDisplay, latestNoticeVersions, uniqueItems, isValidOpen, isGuestPreviewTender, isGuestKoreanTitle, equipmentHeadline, englishNoticeTitle };
 }
