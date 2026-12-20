@@ -1,12 +1,7 @@
 {
-  "updatedAt": "2026-12-20T10:00:59+00:00",
-  "collectionDelayed": true,
-  "delayedSources": [
-    {
-      "source": "KKJ",
-      "count": 1
-    }
-  ],
+  "updatedAt": "2026-12-20T15:44:45+00:00",
+  "collectionDelayed": false,
+  "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
     {
@@ -291,7 +286,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-20T19:12:02+09:00",
+    "updatedAt": "2026-12-21T00:56:07+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
