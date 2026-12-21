@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T00:58:06+00:00",
+  "updatedAt": "2026-12-21T11:26:37+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -130,61 +130,64 @@
       }
     },
     {
-      "id": "teddfd8bee1-e099-49f8-a8c8-5f24602be5b7-LOT-0000",
-      "title": "리소그래피 시스템",
-      "country": "핀란드",
-      "countryCode": "FI",
+      "id": "mofcomff808081a269249301a288d840834472",
+      "title": "상하이 OLED 증착 프로파일 개조 프로젝트 - 국제 입찰공고 (1)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "중국 상하이",
       "status": "진행중",
-      "dueDate": "2027-01-07",
-      "postedDate": "2026-12-02",
+      "dueDate": "2027-01-08",
+      "postedDate": "2026-12-18",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "org": "Aalto University Foundation sr",
-      "source": "EU 전자입찰공보(TED)",
-      "sourceCode": "TED",
+      "classificationStatus": "확정",
+      "org": "우한 Tianma(톈마) 유한공사 상하이 지사",
+      "source": "중국국제초표망(MOFCOM)",
+      "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
-      "projectNo": "838829-2026",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "노광",
-      "firstSeenAt": "2026-12-16T11:20:32+00:00",
-      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/838829-2026",
-      "englishTitle": "Electron beam imaging, metrology, and lithography system",
+      "projectNo": "0730-264010020005/07",
+      "equipmentStatus": "검토 필요",
+      "industry": "디스플레이",
+      "process": "증착",
+      "firstSeenAt": "2026-12-21T11:26:37+00:00",
+      "titlePinyinCount": 0,
+      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202612/ff808081a269249301a288d840834472.html",
+      "englishTitle": "Shanghai OLED evaporation profile retrofit project - International invitation to bid (1)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "리소그래피 시스템",
-            "englishName": "Lithography system"
+            "name": "OLED 증착 장비 프로파일 개조"
           }
-        ]
+        ],
+        "purchaseEnd": "2026-12-25"
       }
     }
   ],
   "openDeadlines": {
-    "2026-12-21": 5,
+    "2026-12-21": 4,
     "2026-12-22": 7,
     "2026-12-23": 1,
     "2026-12-24": 5,
     "2026-12-25": 1,
     "2026-12-28": 1,
-    "2026-12-29": 3,
+    "2026-12-29": 4,
     "2026-12-31": 1,
     "2027-01-04": 2,
     "2027-01-05": 4,
     "2027-01-07": 3,
-    "2027-01-08": 1,
+    "2027-01-08": 2,
     "2027-01-12": 1,
     "2027-01-15": 2,
     "2027-01-20": 1
   },
   "openStats": {
     "2026-12-21": {
-      "domestic": 3,
+      "domestic": 2,
       "discovered": {
         "2026-10-28": 1,
         "2026-12-08": 2,
-        "2026-12-16": 1,
         "2026-12-17": 1
       }
     },
@@ -204,9 +207,9 @@
     "2026-12-24": {
       "domestic": 0,
       "discovered": {
+        "2026-12-04": 1,
         "2026-12-18": 1,
         "2026-12-10": 1,
-        "2026-12-04": 1,
         "2026-12-08": 1,
         "2026-12-15": 1
       }
@@ -224,11 +227,12 @@
       }
     },
     "2026-12-29": {
-      "domestic": 0,
+      "domestic": 1,
       "discovered": {
         "2026-12-07": 1,
         "2026-12-08": 1,
-        "2026-12-09": 1
+        "2026-12-09": 1,
+        "2026-12-21": 1
       }
     },
     "2026-12-31": {
@@ -247,8 +251,9 @@
     "2027-01-05": {
       "domestic": 0,
       "discovered": {
-        "2026-12-16": 3,
-        "2026-12-15": 1
+        "2026-12-21": 1,
+        "2026-12-15": 1,
+        "2026-12-16": 2
       }
     },
     "2027-01-07": {
@@ -261,6 +266,7 @@
     "2027-01-08": {
       "domestic": 0,
       "discovered": {
+        "2026-12-21": 1,
         "2026-12-16": 1
       }
     },
@@ -286,7 +292,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-21T10:12:00+09:00",
+    "updatedAt": "2026-12-21T20:37:35+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
