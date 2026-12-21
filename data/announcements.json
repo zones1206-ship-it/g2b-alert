@@ -1,42 +1,9 @@
 {
-  "updatedAt": "2026-12-21T11:26:37+00:00",
+  "updatedAt": "2026-12-21T19:41:01+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
   "items": [
-    {
-      "id": "jetro406305",
-      "title": "반도체 웨이퍼/칩 접합 장비 1식",
-      "country": "일본",
-      "countryCode": "JP",
-      "region": null,
-      "status": null,
-      "dueDate": "2026-12-21",
-      "postedDate": "2026-10-27",
-      "keywords": [
-        "반도체 장비"
-      ],
-      "classificationStatus": null,
-      "org": "국립대학법인 - 구마모토",
-      "source": "JETRO (일본)",
-      "sourceCode": "JETRO",
-      "noticeType": "정식입찰",
-      "projectNo": "2026102700210001",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "본딩",
-      "firstSeenAt": "2026-10-28T00:58:10+00:00",
-      "originalUrl": "https://www.jetro.go.jp/en/database/procurement/national/articles/406305/2026102700210001.html",
-      "englishTitle": "Semiconductor wafer/chip bonding system 1 Set",
-      "participation": {
-        "items": [
-          {
-            "name": "반도체 웨이퍼/칩 접합 장비",
-            "englishName": "Semiconductor wafer/chip bonding system"
-          }
-        ]
-      }
-    },
     {
       "id": "ted4d86067a-d516-41b3-9200-da49346d1f05-LOT-0001",
       "title": "물리기상증착(PVD) 장비",
@@ -130,6 +97,37 @@
       }
     },
     {
+      "id": "teddfd8bee1-e099-49f8-a8c8-5f24602be5b7-LOT-0000",
+      "title": "리소그래피 시스템",
+      "country": "핀란드",
+      "countryCode": "FI",
+      "status": "진행중",
+      "dueDate": "2027-01-07",
+      "postedDate": "2026-12-02",
+      "keywords": [
+        "반도체 장비"
+      ],
+      "org": "Aalto University Foundation sr",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
+      "noticeType": "정식입찰",
+      "projectNo": "838829-2026",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "process": "노광",
+      "firstSeenAt": "2026-12-16T11:20:32+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/838829-2026",
+      "englishTitle": "Electron beam imaging, metrology, and lithography system",
+      "participation": {
+        "items": [
+          {
+            "name": "리소그래피 시스템",
+            "englishName": "Lithography system"
+          }
+        ]
+      }
+    },
+    {
       "id": "mofcomff808081a269249301a288d840834472",
       "title": "상하이 OLED 증착 프로파일 개조 프로젝트 - 국제 입찰공고 (1)",
       "country": "중국",
@@ -166,7 +164,6 @@
     }
   ],
   "openDeadlines": {
-    "2026-12-21": 4,
     "2026-12-22": 7,
     "2026-12-23": 1,
     "2026-12-24": 5,
@@ -183,14 +180,6 @@
     "2027-01-20": 1
   },
   "openStats": {
-    "2026-12-21": {
-      "domestic": 2,
-      "discovered": {
-        "2026-10-28": 1,
-        "2026-12-08": 2,
-        "2026-12-17": 1
-      }
-    },
     "2026-12-22": {
       "domestic": 6,
       "discovered": {
@@ -292,7 +281,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-21T20:37:35+09:00",
+    "updatedAt": "2026-12-22T04:52:50+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128358",
