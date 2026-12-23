@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T17:27:43+00:00",
+  "updatedAt": "2026-12-23T05:53:01+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -169,7 +169,7 @@
     "2026-12-25": 1,
     "2026-12-28": 1,
     "2026-12-29": 4,
-    "2026-12-31": 1,
+    "2026-12-31": 3,
     "2027-01-04": 2,
     "2027-01-05": 4,
     "2027-01-07": 3,
@@ -217,8 +217,9 @@
       }
     },
     "2026-12-31": {
-      "domestic": 0,
+      "domestic": 2,
       "discovered": {
+        "2026-12-23": 2,
         "2026-12-11": 1
       }
     },
@@ -274,8 +275,20 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-23T02:39:24+09:00",
+    "updatedAt": "2026-12-23T14:53:02+09:00",
     "items": [
+      {
+        "id": "bizinfo-PBLN_000000000128515",
+        "title": "2027년 산업기술혁신사업 통합 시행계획 공고",
+        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128515",
+        "postedDate": "2026-12-23",
+        "agency": "산업통상부",
+        "operator": "한국산업기술기획평가원",
+        "category": "기술",
+        "eligibility": "중소기업",
+        "applicationPeriod": "추후 공지",
+        "summary": "산업기술생태계 활성화 및 글로벌 경쟁력 강화를 위하여 제8차 산업기술혁신계획에 의거 산업통상부가 추진하고 있는 산업기술혁신사업의 2027년도 사업별 지원계획을 다음과 같이 공고합니다. ☞ 중소ㆍ중견기업 ※ 사업별 특성에 따라 신청자격이 다르므로 개별 사업공고를 반드시 참조 ☞ ±525kV GW급 대용량 HVDC 해저케이블 시스템 개발, AIㆍ로봇기반대형철강구조물제조자동화기술개발(R&D), AIDC소부장ㆍ클라우드기술개발ㆍ고도화 등 지원 ※ 사업별 지원내용 상이 공고문 참조"
+      },
       {
         "id": "bizinfo-PBLN_000000000128358",
         "title": "2027년 로봇활용 제조혁신 지원사업 공고",
@@ -330,24 +343,6 @@
         "eligibilityEn": "South Korea is a participating country. Check Korean funding eligibility and any separate application deadline with KIAT.",
         "summary": "첨단 제조공정과 지능형 생산 시스템 등을 개발하는 국제공동 연구개발 공모입니다.",
         "summaryEn": "An international R&D call covering advanced manufacturing processes, intelligent production systems and related areas."
-      },
-      {
-        "id": "innovate-uk-materials-2616",
-        "title": "영국 첨단소재 혁신 지원 1차 공모",
-        "url": "https://apply-for-innovation-funding.service.gov.uk/competition/2616/overview/d8e92206-e9dc-43d5-8d52-4fbfbd78339c",
-        "region": "international",
-        "titleEn": "UK National Materials Innovation Programme Investor Partnership 1",
-        "source": "Innovate UK",
-        "sourceEn": "Innovate UK",
-        "country": "영국",
-        "scope": "local-only",
-        "postedDate": "2026-11-02",
-        "deadlineAt": "2027-01-19T11:00:00+00:00",
-        "deadlineZone": "GMT",
-        "eligibility": "영국에 등록된 중소기업이 단독으로 신청하고 영국에서 프로젝트를 수행해야 합니다. 지정 투자 파트너의 신청 초대가 필요합니다.",
-        "eligibilityEn": "A UK-registered SME must apply on its own and carry out the project in the UK. An invitation from an approved investor partner is required.",
-        "summary": "차세대 전자소재와 반도체 관련 광대역갭 소재, 첨단 표면·코팅 소재 등의 연구개발과 사업화를 지원합니다.",
-        "summaryEn": "Supports R&D and commercialisation of next-generation electronic materials, wide-bandgap semiconductor materials and advanced surface or coating technologies."
       }
     ]
   }
