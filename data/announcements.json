@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T05:46:45+00:00",
+  "updatedAt": "2026-12-26T05:43:00+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
   "jetroCollectionPaused": true,
@@ -128,43 +128,37 @@
       }
     },
     {
-      "id": "mofcomff808081a269249301a288d840834472",
-      "title": "상하이 OLED 증착 프로파일 개조 프로젝트 - 국제 입찰공고 (1)",
-      "country": "중국",
-      "countryCode": "CN",
-      "region": "중국 상하이",
+      "id": "tedd138d71c-1ae4-40cd-9610-0674852ac796-LOT-0000",
+      "title": "프로브 스테이션",
+      "country": "스페인",
+      "countryCode": "ES",
       "status": "진행중",
       "dueDate": "2027-01-08",
-      "postedDate": "2026-12-18",
+      "postedDate": "2026-12-02",
       "keywords": [
-        "디스플레이 장비"
+        "반도체 장비"
       ],
-      "classificationStatus": "확정",
-      "org": "우한 Tianma(톈마) 유한공사 상하이 지사",
-      "source": "중국국제초표망(MOFCOM)",
-      "sourceCode": "MOFCOM",
+      "org": "ICFO - Institut de Ciències Fotòniques",
+      "source": "EU 전자입찰공보(TED)",
+      "sourceCode": "TED",
       "noticeType": "정식입찰",
-      "projectNo": "0730-264010020005/07",
-      "equipmentStatus": "검토 필요",
-      "industry": "디스플레이",
-      "process": "증착",
-      "firstSeenAt": "2026-12-21T11:26:37+00:00",
-      "titlePinyinCount": 0,
-      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202612/ff808081a269249301a288d840834472.html",
-      "englishTitle": "Shanghai OLED evaporation profile retrofit project - International invitation to bid (1)",
-      "englishTitleSource": "machine",
+      "projectNo": "838538-2026",
+      "equipmentStatus": "장비",
+      "industry": "반도체",
+      "firstSeenAt": "2026-12-16T11:20:32+00:00",
+      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/838538-2026",
+      "englishTitle": "Probe station",
       "participation": {
         "items": [
           {
-            "name": "OLED 증착 장비 프로파일 개조"
+            "name": "프로브 스테이션",
+            "englishName": "Probe station"
           }
-        ],
-        "purchaseEnd": "2026-12-25"
+        ]
       }
     }
   ],
   "openDeadlines": {
-    "2026-12-25": 1,
     "2026-12-28": 1,
     "2026-12-29": 5,
     "2026-12-30": 2,
@@ -180,12 +174,6 @@
     "2027-01-20": 1
   },
   "openStats": {
-    "2026-12-25": {
-      "domestic": 0,
-      "discovered": {
-        "2026-12-09": 1
-      }
-    },
     "2026-12-28": {
       "domestic": 1,
       "discovered": {
@@ -279,7 +267,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-25T14:46:46+09:00",
+    "updatedAt": "2026-12-26T14:43:01+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128526",
