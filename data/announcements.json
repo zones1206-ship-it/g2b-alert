@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2026-12-28T06:00:48+00:00",
+  "updatedAt": "2026-12-29T07:02:09+00:00",
   "collectionDelayed": false,
   "delayedSources": [],
-  "jetroCollectionPaused": true,
   "items": [
     {
       "id": "ted6c9f579b-4bf6-475a-9f4d-c389fd614aba-LOT-0001",
@@ -128,58 +127,60 @@
       }
     },
     {
-      "id": "tedd138d71c-1ae4-40cd-9610-0674852ac796-LOT-0000",
-      "title": "프로브 스테이션",
-      "country": "스페인",
-      "countryCode": "ES",
+      "id": "mofcomff808081a269249301a2bd1117da1e38",
+      "title": "상하이 OLED 증착 프로파일 개조 프로젝트 - 국제 입찰공고 (2)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "중국 상하이",
       "status": "진행중",
-      "dueDate": "2027-01-08",
-      "postedDate": "2026-12-02",
+      "dueDate": "2027-01-19",
+      "postedDate": "2026-12-28",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "org": "ICFO - Institut de Ciències Fotòniques",
-      "source": "EU 전자입찰공보(TED)",
-      "sourceCode": "TED",
+      "classificationStatus": "확정",
+      "org": "우한 Tianma(톈마) 유한공사 상하이 지사",
+      "source": "중국국제초표망(MOFCOM)",
+      "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
-      "projectNo": "838538-2026",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "firstSeenAt": "2026-12-16T11:20:32+00:00",
-      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/838538-2026",
-      "englishTitle": "Probe station",
+      "projectNo": "0730-264010020005/07",
+      "equipmentStatus": "검토 필요",
+      "industry": "디스플레이",
+      "process": "증착",
+      "firstSeenAt": "2026-12-29T07:02:09+00:00",
+      "titlePinyinCount": 0,
+      "originalUrl": "https://chinabidding.mofcom.gov.cn/bidDetail/bidding/bulletin/202612/ff808081a269249301a2bd1117da1e38.html",
+      "englishTitle": "Shanghai OLED evaporation profile retrofit project - International invitation to bid (2)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "프로브 스테이션",
-            "englishName": "Probe station"
+            "name": "OLED 증착 장비 프로파일 개조"
           }
-        ]
+        ],
+        "purchaseEnd": "2027-01-05"
       }
     }
   ],
   "openDeadlines": {
-    "2026-12-28": 1,
     "2026-12-29": 5,
     "2026-12-30": 2,
-    "2026-12-31": 3,
+    "2026-12-31": 2,
     "2027-01-04": 2,
     "2027-01-05": 4,
+    "2027-01-06": 1,
     "2027-01-07": 3,
-    "2027-01-08": 2,
-    "2027-01-12": 2,
+    "2027-01-08": 1,
+    "2027-01-12": 3,
     "2027-01-13": 3,
     "2027-01-14": 1,
     "2027-01-15": 2,
-    "2027-01-20": 1
+    "2027-01-19": 3,
+    "2027-01-20": 2,
+    "2027-02-08": 1,
+    "2027-02-17": 1
   },
   "openStats": {
-    "2026-12-28": {
-      "domestic": 1,
-      "discovered": {
-        "2026-12-17": 1
-      }
-    },
     "2026-12-29": {
       "domestic": 2,
       "discovered": {
@@ -199,8 +200,7 @@
     "2026-12-31": {
       "domestic": 2,
       "discovered": {
-        "2026-12-23": 2,
-        "2026-12-11": 1
+        "2026-12-23": 2
       }
     },
     "2027-01-04": {
@@ -218,6 +218,12 @@
         "2026-12-21": 1
       }
     },
+    "2027-01-06": {
+      "domestic": 1,
+      "discovered": {
+        "2026-12-29": 1
+      }
+    },
     "2027-01-07": {
       "domestic": 0,
       "discovered": {
@@ -228,14 +234,14 @@
     "2027-01-08": {
       "domestic": 0,
       "discovered": {
-        "2026-12-21": 1,
         "2026-12-16": 1
       }
     },
     "2027-01-12": {
-      "domestic": 1,
+      "domestic": 2,
       "discovered": {
         "2026-12-22": 1,
+        "2026-12-29": 1,
         "2026-12-17": 1
       }
     },
@@ -257,18 +263,49 @@
         "2026-12-16": 2
       }
     },
+    "2027-01-19": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-29": 3
+      }
+    },
     "2027-01-20": {
       "domestic": 0,
       "discovered": {
+        "2026-12-29": 1,
         "2026-11-26": 1
+      }
+    },
+    "2027-02-08": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-29": 1
+      }
+    },
+    "2027-02-17": {
+      "domestic": 0,
+      "discovered": {
+        "2026-12-29": 1
       }
     }
   },
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2026-12-28T15:00:49+09:00",
+    "updatedAt": "2026-12-29T16:02:10+09:00",
     "items": [
+      {
+        "id": "bizinfo-PBLN_000000000128574",
+        "title": "한국과학기술연구원 KISTㆍ경북도ㆍ구미시 국방반도체 공동연구사업 세부 연구개발과제 공동연구개발기관 모집 공고",
+        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128574",
+        "postedDate": "2026-12-29",
+        "agency": "경상북도",
+        "operator": "구미전자정보기술원",
+        "category": "기술",
+        "eligibility": "중소기업",
+        "applicationPeriod": "2026-12-28 ~ 2027-01-11",
+        "summary": "경상북도 및 구미시의 지원으로 한국과학기술연구원(KIST)과 구미전자정보기술원이 추진하는 「KIST-경북도-구미시 국방반도체 공동연구사업」의 세부 연구개발과제에 참여할 공동연구개발기관을 다음과 같이 모집하오니, 관련 기술 및 연구개발 역량을 보유한 기업 기관의 많은 참여를 바랍니다. ☞ 세부 연구개발과제별 관련 기술 및 연구개발 수행역량을 보유하고 한국과학기술연구원과 공동연구개발이 가능한 기업, 대학 및 연구기관 등 ☞ 지정공모형 연구개발(R&P) 지원 ※ 자세한 지원내용 공고문 참고"
+      },
       {
         "id": "bizinfo-PBLN_000000000128526",
         "title": "2027년 스마트공장 구축지원사업 모집 수정 공고",
@@ -304,18 +341,6 @@
         "eligibility": "중소기업",
         "applicationPeriod": "2026-12-11 ~ 2027-01-21",
         "summary": "「2027년도 로봇활용 제조혁신 지원사업」을 다음과 같이 공고하오니, 동 사업 참여를 희망하는 기업은 다음 안내에 따라 신청하시기 바랍니다. ☞ 도입기업-공급기업 컨소시엄 - (도입기업) 국내 제조기업 중「중소기업기본법」에 따른 중소기업 및「중견기업 성장촉진 및 경쟁력 강화에 관한 특별법」에 따른 중견기업 - (공급기업) 로봇자동화시스템 솔루션 보유기업(로봇 SI기업)으로서 스마트공장 사업관리시스템의 ‘공급기업 Pool’에 등록된 기업 ☞ 제조공정의 로봇자동화시스템 도입, 엔지니어링 컨설팅 및 안전 컨설팅 등 패키지 지원 - 과제당 총 사업비의 50%(최대 2.5억원) 지원"
-      },
-      {
-        "id": "bizinfo-PBLN_000000000128338",
-        "title": "[경남] 2026년 5차 뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업 지원대상기업 모집 공고",
-        "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128338",
-        "postedDate": "2026-12-10",
-        "agency": "경상남도",
-        "operator": "경남테크노파크",
-        "category": "기술",
-        "eligibility": "중소기업",
-        "applicationPeriod": "2026-12-10 ~ 2026-12-28",
-        "summary": "첨단 로봇기술 융합을 통한 뿌리산업 경쟁력 제고를 위해 경남테크노파크에서 수행 중인 “뿌리기업 맞춤형 제조로봇 공정연구 및 보급사업”을 다음과 같이 모집 공고하오니, 많은 참여바랍니다. ☞ 공정연구 지원 및 로봇보급 지원 수요 기업 기준 뿌리 업종 경남 김해시ㆍ사천시 소재 중소기업 - (수요기업) 경남지역소재 중소기업으로 제조로봇기술을 적용하여 생산공정을 자동화하고자 희망하는 뿌리업종 기업 - (공급기업) 경남지역소재 중소기업으로 로봇 및 자동화 전문기업 ※ 반드시 수요기업과 공급기업이 컨소시엄을 구성하여 참여 ※ 자세한 지원대상 공고문 참조 ☞ 뿌리기업 맞춤형 로봇보급 지원 - 뿌리산업분야 제조산업에 생산공정을 개선하기 위하여 로봇기반 자동화 솔루션 설치 지원 ※ 자세한 지원내용 공고문 참조"
       },
       {
         "id": "smart-10",
