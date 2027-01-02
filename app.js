@@ -649,7 +649,12 @@ function latestNoticeVersions(items) {
   }
   for (const group of groups.values()) {
     if (group.length < 2) continue;
-    const versions = [...group].sort((a, b) => b.postedDate.localeCompare(a.postedDate) ||
+    // 마감일이 없는 정정 안내는 같은 날이나 그 뒤에 마감일이 적힌 공고가 다시
+    // 나왔을 때만 지난 기록으로 넘긴다. 아니면 최신 안내이므로 그대로 보여 준다.
+    const clarifications = group.filter((item) => !item.dueDate && /澄清|变更|變更/.test(item.originalTitle || "") &&
+      group.some((other) => other.dueDate && other.postedDate >= item.postedDate));
+    const dated = group.filter((item) => !clarifications.includes(item));
+    const versions = [...dated].sort((a, b) => b.postedDate.localeCompare(a.postedDate) ||
       Number(b.sourceCode === "MOFCOM") - Number(a.sourceCode === "MOFCOM") ||
       a.id.localeCompare(b.id));
     const latest = versions[0];
@@ -660,8 +665,9 @@ function latestNoticeVersions(items) {
     if (sameDay.some((item) => item !== latest && (item.dueDate !== latest.dueDate ||
       item.noticeType !== latest.noticeType || (item.sourceCode === latest.sourceCode &&
       (!comparableTitle(latest) || comparableTitle(item) !== comparableTitle(latest)))))) continue;
-    replacements.set(latest.id, { ...latest, noticeHistory: versions.slice(1) });
-    for (const item of versions.slice(1)) replacements.set(item.id, null);
+    const history = [...versions.slice(1), ...clarifications];
+    replacements.set(latest.id, { ...latest, noticeHistory: history });
+    for (const item of history) replacements.set(item.id, null);
   }
   return items.flatMap((item) => {
     const replacement = replacements.has(item.id) ? replacements.get(item.id) : item;
