@@ -1,12 +1,7 @@
 {
-  "updatedAt": "2027-01-02T05:56:43+00:00",
-  "collectionDelayed": true,
-  "delayedSources": [
-    {
-      "source": "KKJ",
-      "count": 1
-    }
-  ],
+  "updatedAt": "2027-01-02T12:00:19+00:00",
+  "collectionDelayed": false,
+  "delayedSources": [],
   "items": [
     {
       "id": "ted6c9f579b-4bf6-475a-9f4d-c389fd614aba-LOT-0001",
@@ -101,34 +96,38 @@
       }
     },
     {
-      "id": "tedf9a00887-a9f9-4e7d-940b-b45e04411b48-LOT-0000",
-      "title": "반응성 이온 식각 장비",
-      "country": "핀란드",
-      "countryCode": "FI",
+      "id": "ebnew711288374",
+      "title": "상하이 OLED 증착 프로파일 개조 프로젝트 국제 입찰공고 (2)",
+      "country": "중국",
+      "countryCode": "CN",
+      "region": "상하이",
       "status": "진행중",
-      "dueDate": "2027-01-07",
-      "postedDate": "2026-11-24",
+      "dueDate": "2027-01-19",
+      "postedDate": "2026-12-28",
       "keywords": [
-        "반도체 장비"
+        "디스플레이 장비"
       ],
-      "org": "Aalto University Foundation sr",
-      "source": "EU 전자입찰공보(TED)",
-      "sourceCode": "TED",
+      "classificationStatus": "확정",
+      "org": "우한 Tianma(톈마) 유한공사 상하이 지사",
+      "source": "중국 비롄왕(EBNEW)",
+      "sourceCode": "EBNEW",
       "noticeType": "정식입찰",
-      "projectNo": "814443-2026",
-      "equipmentStatus": "장비",
-      "industry": "반도체",
-      "process": "반응성이온식각(RIE)",
-      "firstSeenAt": "2026-12-16T11:20:32+00:00",
-      "originalUrl": "https://ted.europa.eu/en/notice/-/detail/814443-2026",
-      "englishTitle": "Reactive ion etching system",
+      "projectNo": "0730-264010020005/07",
+      "equipmentStatus": "서비스",
+      "industry": "디스플레이",
+      "process": "증착",
+      "firstSeenAt": "2026-12-29T07:02:09+00:00",
+      "titlePinyinCount": 0,
+      "originalUrl": "https://www.ebnew.com/businessShow/711288374.html",
+      "englishTitle": "Shanghai OLED evaporation profile retrofit project - International invitation to bid (2)",
+      "englishTitleSource": "machine",
       "participation": {
         "items": [
           {
-            "name": "반응성 이온 식각 장비",
-            "englishName": "Reactive ion etching system"
+            "name": "OLED 증착 장비 프로파일 개조"
           }
-        ]
+        ],
+        "purchaseEnd": "2027-01-05"
       }
     },
     {
@@ -149,7 +148,7 @@
       "sourceCode": "MOFCOM",
       "noticeType": "정식입찰",
       "projectNo": "0730-264010020005/07",
-      "equipmentStatus": "검토 필요",
+      "equipmentStatus": "서비스",
       "industry": "디스플레이",
       "process": "증착",
       "firstSeenAt": "2026-12-29T07:02:09+00:00",
@@ -172,12 +171,12 @@
     "2027-01-05": 3,
     "2027-01-06": 1,
     "2027-01-07": 3,
-    "2027-01-08": 1,
+    "2027-01-08": 3,
     "2027-01-12": 2,
     "2027-01-13": 2,
     "2027-01-14": 2,
-    "2027-01-15": 2,
-    "2027-01-19": 3,
+    "2027-01-15": 3,
+    "2027-01-19": 4,
     "2027-01-20": 5,
     "2027-02-08": 1,
     "2027-02-17": 1
@@ -215,6 +214,7 @@
     "2027-01-08": {
       "domestic": 0,
       "discovered": {
+        "2026-12-21": 2,
         "2026-12-16": 1
       }
     },
@@ -241,13 +241,14 @@
     "2027-01-15": {
       "domestic": 0,
       "discovered": {
+        "2026-12-25": 1,
         "2026-12-16": 2
       }
     },
     "2027-01-19": {
       "domestic": 0,
       "discovered": {
-        "2026-12-29": 3
+        "2026-12-29": 4
       }
     },
     "2027-01-20": {
@@ -274,7 +275,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2027-01-02T15:07:53+09:00",
+    "updatedAt": "2027-01-02T21:13:52+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128574",
