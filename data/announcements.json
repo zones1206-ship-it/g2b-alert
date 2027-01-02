@@ -1,7 +1,12 @@
 {
-  "updatedAt": "2027-01-02T12:00:19+00:00",
-  "collectionDelayed": false,
-  "delayedSources": [],
+  "updatedAt": "2027-01-02T16:50:39+00:00",
+  "collectionDelayed": true,
+  "delayedSources": [
+    {
+      "source": "KKJ",
+      "count": 1
+    }
+  ],
   "items": [
     {
       "id": "ted6c9f579b-4bf6-475a-9f4d-c389fd614aba-LOT-0001",
@@ -270,7 +275,7 @@
   "publicSourceLinks": true,
   "access": "preview",
   "funding": {
-    "updatedAt": "2027-01-02T21:13:52+09:00",
+    "updatedAt": "2027-01-03T01:50:40+09:00",
     "items": [
       {
         "id": "bizinfo-PBLN_000000000128574",
