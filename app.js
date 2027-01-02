@@ -2362,6 +2362,8 @@ function renderSourceHealth() {
 function renderCollectionTime() {
   const updatedText = formatUpdatedAt(state.data.updatedAt);
   document.getElementById("updatedAt").textContent = updatedText;
+  const headerUpdated = document.getElementById("updatedAtHeader");
+  if (headerUpdated) headerUpdated.textContent = state.data.updatedAt ? updatedText : "";
   document.getElementById("updatedAt2").textContent = updatedText;
 }
 
